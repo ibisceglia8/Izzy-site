@@ -194,7 +194,6 @@ figure{margin:0}
 .side-doodle{position:absolute;right:0;bottom:0;top:auto;transform:rotate(-4deg);width:84px}
 .side-doodle:hover,.side-doodle:focus-visible{transform:rotate(4deg) scale(1.08)}
 
-body:not([data-page="home"]) .doodle.foot{display:none}
 .doodle.foot{position:static;transform:rotate(-4deg);width:70px;margin-top:1rem}
 .doodle.foot:hover{transform:rotate(4deg) scale(1.08)}
 @media (max-width:820px){.page-head .doodle{position:static;transform:rotate(-3deg);justify-self:end;width:72px;margin-bottom:-4.2rem;order:-1}.page-head .doodle:hover{transform:rotate(3deg)}}
@@ -1477,7 +1476,10 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     if(n==="journal") n="newsletter";
     if(!names.includes(n)) n="home";
     views.forEach(v=>v.classList.toggle("active",v.dataset.view===n));
-    document.body.dataset.page=n;
+    const FOOT_ART={home:"rose",welcome:"hydrangea",story:"leafman",newsletter:"seated",classes:"warrior",coaching:"branch",training:"pothos",blean:"rose",nutrition:"hydrangea",teams:"leafman",retreats:"seated",runs:"warrior",shop:"branch",faq:"pothos",gallery:"rose",contact:"hydrangea"};
+    const ART_ALT={rose:"A rose dancing",hydrangea:"A hydrangea in tree pose",leafman:"A leafy figure mid-stride",seated:"A seated figure made of leaves",warrior:"A lavender plant in warrior pose",branch:"A vine figure stretching",pothos:"A pothos vine"};
+    const fd=document.querySelector(".doodle.foot");
+    if(fd){const k=FOOT_ART[n]||"rose";fd.querySelector("img").src="img/doodle-"+k+".webp";fd.setAttribute("aria-label",ART_ALT[k]+", from Izzy's artwork. Visit the shop");}
     nav.querySelectorAll("a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+n) || a.removeAttribute("aria-current"));
     nav.querySelectorAll("a").forEach(a=>{ if(a.getAttribute("href")==="#"+n) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     nav.querySelectorAll(".dd").forEach(d=>{ d.classList.remove("open"); d.querySelector(".dd-btn").setAttribute("aria-expanded","false"); d.querySelector(".dd-btn").classList.toggle("here",!!d.querySelector('a[aria-current="page"]')); });
