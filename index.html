@@ -181,9 +181,12 @@ figure{margin:0}
 .doodle{position:absolute;right:0;top:50%;transform:translateY(-45%) rotate(-3deg);width:clamp(110px,12vw,170px);display:block;padding:10px;border-radius:50%;background:var(--doodle-bg,transparent);transition:transform .35s ease}
 .doodle:hover,.doodle:focus-visible{transform:translateY(-48%) rotate(3deg) scale(1.06)}
 .doodle img{display:block;width:100%;height:auto}
+.side-doodle{position:absolute;right:0;bottom:0;top:auto;transform:rotate(-4deg);width:84px}
+.side-doodle:hover,.side-doodle:focus-visible{transform:rotate(4deg) scale(1.08)}
 .doodle-end{display:flex;justify-content:flex-end;padding-bottom:0;margin-top:-.5rem}
 .doodle-end .doodle{position:static;transform:rotate(-4deg);width:clamp(72px,8vw,104px);opacity:.92}
 .doodle-end .doodle:hover,.doodle-end .doodle:focus-visible{transform:rotate(4deg) scale(1.08);opacity:1}
+@media (max-width:700px){.doodle-end{display:none}}
 
 .doodle.foot{position:static;transform:rotate(-4deg);width:70px;margin-top:1rem}
 .doodle.foot:hover{transform:rotate(4deg) scale(1.08)}
@@ -579,7 +582,8 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         </ul>
         <a class="btn small" href="#coaching" style="width:fit-content">Book a free consult</a>
       </div>
-      <div class="side-block">
+      <div class="side-block" style="position:relative">
+        <a class="doodle side-doodle" href="#shop" title="Izzy's artwork: visit the shop" aria-label="A seated figure made of leaves, from Izzy's artwork. Visit the shop"><img src="img/doodle-seated.webp" alt="" loading="lazy"></a>
         <h4>Find me</h4>
         <p>Best Fitness, 911 Central Ave, Albany, NY</p>
         <ul class="side-links">
@@ -593,7 +597,6 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       </div>
     </div></aside>
   </div>
-  <div class="wrap doodle-end"><a class="doodle" href="#shop" title="Izzy's artwork: visit the shop" aria-label="A seated figure made of leaves, from Izzy's artwork. Visit the shop"><img src="img/doodle-seated.webp" alt="" loading="lazy"></a></div>
 </section>
 
 <!-- ================= WELCOME POST ================= -->
