@@ -771,9 +771,14 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
           <label><input type="checkbox" id="c-t4"> Weekends</label>
         </div>
       </fieldset>
-      <label>Are you a Best Fitness member?
-        <select id="c-member" required><option value="" disabled selected>Choose one...</option><option>Yes</option><option>No</option><option>Thinking about joining</option></select>
-      </label>
+      <div class="row">
+        <label>Are you a Best Fitness member?
+          <select id="c-member" required><option value="" disabled selected>Choose one...</option><option>Yes</option><option>No</option><option>Thinking about joining</option></select>
+        </label>
+        <label>How did you hear about me?
+          <select id="c-heard"><option value="" selected>Choose one (optional)...</option><option>Instagram</option><option>Izzy in Motion newsletter</option><option>A class at Best Fitness</option><option>Best Fitness staff or website</option><option>A friend or family member</option><option>Google search</option><option>Something else</option></select>
+        </label>
+      </div>
       <label>Tell me about your goals and any injuries<textarea id="c-goals" placeholder="e.g. Coming back from a knee injury and want to run a half marathon in the spring."></textarea></label>
       <button class="btn" type="submit">Send my inquiry</button>
       <p class="note">I reply personally, usually within two days. Or DM "TRAIN" on <a href="https://ig.me/m/_izzyinmotion_" target="_blank" rel="noopener">Instagram</a>. Training and nutrition coaching are booked and billed through Best Fitness.</p>
@@ -1140,6 +1145,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <h3>Send a message</h3>
       <div class="row"><label>Name<input id="ct-name" required autocomplete="name"></label><label>Email<input id="ct-email" type="email" required autocomplete="email"></label></div>
       <label>What's it about?<select id="ct-topic"><option>A question</option><option>Classes</option><option>Personal training or nutrition</option><option>Team sessions</option><option>Retreats or run club</option><option>Shop</option><option>Something else</option></select></label>
+      <label>How did you hear about me?<select id="ct-heard"><option value="" selected>Choose one (optional)...</option><option>Instagram</option><option>Izzy in Motion newsletter</option><option>A class at Best Fitness</option><option>Best Fitness staff or website</option><option>A friend or family member</option><option>Google search</option><option>Something else</option></select></label>
       <label>Message<textarea id="ct-msg" required></textarea></label>
       <button class="btn" type="submit">Send</button>
     </form>
