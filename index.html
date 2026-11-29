@@ -566,8 +566,8 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     </div>
 
     <aside class="side" aria-label="About Izzy"><div class="side-inner">
-      <section style="display:grid;gap:.8rem;padding:1.3rem 1.4rem;background:var(--sage-soft);border-radius:var(--radius)">
-        <a href="#shop" aria-label="Shop Made by Izzy" style="display:block"><figure class="ph photo mock" style="aspect-ratio:4/3;min-height:0;margin:0"><img src="img/prod-painting.webp" alt="Izzy's original watercolor of a lavender plant in warrior pose and a dancing rose" loading="lazy"></figure></a>
+      <section id="madeBox" style="display:grid;gap:.8rem;padding:1.3rem 1.4rem;background:var(--sage-soft);border-radius:var(--radius)">
+        <a href="#shop" aria-label="Shop Made by Izzy" style="display:block"><figure class="ph photo mock" style="aspect-ratio:16/9;min-height:0;margin:0"><img src="img/prod-painting.webp" alt="Izzy's original watercolor of a lavender plant in warrior pose and a dancing rose" loading="lazy"></figure></a>
         <span class="eyebrow">Shop</span>
         <h3 style="font-size:1.6rem;margin:0">Made by Izzy</h3>
         <p style="margin:0;font-weight:300">Original art, Izzy in Motion merch and essential oil blends I make myself.</p>
@@ -1381,6 +1381,20 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     });
   });
 
+  // Home: vertically center the "Made by Izzy" box on the portrait beside it (desktop layout only)
+  function alignMade(){
+    const box=document.getElementById("madeBox"), fig=document.querySelector(".about-row figure"), row=document.querySelector(".about-row");
+    if(!box||!fig||!row) return;
+    box.style.marginTop=""; row.style.marginTop="";
+    if(innerWidth<901||!fig.offsetHeight) return;
+    const f=fig.getBoundingClientRect(), b=box.getBoundingClientRect();
+    const d=Math.round((f.top+f.height/2)-(b.top+b.height/2));
+    if(d>0) box.style.marginTop=d+"px"; else if(d<0) row.style.marginTop=(-d)+"px";
+  }
+  addEventListener("resize",alignMade);
+  addEventListener("load",alignMade);
+  document.querySelectorAll("#madeBox img,.about-row img").forEach(i=>i.addEventListener("load",alignMade));
+
   // ---------- Inquiry forms ----------
   const THANKS={
     coaching:["Thanks! Your inquiry is in.","I'll reply with my current openings, usually within two days."],
@@ -1489,6 +1503,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     if(n==="journal") n="newsletter";
     if(!names.includes(n)) n="home";
     views.forEach(v=>v.classList.toggle("active",v.dataset.view===n));
+    requestAnimationFrame(alignMade);
     const FOOT_ART={home:"rose",welcome:"hydrangea",story:"leafman",newsletter:"seated",classes:"warrior",coaching:"branch",training:"pothos",blean:"rose",nutrition:"hydrangea",teams:"leafman",retreats:"seated",runs:"warrior",shop:"branch",faq:"pothos",gallery:"rose",contact:"hydrangea"};
     const ART_ALT={rose:"A rose dancing",hydrangea:"A hydrangea in tree pose",leafman:"A leafy figure mid-stride",seated:"A seated figure made of leaves",warrior:"A lavender plant in warrior pose",branch:"A vine figure stretching",pothos:"A pothos vine"};
     const fd=document.querySelector(".doodle.foot");
