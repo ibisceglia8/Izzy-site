@@ -359,6 +359,14 @@ legend{font-size:.9rem;font-weight:500;padding:0 .4rem}
 .j-photos .ph{aspect-ratio:4/5;min-height:0}
 .j-photos.one{max-width:18rem}.j-photos.one .ph{aspect-ratio:1}
 @media (max-width:700px){.journey li:nth-child(odd) .j-photos{margin-left:0}}
+.story-next{display:grid;padding:1.3rem 1.5rem .5rem;background:var(--sage-soft);border-radius:var(--radius)}
+.story-next .eyebrow{margin-bottom:.4rem}
+.story-next a{display:grid;gap:.15rem;padding:.85rem 1.8rem .85rem 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);text-decoration:none;color:var(--ink);position:relative}
+.story-next a::after{content:"→";position:absolute;right:.2rem;top:50%;transform:translateY(-50%);color:var(--moss);transition:transform .2s}
+.story-next a:hover::after{transform:translate(4px,-50%)}
+.story-next a:hover b{text-decoration:underline}
+.story-next b{font-family:var(--f-display);font-size:1.3rem;font-weight:500}
+.story-next span{font-size:.88rem;color:var(--muted)}
 .miles{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem;align-items:center}
 .miles-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 .miles-photos .ph{aspect-ratio:4/5;min-height:0}
@@ -641,6 +649,13 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         <figure class="ph photo"><img src="img/story-brace.webp" alt="Flexing in the locker room in a knee brace during recovery" loading="lazy" style="object-position:50% 62%"></figure>
         <figure class="ph photo"><img src="img/story-marathon.webp" alt="Running the Maine Marathon in Portland, October 2025" loading="lazy" style="object-position:50% 45%"></figure>
       </div>
+      <nav class="story-next" aria-label="Keep exploring">
+        <span class="eyebrow">Keep exploring</span>
+        <a href="#classes"><b>Take a class with me</b><span>Yoga, Pilates, Body Tone and BFitt:60 at Best Fitness</span></a>
+        <a href="#newsletter"><b>Read the newsletter</b><span>Izzy in Motion: weekly notes from Albany</span></a>
+        <a href="#shop" class="nx-shop"><b>Made by Izzy</b><span>Original art, merch and wellness blends</span></a>
+        <a href="#coaching" data-consult><b>Work with me one-on-one</b><span>Book a free consult for training or nutrition</span></a>
+      </nav>
     </div>
   </div>
   <div class="wrap section">
