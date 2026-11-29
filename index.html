@@ -359,8 +359,9 @@ legend{font-size:.9rem;font-weight:500;padding:0 .4rem}
 .j-photos .ph{aspect-ratio:4/5;min-height:0}
 .j-photos.one{max-width:18rem}.j-photos.one .ph{aspect-ratio:1}
 @media (max-width:700px){.journey li:nth-child(odd) .j-photos{margin-left:0}}
-.story-next{display:grid;padding:1.3rem 1.5rem .5rem;background:var(--sage-soft);border-radius:var(--radius)}
-.story-next .eyebrow{margin-bottom:.4rem}
+.story-next{display:grid;padding:0 1.5rem .5rem;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.story-next .eyebrow{margin:0 -1.5rem .2rem;padding:.9rem 1.5rem;background:var(--sage-soft)}
+.story-next .eyebrow+a{border-top:0}
 .story-next a{display:grid;gap:.15rem;padding:.85rem 1.8rem .85rem 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);text-decoration:none;color:var(--ink);position:relative}
 .story-next a::after{content:"→";position:absolute;right:.2rem;top:50%;transform:translateY(-50%);color:var(--moss);transition:transform .2s}
 .story-next a:hover::after{transform:translate(4px,-50%)}
