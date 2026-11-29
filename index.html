@@ -1012,7 +1012,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <div style="display:grid;gap:.5rem">
         <span class="eyebrow">Made by Izzy</span>
         <h2 id="madeHead">Handmade, small batch</h2>
-        <p style="color:var(--muted);font-weight:300;max-width:62ch">Original art, Izzy in Motion merch and wellness blends I make myself. Tap Notify me on anything you'd like, or join the list below to hear when each drop is ready.</p>
+        <p style="color:var(--muted);font-weight:300;max-width:62ch">Original art, Izzy in Motion merch and wellness blends I make myself. Tap Notify me on anything you'd like and it's added to the list below. Leave your email there and I'll let you know when it's ready.</p>
       </div>
       <div><h3 style="margin-bottom:.4rem">Artwork</h3><p style="color:var(--muted);font-weight:300;margin:0 0 1rem;max-width:62ch">A peek at what I'm working on: yoga poses drawn as plants, in ink and watercolor.</p>
         <div class="cards" id="shopArt"></div></div>
@@ -1020,6 +1020,8 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <div><h3 style="margin-bottom:1rem">Wellness &amp; essential oils</h3><div class="cards" id="shopOils"></div></div>
       <form class="form" data-form="shop" id="shopForm" style="max-width:640px">
         <h3>Get first dibs</h3>
+        <p id="s-picked" hidden style="margin:0;color:var(--muted)">Your picks: <b style="color:var(--ink,inherit);font-weight:500"></b></p>
+        <input type="hidden" id="s-products" aria-label="Products">
         <div class="row"><label>Name<input id="s-name" required autocomplete="name"></label><label>Email<input id="s-email" type="email" required autocomplete="email"></label></div>
         <fieldset><legend>What are you interested in?</legend><div class="checks">
           <label><input type="checkbox" id="s-1"> Art &amp; prints</label>
@@ -1308,13 +1310,24 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     jc.insertAdjacentHTML("beforeend",'<article class="card">'+(j.img?'<figure class="ph photo top"><img src="'+j.img+'" alt="'+esc(j.alt||"")+'"'+(j.pos?' style="object-position:'+j.pos+'"':'')+' loading="lazy"></figure>':'<figure class="ph"><span class="cap">'+esc(j.cap)+'</span></figure>')+'<span class="tag'+(live?'':' sample')+'" style="width:fit-content">'+esc(j.tag)+'</span><h3>'+(live?'<a style="color:inherit;text-decoration:none" href="'+j.href+'">'+esc(j.title)+'</a>':esc(j.title))+'</h3><p>'+esc(j.text)+'</p>'+(live?'<a href="'+j.href+'">Read the post →</a>':'')+'</article>');
   });
 
+  // "Notify me" adds the product to the first-dibs form below, so the sign-up tells Izzy which items people want.
+  const SHOP_CAT={shopArt:"s-1",shopMerch:"s-2",shopOils:"s-3"};
+  const picked=[];
+  function addPick(id,name,b){
+    if(!picked.includes(name)) picked.push(name);
+    $("#s-products").value=picked.join(", ");
+    const pl=$("#s-picked"); pl.hidden=false; pl.querySelector("b").textContent=picked.join(", ");
+    const cb=$("#"+SHOP_CAT[id]); if(cb) cb.checked=true;
+    b.textContent="Added ✓"; b.setAttribute("aria-pressed","true");
+    const f=$("#shopForm"); if(f){ f.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>$("#s-name").focus({preventScroll:true}),400); }
+  }
   Object.keys(SHOP).forEach(id=>{
     const box=$("#"+id);
     SHOP[id].forEach((p,i)=>{
       const card=el("div","card product");
       card.innerHTML=(p.img?'<figure class="ph photo mock"><img src="'+p.img+'" alt="'+esc(p.alt||(p.t+' mockup with Izzy\'s artwork'))+'" loading="lazy"></figure>':'<figure class="ph"><span class="cap">'+esc(p.c)+'</span></figure>')+'<h4>'+esc(p.t)+'</h4><span class="price">'+esc(p.p)+'</span>';
       const b=el("button","btn small ghost","Notify me"); b.type="button"; b.id="notify-"+id+"-"+i;
-      b.addEventListener("click",()=>{ b.textContent="You're on the list"; b.disabled=true; b.style.opacity=.7; });
+      b.addEventListener("click",()=>addPick(id,p.t,b));
       card.appendChild(b); box.appendChild(card);
     });
   });
