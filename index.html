@@ -771,6 +771,9 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
           <label><input type="checkbox" id="c-t4"> Weekends</label>
         </div>
       </fieldset>
+      <label>Best way to reach you
+        <select id="c-reach"><option>Email</option><option>Phone call</option><option>Text message</option><option>Instagram DM</option></select>
+      </label>
       <div class="row">
         <label>Are you a Best Fitness member?
           <select id="c-member" required><option value="" disabled selected>Choose one...</option><option>Yes</option><option>No</option><option>Thinking about joining</option></select>
@@ -1430,6 +1433,8 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   const IZZY_EMAIL = ["ibisceglia8","gmail.com"].join("@");
   const SUBJECTS = {coaching:"Complimentary 60-minute consult request",teams:"Team session inquiry",retreats:"Retreat list sign-up",runs:"Run club sign-up",shop:"Made by Izzy: first dibs",contact:"New message"};
   const ce=$("#contactEmail"); if(ce){ ce.href="mailto:"+IZZY_EMAIL; ce.textContent=IZZY_EMAIL; }
+  const reach=$("#c-reach"), cph=$("#c-phone");
+  if(reach&&cph) reach.addEventListener("change",()=>{ const p=/Phone|Text/.test(reach.value); cph.required=p; cph.previousSibling.textContent=p?"Phone":"Phone (optional)"; });
   function formFields(f){
     const d={};
     f.querySelectorAll("input,select,textarea").forEach(x=>{
