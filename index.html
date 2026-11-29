@@ -1474,7 +1474,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     $("#galleryNote").textContent=GALLERY.photos.length+" photos";
     const st=$("#galStrip"); if(st){ st.innerHTML="";
       // Photos to keep out of the home "Gallery highlights" strip (by album id, so a re-sync can't bring them back). They stay in the full gallery.
-      const STRIP_SKIP=["46262BD5-2223-42F6-B95E-5C89740BE2C6","26A5851E-19AF-479E-A861-863D1C16D43F","5CF102AD-80AE-4041-89D5-D3742F11A8F8","4630CAA2-AAD7-48B9-A2FD-931FA305E327"];
+      const STRIP_SKIP=["46262BD5-2223-42F6-B95E-5C89740BE2C6","26A5851E-19AF-479E-A861-863D1C16D43F","5CF102AD-80AE-4041-89D5-D3742F11A8F8","4630CAA2-AAD7-48B9-A2FD-931FA305E327","01203FAE-DD09-47FD-A110-2E560B34B14E"];
       GALLERY.photos.map((ph,i)=>[ph,i]).filter(([ph])=>!STRIP_SKIP.includes(ph.guid)).slice(0,6).forEach(([ph,i])=>{ const b=el("button"); b.type="button"; b.setAttribute("aria-label","Open photo: "+(ph.alt||"photo "+(i+1)));
         const im=new Image(); im.src=ph.thumb||ph.src; im.alt=ph.alt||""; im.loading="lazy"; b.appendChild(im); b.addEventListener("click",()=>openLb(i)); st.appendChild(b); }); }
   }
