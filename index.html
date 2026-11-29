@@ -359,6 +359,7 @@ legend{font-size:.9rem;font-weight:500;padding:0 .4rem}
 .j-photos .ph{aspect-ratio:4/5;min-height:0}
 .j-photos.one{max-width:18rem}.j-photos.one .ph{aspect-ratio:1}
 @media (max-width:700px){.journey li:nth-child(odd) .j-photos{margin-left:0}}
+@media (min-width:821px){.story-split{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:stretch}.story-photos{align-content:stretch!important}.story-photos .gallery{height:100%;grid-template-rows:1fr 1fr}.story-photos .gallery .ph{aspect-ratio:auto!important;min-height:0;height:100%}}
 .miles{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem;align-items:center}
 .miles-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 .miles-photos .ph{aspect-ratio:4/5;min-height:0}
@@ -632,15 +633,14 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <p class="pull">"Through injuries, comebacks, reps, and miles, I've built more than just strength. I've built trust in myself."</p>
     </div>
   </div>
-  <div class="wrap section split">
+  <div class="wrap section split story-split">
     <div class="prose" id="storyBody"></div>
-    <div style="display:grid;gap:2rem;align-content:start">
+    <div class="story-photos" style="display:grid;gap:2rem;align-content:start">
       <div class="gallery" style="grid-template-columns:repeat(2,1fr)">
         <figure class="ph photo" style="grid-column:auto;grid-row:auto;aspect-ratio:1"><img src="img/story-soccer.webp" alt="Izzy going up for the ball in a college soccer game" loading="lazy" style="object-position:50% 40%"></figure>
         <figure class="ph photo"><img src="img/story-rehab.webp" alt="Knee rehab on the table after ACL surgery" loading="lazy" style="object-position:50% 55%"></figure>
         <figure class="ph photo"><img src="img/story-brace.webp" alt="Flexing in the locker room in a knee brace during recovery" loading="lazy" style="object-position:50% 62%"></figure>
         <figure class="ph photo"><img src="img/story-marathon.webp" alt="Running the Maine Marathon in Portland, October 2025" loading="lazy" style="object-position:50% 45%"></figure>
-        <figure class="ph photo" style="grid-column:span 2;aspect-ratio:3/2"><img src="img/story-today.webp" alt="Izzy holding a plank on her mat in the studio at Best Fitness" loading="lazy" style="object-position:50% 50%"><span class="cap">Today: teaching at Best Fitness</span></figure>
       </div>
     </div>
   </div>
