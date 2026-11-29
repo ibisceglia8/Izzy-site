@@ -359,11 +359,11 @@ legend{font-size:.9rem;font-weight:500;padding:0 .4rem}
 .j-photos .ph{aspect-ratio:4/5;min-height:0}
 .j-photos.one{max-width:18rem}.j-photos.one .ph{aspect-ratio:1}
 @media (max-width:700px){.journey li:nth-child(odd) .j-photos{margin-left:0}}
-.by-nums{display:grid;gap:1.1rem;padding:1.5rem 1.6rem;background:var(--sage-soft);border-radius:var(--radius)}
-.by-nums .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem 1rem}
-.by-nums .nums b{display:block;font-family:var(--f-display);font-size:2.3rem;font-weight:500;line-height:1;color:var(--moss)}
-.by-nums .nums span{display:block;margin-top:.3rem;font-size:.86rem;color:var(--muted);line-height:1.4}
-.by-nums .certs{font-size:.84rem;color:var(--muted);border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);padding-top:.9rem}
+.story-litany{margin:0;display:grid;gap:1rem;padding:1.8rem 1.8rem 1.6rem;border-left:3px solid var(--sage);background:var(--paper);border-radius:0 var(--radius) var(--radius) 0}
+.story-litany blockquote{margin:0;display:grid;gap:.35rem}
+.story-litany blockquote p{font-family:var(--f-display);font-style:italic;font-size:1.45rem;line-height:1.3;color:var(--ink)}
+.story-litany figcaption{font-family:var(--f-display);font-size:1.45rem;color:var(--moss)}
+.story-litany a{font-size:.9rem}
 .miles{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2rem;align-items:center}
 .miles-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 .miles-photos .ph{aspect-ratio:4/5;min-height:0}
@@ -646,17 +646,17 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         <figure class="ph photo"><img src="img/story-brace.webp" alt="Flexing in the locker room in a knee brace during recovery" loading="lazy" style="object-position:50% 62%"></figure>
         <figure class="ph photo"><img src="img/story-marathon.webp" alt="Running the Maine Marathon in Portland, October 2025" loading="lazy" style="object-position:50% 45%"></figure>
       </div>
-      <section class="by-nums" aria-label="By the numbers">
-        <span class="eyebrow">By the numbers</span>
-        <div class="nums">
-          <div><b>2,000+</b><span>classes coached</span></div>
-          <div><b>26.2</b><span>Maine Marathon, October 2025</span></div>
-          <div><b>2</b><span>ACL rebuilds, and back to running</span></div>
-          <div><b>2026</b><span>joined Best Fitness, Central Ave</span></div>
-        </div>
-        <p class="certs">NASM Certified Personal Trainer · NASM Women's Fitness Specialist · AFAA Group Fitness · 200-hour yoga</p>
-        <a class="btn small" href="#coaching" data-consult style="width:fit-content">Book a free consult</a>
-      </section>
+      <figure class="story-litany" aria-label="In Izzy's words">
+        <span class="eyebrow">In my words</span>
+        <blockquote>
+          <p>The stories shared before class.</p>
+          <p>The personal questions asked afterwards.</p>
+          <p>A goal being shared, set, then reached,</p>
+          <p>or the unexpected exchanges occurring to and from the parking lot.</p>
+        </blockquote>
+        <figcaption><strong>That is what fitness has become to me.</strong></figcaption>
+        <a href="#welcome">From my first newsletter →</a>
+      </figure>
     </div>
   </div>
   <div class="wrap section">
