@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Builds lite/index.html from the main index.html.
+
+The lite site is the main site without the run club, the yoga retreat and the shop.
+It keeps everything else, newsletter and Substack letters included, and shares the
+main site's images, gallery, class schedule and posts.json (one folder up).
+
+Run after changing index.html:   python3 scripts/build-lite.py
+Each cut is checked; if the main page changed so a cut no longer matches, the script
+stops and names it, so nothing is half removed.
+"""
+import pathlib, re, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+s = (ROOT / "index.html").read_text()
+
+
+def cut(pattern, repl="", count=1, flags=re.S):
+    """Replace a regex that must match exactly `count` times."""
+    global s
+    found = len(re.findall(pattern, s, flags))
+    if found != count:
+        sys.exit(f"build-lite: expected {count} match(es), found {found}: {pattern[:90]}")
+    s = re.sub(pattern, repl, s, flags=flags)
+
+
+def lit(old, new="", count=1):
+    cut(re.escape(old), new.replace("\\", "\\\\"), count)
+
+
+# ---------- head ----------
+cut(r"<title>.*?</title>", "<title>Bisceglia Performance &amp; Wellness</title>")
+cut(r'(<meta property="og:url" content="[^"]*?)/?">', r'\1/lite/">')
+
+# ---------- CSS only used by the shop and run club ----------
+cut(r"\.chips\{.*?\.disclosure\{[^\n]*\n")
+cut(r"\.crew\{[^\n]*\n\.crew img\{[^\n]*\n\.crew \.big\{[^\n]*\n")
+cut(r"/\* shop \*/\n\.product \.ph\{[^\n]*\n\.product \.price\{[^\n]*\n")
+cut(r"#made \.product \.ph\{[^\n]*\n")
+
+# ---------- navigation ----------
+cut(r'<div class="dd"><button type="button" class="dd-btn" aria-expanded="false">Classes &amp; events</button>\s*<div class="dd-menu">.*?</div></div>',
+    '<a href="#classes">Classes</a>')
+lit('      <a href="#shop">Shop</a>\n')
+
+# ---------- home ----------
+cut(r'      <div class="feed-head"><h2>Run club</h2>.*?</article>\n\n')
+cut(r'      <div class="feed-head"><h2>Retreats</h2>.*?</article>\n\n')
+cut(r'with run club friends wearing matching bracelets" loading="lazy" style="object-position:50% 40%"',
+    'with friends wearing matching bracelets" loading="lazy" style="object-position:50% 75%"')
+cut(r'      <section id="madeBox".*?</section>\n')
+
+# ---------- story page ----------
+cut(r'\s*<a href="#shop" class="nx-shop">.*?</a>(?=\n)')
+
+# ---------- retreat, run club and shop pages ----------
+cut(r"<!-- =+ RETREATS =+ -->.*?</section>\n\n")
+cut(r"<!-- =+ RUN CLUB =+ -->.*?</section>\n\n")
+cut(r"<!-- =+ SHOP =+ -->.*?\n</section>\n\n")
+
+# ---------- contact form and footer ----------
+lit("<option>Retreats or run club</option><option>Shop</option>")
+cut(r'<a class="doodle foot" href="#shop" title="Izzy\'s artwork: visit the shop" aria-label="([^"]*?)\. Visit the shop">(.*?)</a>',
+    r'<span class="doodle foot" role="img" title="Izzy\'s artwork" aria-label="\1">\2</span>')
+lit('<li><a href="#retreats">Retreats</a></li><li><a href="#runs">Run Club</a></li><li><a href="#shop">Shop</a></li>')
+
+# ---------- script ----------
+cut(r"  const RUNS = \[.*?\n  \];\n\n")
+cut(r"  const SHOP = \{.*?\n  \};\n\n")
+cut(r"  // Izzy's picks\..*?const PICK_CATS=[^\n]*\n")
+cut(r'  const rl=\$\("#runList"\);\n[^\n]*\n\n')
+cut(r'  // "Notify me" adds the product.*?\n  \}\);\n\n  let pickCat="All";.*?const hp=\$\("#homePicks"\);.*?\n  \}\);\n\n')
+cut(r'  // Home: vertically center the "Made by Izzy" box.*?forEach\(i=>i\.addEventListener\("load",alignMade\)\);\n')
+cut(r"    requestAnimationFrame\(alignMade\);\n")
+cut(r"    (retreats|runs|shop):\[[^\n]*\n", count=3)
+cut(r',retreats:"Retreat list sign-up",runs:"Run club sign-up",shop:"Made by Izzy: first dibs"')
+cut(r',retreats:"seated",runs:"warrior",shop:"branch"')
+cut(r'retreats:"Retreats · Izzy Bisceglia",runs:"Run Club · Izzy Bisceglia",shop:"Shop · Izzy Bisceglia",')
+lit("ART_ALT[k]+\", from Izzy's artwork. Visit the shop\"", "ART_ALT[k]+\", from Izzy's artwork\"")
+
+# Home gallery strip: show the album's replacement photo in place of this one (lite only).
+lit('GALLERY.photos.map((ph,i)=>[ph,i]).filter(',
+    '// Photos swapped in the strip: the album photo (by id) is shown as the replacement photo instead.\n'
+    '      const STRIP_SWAP={"7F5040FC-A7B1-4C53-8827-86CBB0A63FB5":"81D15CB5-650B-4970-80D8-0EC244C2C45C"};\n'
+    '      const byGuid=g=>GALLERY.photos.findIndex(p=>p.guid===g);\n'
+    '      GALLERY.photos.map((ph,i)=>{ const j=STRIP_SWAP[ph.guid]?byGuid(STRIP_SWAP[ph.guid]):-1; return j>=0?[GALLERY.photos[j],j]:[ph,i]; }).filter(')
+
+# ---------- paths: lite lives one folder down ----------
+cut(r'(src|poster|href)="img/', r'\1="../img/', count=len(re.findall(r'(src|poster|href)="img/', s)))
+cut(r'(img|src|thumb):"img/', r'\1:"../img/', count=len(re.findall(r'(img|src|thumb):"img/', s)))
+cut(r'"(src|thumb)":"img/', r'"\1":"../img/', count=len(re.findall(r'"(src|thumb)":"img/', s)))
+lit('fetch("izzy-schedule.json"', 'fetch("../izzy-schedule.json"')
+lit('fetch("posts.json"', 'fetch("../posts.json"')
+lit('fetch("gallery.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.photos&&d.photos.length){ GALLERY=d;',
+    'fetch("../gallery.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.photos&&d.photos.length){ d.photos.forEach(p=>["src","thumb"].forEach(k=>{ if(p[k]&&!/^(https?:|\\.\\.\\/|\\/)/.test(p[k])) p[k]="../"+p[k]; })); GALLERY=d;')
+cut(r'(const SITE_URL="[^"]*?)/?";', r'\1/lite/";')
+
+# ---------- final check: nothing left that points at removed pages ----------
+left = re.findall(r'#(runs|retreats|shop)\b|data-view="(runs|retreats|shop)"|homePicks|madeBox|runList', s)
+if left:
+    sys.exit(f"build-lite: leftover references: {left[:10]}")
+bad = re.findall(r'(?<![./])\bimg/[\w-]+\.(?:webp|jpg|png|svg|mp4)', s)
+bad = [b for b in bad if not re.search(r'\.\./' + re.escape(b), s)]
+if bad:
+    sys.exit(f"build-lite: image paths not pointed at ../img: {bad[:10]}")
+
+(ROOT / "lite" / "index.html").write_text(s)
+print(f"Wrote lite/index.html ({len(s):,} bytes)")
