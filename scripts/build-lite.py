@@ -11,6 +11,10 @@ stops and names it, so nothing is half removed.
 """
 import pathlib, re, sys
 
+# --artifact OUT: write a copy for the Claude artifact instead, whose files sit at the top level
+# (img/, gallery/, posts.json beside index.html), so paths are left as they are.
+ARTIFACT = sys.argv[sys.argv.index("--artifact") + 1] if "--artifact" in sys.argv else None
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 s = (ROOT / "index.html").read_text()
 
@@ -84,6 +88,12 @@ lit('GALLERY.photos.map((ph,i)=>[ph,i]).filter(',
     '      const STRIP_SWAP={"7F5040FC-A7B1-4C53-8827-86CBB0A63FB5":"81D15CB5-650B-4970-80D8-0EC244C2C45C"};\n'
     '      const byGuid=g=>GALLERY.photos.findIndex(p=>p.guid===g);\n'
     '      GALLERY.photos.map((ph,i)=>{ const j=STRIP_SWAP[ph.guid]?byGuid(STRIP_SWAP[ph.guid]):-1; return j>=0?[GALLERY.photos[j],j]:[ph,i]; }).filter(')
+
+if ARTIFACT:
+    lit('<meta name="claude:viewport-fit-sides" content="cover">', '<link rel="artifact-thumbnail" href="thumb.jpg">\n<meta name="claude:search" content="A personal trainer and yoga teacher\'s website with pages for her story, weekly classes, coaching, nutrition, team sessions, a gallery, FAQ and contact form. It also carries her newsletter letters. Calm sage and cream design with large photos.">\n<meta name="claude:viewport-fit-sides" content="cover">')
+    pathlib.Path(ARTIFACT).write_text(s)
+    print(f"Wrote {ARTIFACT} ({len(s):,} bytes)")
+    sys.exit(0)
 
 # ---------- paths: lite lives one folder down ----------
 cut(r'(src|poster|href)="img/', r'\1="../img/', count=len(re.findall(r'(src|poster|href)="img/', s)))
