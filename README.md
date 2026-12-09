@@ -6,7 +6,7 @@ Static site (GitHub Pages). GitHub Actions keep it fresh:
 - `update-gallery.yml` keeps `gallery/` and `gallery.json` in step with the shared iCloud album: new photos are added, photos deleted from the album are removed. It needs a repo secret `ICLOUD_ALBUM_TOKEN` (the text after `#` in the shared album link).
 
 To hide a photo, move its `guid` from `photos` into the `exclude` list in `gallery.json` and delete its file.
-- `update-substack.yml` runs every hour and copies new letters from the Izzy in Motion Substack (izzyinmotion.substack.com/feed) into `posts.json`. Both sites show them on the Newsletter page and as the latest letter on Home, at `#post/<slug>`. Run it by hand from the Actions tab to import right away.
+- `update-substack.yml` runs every hour and copies new letters from the Izzy in Motion Substack (izzyinmotion.substack.com/feed; Substack blocks GitHub, so it reads the feed through the free rss2json.com service) into `posts.json`. Both sites show them on the Newsletter page and as the latest letter on Home, at `#post/<slug>`. Run it by hand from the Actions tab to import right away.
 
 ## The lite site
 

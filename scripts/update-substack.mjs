@@ -132,14 +132,53 @@ export function parseFeed(xml) {
   }).filter(p => p.title && p.html);
 }
 
+// Substack refuses requests from GitHub's servers, so when the feed can't be read directly
+// it is read through rss2json.com, a free public RSS reader (cached up to about an hour, latest 10 posts).
+const RSS2JSON = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(FEED);
+const UA = "izzy-site-feed-bot (+GitHub Actions)";
+
+export function parseRss2json(d) {
+  if (!d || d.status !== "ok" || !Array.isArray(d.items)) throw new Error("rss2json: " + ((d && d.message) || "bad response"));
+  return d.items.map(it => {
+    const link = it.link || it.guid || "";
+    const slug = (/\/p\/([^/?#]+)/.exec(link) || [])[1] || link.replace(/\W+/g, "-");
+    const raw = it.content || it.description || "";
+    const html = cleanHtml(raw);
+    const desc = it.description && it.description !== it.content && !/<[a-z]/i.test(it.description) ? decode(it.description).trim() : "";
+    const enc = it.enclosure && (it.enclosure.link || it.enclosure.url);
+    const firstImg = (/<img src="([^"]+)"/.exec(html) || [])[1] || null;
+    const pub = new Date(String(it.pubDate || "").replace(" ", "T") + (/(Z|[+-]\d\d:?\d\d)$/.test(it.pubDate || "") ? "" : "Z"));
+    return {
+      slug, title: decode(it.title || "").trim(), subtitle: desc,
+      date: isNaN(pub) ? null : pub.toISOString(), url: link,
+      cover: safeUrl(enc) || safeUrl(it.thumbnail) || (firstImg ? decode(firstImg) : null),
+      excerpt: excerpt(html), html
+    };
+  }).filter(p => p.title && p.html);
+}
+
+async function load(file) {
+  if (file) return /^\s*\{/.test(await readFile(file, "utf8")) ? parseRss2json(JSON.parse(await readFile(file, "utf8"))) : parseFeed(await readFile(file, "utf8"));
+  const errors = [];
+  try {
+    const r = await fetch(FEED, { headers: { "user-agent": UA, accept: "application/rss+xml, application/xml, text/xml" } });
+    if (!r.ok) throw new Error("feed returned " + r.status);
+    const posts = parseFeed(await r.text());
+    if (posts.length) return posts;
+    errors.push("feed had no posts");
+  } catch (e) { errors.push(e.message); }
+  try {
+    const r = await fetch(RSS2JSON, { headers: { "user-agent": UA, accept: "application/json" } });
+    if (!r.ok) throw new Error("rss2json returned " + r.status);
+    const posts = parseRss2json(await r.json());
+    console.log("Read the feed through rss2json (" + errors.join("; ") + ").");
+    return posts;
+  } catch (e) { errors.push(e.message); }
+  throw new Error("Could not read Substack: " + errors.join("; "));
+}
+
 async function main() {
-  const file = process.argv[2];
-  const xml = file ? await readFile(file, "utf8") : await (async () => {
-    const r = await fetch(FEED, { headers: { "user-agent": "izzy-site-feed-bot (+GitHub Actions)", accept: "application/rss+xml, application/xml, text/xml" } });
-    if (!r.ok) throw new Error("Feed returned " + r.status);
-    return r.text();
-  })();
-  const fresh = parseFeed(xml);
+  const fresh = await load(process.argv[2]);
   if (!fresh.length) throw new Error("No posts found in the feed; Substack may have changed its format.");
 
   let old = { posts: [] };
