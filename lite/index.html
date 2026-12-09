@@ -92,6 +92,14 @@ p{margin:0}
 .post-body .post-gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;max-height:none}
 .post-body .post-gallery figcaption{grid-column:1/-1}
 .post-body .post-gallery img:only-of-type{width:auto;aspect-ratio:auto;max-height:80vh;object-fit:contain}
+/* letter page: title beside the letter's lead photo, then one reading column */
+.post-hero{max-width:1000px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:clamp(1.5rem,4vw,3rem);align-items:center;padding-block:clamp(1.5rem,3.5vw,2.75rem) clamp(1.25rem,2.5vw,2rem)}
+.post-hero:has(.post-photo[hidden]){grid-template-columns:1fr}
+.post-head{display:grid;gap:.7rem}
+.post-head h1{font-size:clamp(2.2rem,5vw,3.6rem)}
+.post-photo{aspect-ratio:4/5;min-height:0;margin:0}
+.post-photo img{object-position:50% 35%}
+@media (max-width:700px){.post-hero{grid-template-columns:1fr}.post-photo{aspect-ratio:4/3}.post-photo img{object-position:50% 30%}}
 .post-body hr{border:0;border-top:1px solid var(--line);width:40%;margin:.5rem auto}
 .btn{display:inline-flex;align-items:center;gap:.5em;padding:.8em 1.4em;border-radius:999px;background:var(--moss);color:var(--on-moss);text-decoration:none;font-weight:500;font-size:.95rem;letter-spacing:.02em;border:1px solid var(--moss);cursor:pointer;font-family:var(--f-body);text-align:center;justify-content:center;line-height:1.3}
 .btn:hover{filter:brightness(1.08)}
@@ -632,13 +640,16 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
 
 <!-- ================= LETTER (any post imported from Substack into posts.json) ================= -->
 <section data-view="post">
-  <div class="wrap page-head" style="max-width:860px">
-    <span class="eyebrow">Newsletter · Izzy in Motion</span>
-    <h1 id="postTitle"></h1>
-    <p class="lede" id="postSub"></p>
-    <p class="preview-note" id="postMeta"></p>
+  <div class="wrap post-hero">
+    <div class="post-head">
+      <span class="eyebrow">Newsletter · Izzy in Motion</span>
+      <h1 id="postTitle"></h1>
+      <p class="lede" id="postSub"></p>
+      <p class="preview-note" id="postMeta"></p>
+    </div>
+    <figure class="ph photo post-photo" id="postPhoto" hidden><img src="" alt="" loading="lazy"></figure>
   </div>
-  <div class="wrap" style="max-width:860px;display:grid;gap:2.5rem;padding-bottom:3rem">
+  <div class="wrap" style="max-width:1000px;display:grid;gap:2.5rem;padding-bottom:3rem">
     <div class="post-body" id="postBody"></div>
     <p style="margin:0"><a href="#newsletter">← All letters</a></p>
     <div class="newsletter"><div class="inner">
@@ -1130,7 +1141,11 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     const sub=$("#postSub"); sub.textContent=p.subtitle||""; sub.hidden=!p.subtitle;
     $("#postMeta").innerHTML="By Izzy Bisceglia"+(p.date?" · "+esc(fmtDate(p.date)):"")+' · <a href="'+esc(p.url)+'" target="_blank" rel="noopener">Read on Substack</a>';
     const body=$("#postBody"); body.innerHTML=p.html;
-    if(p.cover && !body.querySelector("img")) body.insertAdjacentHTML("afterbegin",'<figure><img src="'+esc(p.cover)+'" alt="" loading="lazy"></figure>');
+    // Lead photo: a single photo near the top of the letter moves up beside the title; otherwise the cover image is used.
+    let lead=null;
+    [...body.children].slice(0,4).some(c=>{ const imgs=c.tagName==="FIGURE"?c.querySelectorAll("img"):[]; if(imgs.length===1){ lead=imgs[0].getAttribute("src"); c.remove(); return true; } return false; });
+    if(!lead && p.cover) lead=p.cover;
+    const ph=$("#postPhoto"); ph.hidden=!lead; if(lead){ const im=ph.querySelector("img"); im.src=lead; im.alt="Photo from "+p.title; }
     return p;
   }
   function renderHomeLetter(){
