@@ -74,6 +74,7 @@ p{margin:0}
 .post-body .post-gallery{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .post-body .post-gallery img{width:100%;aspect-ratio:3/4;object-fit:cover;max-height:none}
 .post-body .post-gallery figcaption{grid-column:1/-1}
+.post-body .post-gallery img:only-of-type{width:auto;aspect-ratio:auto;max-height:80vh;object-fit:contain}
 .post-body hr{border:0;border-top:1px solid var(--line);width:40%;margin:.5rem auto}
 .btn{display:inline-flex;align-items:center;gap:.5em;padding:.8em 1.4em;border-radius:999px;background:var(--moss);color:var(--on-moss);text-decoration:none;font-weight:500;font-size:.95rem;letter-spacing:.02em;border:1px solid var(--moss);cursor:pointer;font-family:var(--f-body);text-align:center;justify-content:center;line-height:1.3}
 .btn:hover{filter:brightness(1.08)}
@@ -685,7 +686,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   </div>
   <div class="wrap" style="padding-bottom:3rem">
     <div class="feed-head" style="margin-bottom:1.2rem"><h2>Recent letters</h2></div>
-    <div class="cards" id="journalCards"></div>
+    <div class="cards" id="journalCards" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
   </div>
 </section>
 
@@ -1067,12 +1068,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 
   const JOURNAL = [
-    {title:"Welcome to Izzy in Motion", tag:"Live", href:"#welcome", cap:"Morning class", img:"../img/deadlift.webp", alt:"Izzy laughing mid-deadlift in the squat rack at Best Fitness", text:"Why I started writing, and the community I hope we build together."},
-    {title:"Habits that survive a busy week", tag:"Coming soon", cap:"Meal prep", img:"../img/nl-habits.webp", alt:"Izzy smiling on a rowing machine at the gym", text:"Small, sustainable routines for training and eating when life gets full."},
-    {title:"Capital Region trails worth the drive", tag:"Coming soon", cap:"Trailhead", img:"../img/nl-trails.webp", alt:"View over mountains and valleys from a gondola ride", text:"Running and hiking spots around Albany, from easy loops to big climbs."},
-    {title:"Coming back from a knee injury", tag:"Coming soon", cap:"Rehab work", img:"../img/nl-knee2.webp", pos:"50% 55%", alt:"Izzy's knee with stitches after surgery", text:"What two ACL rehabs taught me about patience, strength and trusting the process."},
-    {title:"Where to eat after a long run", tag:"Coming soon", cap:"Local cafe", img:"../img/nl-eat2.webp", alt:"Izzy and friends bundled up in winter hats after a Thanksgiving morning run", text:"Killer restaurants and coffee shops around the Capital Region."},
-    {title:"Local events this month", tag:"Coming soon", cap:"Race day", img:"../img/nl-events2.webp", alt:"Izzy and two friends with race bibs on a sunny October morning", text:"Races, community classes and pop-ups worth putting on your calendar."}
+    {title:"Welcome to Izzy in Motion", tag:"Live", href:"#welcome", cap:"Morning class", img:"../img/deadlift.webp", alt:"Izzy laughing mid-deadlift in the squat rack at Best Fitness", text:"Why I started writing, and the community I hope we build together."}
   ];
 
   const POST = [
@@ -1192,8 +1188,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   function renderJournal(){
   jc.innerHTML="";
   const letters=FEED.posts.map(p=>({title:p.title, tag:fmtDate(p.date)||"Live", href:"#post/"+encodeURIComponent(p.slug), img:p.cover, alt:p.title, text:p.subtitle||p.excerpt}));
-  const liveTitles=new Set(letters.map(j=>j.title.toLowerCase()));
-  (letters.length?[...letters,...JOURNAL.filter(j=>!j.href&&!liveTitles.has(j.title.toLowerCase()))]:JOURNAL).forEach(j=>{
+  (letters.length?letters:JOURNAL).forEach(j=>{
     const live=!!j.href;
     jc.insertAdjacentHTML("beforeend",'<article class="card">'+(j.img?'<figure class="ph photo top"><img src="'+j.img+'" alt="'+esc(j.alt||"")+'"'+(j.pos?' style="object-position:'+j.pos+'"':'')+' loading="lazy"></figure>':'<figure class="ph"><span class="cap">'+esc(j.cap)+'</span></figure>')+'<span class="tag'+(live?'':' sample')+'" style="width:fit-content">'+esc(j.tag)+'</span><h3>'+(live?'<a style="color:inherit;text-decoration:none" href="'+j.href+'">'+esc(j.title)+'</a>':esc(j.title))+'</h3><p>'+esc(j.text)+'</p>'+(live?'<a href="'+j.href+'">Read the post →</a>':'')+'</article>');
   });

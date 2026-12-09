@@ -125,7 +125,7 @@ export function parseFeed(xml) {
       subtitle: tag(it, "description"),
       date: isNaN(pub) ? null : pub.toISOString(),
       url: link,
-      cover: safeUrl(encUrl && encType.startsWith("image") ? encUrl : null) || (firstImg ? decode(firstImg) : null),
+      cover: (firstImg ? decode(firstImg) : null) || safeUrl(encUrl && encType.startsWith("image") ? encUrl : null),
       excerpt: excerpt(html),
       html
     };
@@ -151,7 +151,7 @@ export function parseRss2json(d) {
     return {
       slug, title: decode(it.title || "").trim(), subtitle: desc,
       date: isNaN(pub) ? null : pub.toISOString(), url: link,
-      cover: safeUrl(enc) || safeUrl(it.thumbnail) || (firstImg ? decode(firstImg) : null),
+      cover: (firstImg ? decode(firstImg) : null) || safeUrl(enc) || safeUrl(it.thumbnail),
       excerpt: excerpt(html), html
     };
   }).filter(p => p.title && p.html);
