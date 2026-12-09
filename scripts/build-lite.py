@@ -99,6 +99,7 @@ if ARTIFACT:
 cut(r'(src|poster|href)="img/', r'\1="../img/', count=len(re.findall(r'(src|poster|href)="img/', s)))
 cut(r'(img|src|thumb):"img/', r'\1:"../img/', count=len(re.findall(r'(img|src|thumb):"img/', s)))
 cut(r'"(src|thumb)":"img/', r'"\1":"../img/', count=len(re.findall(r'"(src|thumb)":"img/', s)))
+cut(r"this\.src='img/", "this.src='../img/", count=len(re.findall(r"this\.src='img/", s)))
 lit('fetch("izzy-schedule.json"', 'fetch("../izzy-schedule.json"')
 lit('fetch("posts.json"', 'fetch("../posts.json"')
 lit('fetch("gallery.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.photos&&d.photos.length){ GALLERY=d;',
