@@ -16,3 +16,11 @@ To hide a photo, move its `guid` from `photos` into the `exclude` list in `galle
 
 and commit both files. The script stops with a message if a change to the main page means one of its cuts no longer matches.
 
+
+## Keeping the Claude artifacts in step
+
+The site has two Claude artifacts: "Future" mirrors the main site and "Bisceglia Performance & Wellness" mirrors the lite site. An hourly Claude task copies edits made in either artifact into this repo (and republishes an artifact when the site here changed). It compares them with:
+
+    python3 scripts/artifact-diff.py main|lite <artifact index.html>
+
+which ignores the artifact-only head lines and prints what differs.
