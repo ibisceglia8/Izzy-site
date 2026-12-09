@@ -62,6 +62,23 @@ p{margin:0}
 .lede{font-size:var(--step-1);font-weight:300;color:var(--muted);max-width:60ch}
 .prose{max-width:66ch;display:grid;gap:1.15em}
 .prose p{font-size:1.08rem;font-weight:300}
+/* newsletter page: intro beside the sign-up box, newest letter featured below, so the top fits one screen */
+.nl-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center;padding-block:clamp(1.5rem,3.5vw,2.75rem) clamp(1.25rem,2.5vw,2rem)}
+.nl-intro{display:grid;gap:.6rem}
+.nl-intro .lede{font-size:clamp(1.02rem,1.6vw,1.15rem)}
+.nl-box{display:grid;gap:.8rem;padding:clamp(1.2rem,3vw,1.75rem);background:var(--sage-soft);border-radius:var(--radius)}
+.nl-box h3{font-size:var(--step-2)}
+.nl-box .nl-form .btn{align-self:end}
+.nl-note{font-size:.82rem;color:var(--muted);margin:0}
+.letter-feature{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.25rem);align-items:center;padding:clamp(.9rem,2vw,1.2rem);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);color:inherit;text-decoration:none}
+.letter-feature .ph{aspect-ratio:4/3;min-height:0;margin:0}
+.letter-feature .body{display:grid;gap:.55rem}
+.letter-feature h3{font-size:clamp(1.6rem,3vw,2.2rem)}
+.letter-feature p{color:var(--muted);font-weight:300;margin:0}
+.letter-feature .more{color:var(--moss);font-weight:500}
+.letter-feature:hover h3{text-decoration:underline;text-decoration-thickness:1px}
+@media (max-width:820px){.nl-head{grid-template-columns:1fr;gap:1.1rem}}
+@media (max-width:600px){.letter-feature{grid-template-columns:1fr}.letter-feature .ph{aspect-ratio:16/10}.nl-box h3{font-size:1.35rem}}
 /* Substack letters */
 .post-body{max-width:66ch;display:grid;gap:1.15em}
 .post-body p,.post-body li{font-size:1.08rem;font-weight:300}
@@ -735,16 +752,21 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
 
 <!-- ================= NEWSLETTER (journal + newsletter) ================= -->
 <section data-view="newsletter">
-  <div class="wrap page-head">
-    <span class="eyebrow">Free weekly newsletter</span>
-    <h1>Izzy in Motion</h1>
-    <p class="lede">Boots-on-the-ground notes from a fitness professional in Albany: habit building, sustainable training, recovery, and the trails, events and restaurants that make this area home. Free, weekly, on Substack.</p>
-    <form class="nl-form" data-nl style="max-width:620px"><label style="flex:1 1 260px">Email<input type="email" id="nl-page" placeholder="you@email.com" required autocomplete="email"></label><button class="btn" type="submit" style="align-self:end">Subscribe free</button></form>
-    <p style="font-size:.85rem;color:var(--muted);margin:.4rem 0 0">Enter any email to subscribe, or <a href="https://izzyinmotion.substack.com" target="_blank" rel="noopener">follow on Substack</a> if you already use the app.</p>
-    <p class="preview-note">Subscribing opens Substack with your email filled in. You can unsubscribe any time.</p>
+  <div class="wrap nl-head">
+    <div class="nl-intro">
+      <span class="eyebrow">Free weekly newsletter</span>
+      <h1>Izzy in Motion</h1>
+      <p class="lede">Boots-on-the-ground notes from a fitness professional in Albany: habit building, sustainable training, recovery, and the trails, events and restaurants that make this area home.</p>
+    </div>
+    <div class="nl-box">
+      <h3>Get each letter free, every week</h3>
+      <form class="nl-form" data-nl><label style="flex:1 1 200px">Email<input type="email" id="nl-page" placeholder="you@email.com" required autocomplete="email"></label><button class="btn" type="submit">Subscribe free</button></form>
+      <p class="nl-note">Subscribing opens Substack with your email filled in, and you can unsubscribe any time. Already on the app? <a href="https://izzyinmotion.substack.com" target="_blank" rel="noopener">Follow on Substack</a>.</p>
+    </div>
   </div>
-  <div class="wrap" style="padding-bottom:3rem">
-    <div class="feed-head" style="margin-bottom:1.2rem"><h2>Recent letters</h2></div>
+  <div class="wrap" style="padding-bottom:3rem;display:grid;gap:1.2rem">
+    <div class="feed-head"><h2>Recent letters</h2></div>
+    <div id="letterFeature"></div>
     <div class="cards" id="journalCards" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
   </div>
 </section>
@@ -1404,7 +1426,12 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   function renderJournal(){
   jc.innerHTML="";
   const letters=FEED.posts.map(p=>({title:p.title, tag:fmtDate(p.date)||"Live", href:"#post/"+encodeURIComponent(p.slug), img:p.cover, alt:p.title, text:p.subtitle||p.excerpt}));
-  (letters.length?letters:JOURNAL).forEach(j=>{
+  const list=letters.length?letters:JOURNAL;
+  // Newest letter as a wide feature; any others as cards below it.
+  const f=list[0], lf=$("#letterFeature");
+  lf.innerHTML=f?'<a class="letter-feature" href="'+esc(f.href)+'">'+(f.img?'<figure class="ph photo top"><img src="'+esc(f.img)+'" alt="'+esc(f.alt||"")+'" loading="lazy"></figure>':'')+'<div class="body"><span class="tag" style="width:fit-content">'+esc(f.tag)+'</span><h3>'+esc(f.title)+'</h3><p>'+esc(f.text)+'</p><span class="more">Read the letter →</span></div></a>':'';
+  jc.hidden=list.length<2;
+  list.slice(1).forEach(j=>{
     const live=!!j.href;
     jc.insertAdjacentHTML("beforeend",'<article class="card">'+(j.img?'<figure class="ph photo top"><img src="'+j.img+'" alt="'+esc(j.alt||"")+'"'+(j.pos?' style="object-position:'+j.pos+'"':'')+' loading="lazy"></figure>':'<figure class="ph"><span class="cap">'+esc(j.cap)+'</span></figure>')+'<span class="tag'+(live?'':' sample')+'" style="width:fit-content">'+esc(j.tag)+'</span><h3>'+(live?'<a style="color:inherit;text-decoration:none" href="'+j.href+'">'+esc(j.title)+'</a>':esc(j.title))+'</h3><p>'+esc(j.text)+'</p>'+(live?'<a href="'+j.href+'">Read the post →</a>':'')+'</article>');
   });
