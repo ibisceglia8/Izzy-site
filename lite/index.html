@@ -370,6 +370,15 @@ legend{font-size:.9rem;font-weight:500;padding:0 .4rem}
 .about-row .ph{aspect-ratio:4/5;margin:0}
 .about-text{display:grid;gap:.8rem}.about-text p{margin:0}
 @media (max-width:640px){.about-row{grid-template-columns:1fr}}
+.m-more{display:none}
+@media (max-width:760px){
+  .m-skip{display:none!important}
+  .about-row .ph{aspect-ratio:4/3}
+  .about-row .ph img{object-position:50% 8%}
+  .m-more{display:grid;gap:.7rem}
+  .m-more div{display:flex;flex-wrap:wrap;gap:.5rem}
+  .m-more a{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:.92rem}
+}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
 .card{display:grid;gap:.7rem;align-content:start}
 .card .ph{aspect-ratio:4/3;min-height:0}
@@ -554,13 +563,18 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         <a href="#story">Read my story →</a></div>
       </div>
 
+      <nav class="m-more" aria-label="More on this site">
+        <span class="eyebrow">Explore more</span>
+        <div><a href="#gallery">Gallery</a><a href="https://www.instagram.com/_izzyinmotion_/" target="_blank" rel="noopener">Instagram</a></div>
+      </nav>
+
 
       <a class="press-watch" href="https://www.youtube.com/watch?v=cwTWT5C7qEA" target="_blank" rel="noopener" aria-label="Watch Izzy's NEWS10 Upstate Living segment on YouTube">
         <span class="pw-thumb"><img src="https://i.ytimg.com/vi/cwTWT5C7qEA/maxresdefault.jpg" alt="Still from Izzy's NEWS10 Upstate Living segment" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://i.ytimg.com/vi/cwTWT5C7qEA/hqdefault.jpg'}else{this.onerror=null;this.style.objectPosition='50% 22%';this.src='../img/portrait.webp'}"><span class="pw-play" aria-hidden="true"></span><span class="pw-label">Watch the segment</span></span>
         <span class="press"><span class="eyebrow">As seen on</span><b>NEWS10 · Upstate Living</b><span style="color:var(--muted)">Special Guest, November 2026 · Watch on YouTube →</span></span>
       </a>
 
-      <section style="display:grid;gap:1rem">
+      <section class="m-skip" style="display:grid;gap:1rem">
         <div class="feed-head"><h2>On Instagram</h2><a href="https://www.instagram.com/_izzyinmotion_/" target="_blank" rel="noopener">@_izzyinmotion_ →</a></div>
         <div class="ig-grid">
           <a href="https://www.instagram.com/_izzyinmotion_/" target="_blank" rel="noopener"><img src="../img/ig-b2b.webp" alt="Izzy and a friend smiling in the rain at the Beach to Beacon 10K" loading="lazy" style="object-position:53% 40%"></a>
@@ -570,7 +584,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         </div>
       </section>
 
-      <section style="display:grid;gap:1rem">
+      <section class="m-skip" style="display:grid;gap:1rem">
         <div class="feed-head"><h2>Gallery highlights</h2><a href="#gallery">See all photos →</a></div>
         <div class="gal-strip" id="galStrip"></div>
       </section>

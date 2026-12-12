@@ -382,6 +382,15 @@ legend{font-size:.9rem;font-weight:500;padding:0 .4rem}
 .about-row .ph{aspect-ratio:4/5;margin:0}
 .about-text{display:grid;gap:.8rem}.about-text p{margin:0}
 @media (max-width:640px){.about-row{grid-template-columns:1fr}}
+.m-more{display:none}
+@media (max-width:760px){
+  .m-skip{display:none!important}
+  .about-row .ph{aspect-ratio:4/3}
+  .about-row .ph img{object-position:50% 8%}
+  .m-more{display:grid;gap:.7rem}
+  .m-more div{display:flex;flex-wrap:wrap;gap:.5rem}
+  .m-more a{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:.92rem}
+}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
 .card{display:grid;gap:.7rem;align-content:start}
 .card .ph{aspect-ratio:4/3;min-height:0}
@@ -575,9 +584,14 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         <a href="#story">Read my story →</a></div>
       </div>
 
-      <div class="feed-head"><h2>Run club</h2><a href="#runs">Upcoming runs →</a></div>
+      <nav class="m-more" aria-label="More on this site">
+        <span class="eyebrow">Explore more</span>
+        <div><a href="#runs">Run club</a><a href="#retreats">Retreats</a><a href="#shop">Shop</a><a href="#gallery">Gallery</a><a href="https://www.instagram.com/_izzyinmotion_/" target="_blank" rel="noopener">Instagram</a></div>
+      </nav>
 
-      <article class="post">
+      <div class="feed-head m-skip"><h2>Run club</h2><a href="#runs">Upcoming runs →</a></div>
+
+      <article class="post m-skip">
         <figure class="ph photo "><img src="img/run15k.jpg" alt="Izzy running the Stockadeathon 15k in Schenectady" loading="lazy" style="object-position:70% 60%"></figure>
         <div class="body">
           <div class="meta"><span>Run club</span><span>·</span><span>Albany</span></div>
@@ -587,9 +601,9 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         </div>
       </article>
 
-      <div class="feed-head"><h2>Retreats</h2><a href="#retreats">Learn more →</a></div>
+      <div class="feed-head m-skip"><h2>Retreats</h2><a href="#retreats">Learn more →</a></div>
 
-      <article class="post">
+      <article class="post m-skip">
         <figure class="ph photo "><img src="img/meditate.webp" alt="Izzy sitting cross-legged in the yoga studio, smiling with her hands together" loading="lazy" style="object-position:50% 40%"></figure>
         <div class="body">
           <div class="meta"><span>Yoga retreat</span><span>·</span><span>Coming 2027</span></div>
@@ -605,7 +619,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         <span class="press"><span class="eyebrow">As seen on</span><b>NEWS10 · Upstate Living</b><span style="color:var(--muted)">Special Guest, November 2026 · Watch on YouTube →</span></span>
       </a>
 
-      <section style="display:grid;gap:1rem">
+      <section class="m-skip" style="display:grid;gap:1rem">
         <div class="feed-head"><h2>On Instagram</h2><a href="https://www.instagram.com/_izzyinmotion_/" target="_blank" rel="noopener">@_izzyinmotion_ →</a></div>
         <div class="ig-grid">
           <a href="https://www.instagram.com/_izzyinmotion_/" target="_blank" rel="noopener"><img src="img/ig-b2b.webp" alt="Izzy and a friend smiling in the rain at the Beach to Beacon 10K" loading="lazy" style="object-position:53% 40%"></a>
@@ -615,7 +629,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         </div>
       </section>
 
-      <section style="display:grid;gap:1rem">
+      <section class="m-skip" style="display:grid;gap:1rem">
         <div class="feed-head"><h2>Gallery highlights</h2><a href="#gallery">See all photos →</a></div>
         <div class="gal-strip" id="galStrip"></div>
       </section>
@@ -654,7 +668,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     </div>
 
     <aside class="side" aria-label="About Izzy"><div class="side-inner">
-      <section id="madeBox" style="display:grid;gap:.8rem;padding:1.3rem 1.4rem;background:var(--sage-soft);border-radius:var(--radius)">
+      <section id="madeBox" class="m-skip" style="display:grid;gap:.8rem;padding:1.3rem 1.4rem;background:var(--sage-soft);border-radius:var(--radius)">
         <a href="#shop" aria-label="Shop Made by Izzy" style="display:block"><figure class="ph photo mock" style="aspect-ratio:16/9;min-height:0;margin:0"><img src="img/made-painting.webp" style="object-position:50% 25%" alt="Izzy's original watercolor of a lavender plant in warrior pose and a dancing rose" loading="lazy"></figure></a>
         <span class="eyebrow">Shop</span>
         <h3 style="font-size:1.6rem;margin:0">Made by Izzy</h3>

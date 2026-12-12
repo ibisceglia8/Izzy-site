@@ -48,11 +48,12 @@ cut(r'<div class="dd"><button type="button" class="dd-btn" aria-expanded="false"
 lit('      <a href="#shop">Shop</a>\n')
 
 # ---------- home ----------
-cut(r'      <div class="feed-head"><h2>Run club</h2>.*?</article>\n\n')
-cut(r'      <div class="feed-head"><h2>Retreats</h2>.*?</article>\n\n')
+cut(r'      <div class="feed-head m-skip"><h2>Run club</h2>.*?</article>\n\n')
+cut(r'      <div class="feed-head m-skip"><h2>Retreats</h2>.*?</article>\n\n')
 cut(r'with run club friends wearing matching bracelets" loading="lazy" style="object-position:50% 40%"',
     'with friends wearing matching bracelets" loading="lazy" style="object-position:50% 75%"')
 cut(r'      <section id="madeBox".*?</section>\n')
+lit('<a href="#runs">Run club</a><a href="#retreats">Retreats</a><a href="#shop">Shop</a>')
 
 # ---------- story page ----------
 cut(r'\s*<a href="#shop" class="nx-shop">.*?</a>(?=\n)')
