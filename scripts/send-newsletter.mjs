@@ -20,6 +20,30 @@ const DRY = process.env.DRY_RUN === "1";
 
 if (!KEY && !DRY) { console.log("No BREVO_API_KEY secret yet: not sending email."); process.exit(0); }
 
+// Health check on every run with a key: the key works, the list exists, the sender is verified.
+// Logs only yes/no and counts, never addresses, because the Actions log is public.
+async function brevoGet(path) {
+  const r = await fetch("https://api.brevo.com/v3" + path, { headers: { "api-key": KEY, "Accept": "application/json" } });
+  const text = await r.text();
+  if (!r.ok) throw new Error("GET " + path + " failed (" + r.status + "): " + text.slice(0, 200));
+  return JSON.parse(text);
+}
+if (KEY) {
+  try {
+    const acct = await brevoGet("/account");
+    console.log("Brevo key works. Plan: " + (acct.plan || []).map(p => p.type + (p.credits != null ? " (" + p.credits + " credits)" : "")).join(", "));
+  } catch (e) { console.error("Brevo key check failed: " + e.message); process.exit(1); }
+  try {
+    const list = await brevoGet("/contacts/lists/" + LIST);
+    console.log("Contact list " + LIST + " found: " + (list.uniqueSubscribers ?? list.totalSubscribers ?? "?") + " contact(s).");
+  } catch (e) { console.error("Contact list " + LIST + " not found. Set the repo variable BREVO_LIST_ID. " + e.message); }
+  try {
+    const s = await brevoGet("/senders");
+    const me = (s.senders || []).find(x => (x.email || "").toLowerCase() === FROM.toLowerCase());
+    console.log("Sender address is " + (me ? (me.active ? "verified" : "added but NOT verified yet") : "NOT added in Brevo yet") + ".");
+  } catch (e) { console.error("Sender check failed: " + e.message); }
+}
+
 const posts = (JSON.parse(await readFile(POSTS, "utf8")).posts || []).filter(p => p.slug && p.html);
 let sent = null;
 try { sent = JSON.parse(await readFile(SENT, "utf8")); } catch { /* first run */ }
