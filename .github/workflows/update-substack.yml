@@ -5,7 +5,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: [scripts/update-substack.mjs, .github/workflows/update-substack.yml]
+    paths: [scripts/update-substack.mjs, scripts/send-newsletter.mjs, .github/workflows/update-substack.yml]
 permissions:
   contents: write
 concurrency:
@@ -20,12 +20,19 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/update-substack.mjs
+      - name: Email new letters to subscribers (Brevo; skipped until the BREVO_API_KEY secret exists)
+        continue-on-error: true
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_LIST_ID: ${{ vars.BREVO_LIST_ID }}
+          NEWSLETTER_FROM: ${{ vars.NEWSLETTER_FROM }}
+        run: node scripts/send-newsletter.mjs
       - name: Commit if there are new posts
         run: |
-          if [ -z "$(git status --porcelain -- posts.json)" ]; then echo "No changes"; exit 0; fi
+          if [ -z "$(git status --porcelain -- posts.json newsletter-sent.json)" ]; then echo "No changes"; exit 0; fi
           git config user.name "substack-bot"
           git config user.email "substack-bot@users.noreply.github.com"
-          git add posts.json
+          git add posts.json newsletter-sent.json 2>/dev/null || git add posts.json
           git commit -m "Import new posts from Substack"
           git pull --rebase origin main
           git push
