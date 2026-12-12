@@ -94,6 +94,9 @@ export function cleanHtml(html) {
   }
   while (stack.length) { const t = stack.pop(); if (t.kept && !t.dropping && !dropDepth) out.push("</" + t.name + ">"); if (t.dropping) dropDepth--; }
   return out.join("")
+    // Same characters whichever way the feed was read (Substack sends &#8217;, rss2json sends ’), so posts don't flip-flop between runs.
+    .replace(/&#(x[0-9a-f]+|\d+);/gi, (m, n) => { const c = n[0].toLowerCase() === "x" ? parseInt(n.slice(1), 16) : +n; return [38, 60, 62, 34].includes(c) ? m : String.fromCodePoint(c); })
+    .replace(/&nbsp;/g, "\u00a0")
     .replace(/<span>([\s\S]*?)<\/span>/g, "$1")
     .replace(/<(p|h\d|figure|li|a|strong|em|b|i)(\s[^>]*)?>\s*<\/\1>/g, m => /<img/.test(m) ? m : "")
     .replace(/<a\b[^>]*>\s*(<img[^>]*>)\s*<\/a>/g, "$1")   // Substack wraps photos in links to the full-size image
