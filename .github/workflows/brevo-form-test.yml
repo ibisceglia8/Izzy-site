@@ -10,9 +10,9 @@ jobs:
       - name: Form fields
         run: |
           curl -s "$FORM" -o form.html; echo "bytes $(wc -c < form.html)"
-          grep -o '<form[^>]*>' form.html | sed 's/action="[^"]*"/action=…/' 
-          grep -o '<input[^>]*>' form.html | grep -o 'name="[^"]*"\|type="[^"]*"\|value="[^"]*"' | paste -sd' '
-          grep -o '<select[^>]*>' form.html
+          grep -o '<form[^>]*>' form.html | sed 's/action="[^"]*"/action=X/' || true
+          grep -oi '<input[^>]*>\|<textarea[^>]*>\|<select[^>]*>' form.html | sed 's/placeholder="[^"]*"//' || true
+          grep -oi 'sib-form[^"]*"\|data-[a-z-]*="[^"]*"' form.html | sort -u | head -20 || true
       - name: Submit a throwaway address like the website will
         run: |
           E="site-form-test-${{ github.run_id }}@mailinator.com"; echo "E=$E" >> $GITHUB_ENV
