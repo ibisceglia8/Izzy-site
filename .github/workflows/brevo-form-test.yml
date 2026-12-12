@@ -1,0 +1,26 @@
+name: Brevo form test (temporary)
+on: { workflow_dispatch: {} }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      FORM: https://bfbf1f3e.sibforms.com/serve/MUIFAFzueyCnIevxEx-43kv6GnrqcuQNXdAuN9auXdHM_NaTNxCJIt6MVQ2uxKD-rn6VtxoXcN8VNCAmqJ22ryyqnaAL4jCBul4mMQ2wEikJSMON38wNQ3L-OWHA2r4VhSboKOOtND6bJnD5X9hT3NOdI3hw50Uc_jM3IsVHt2QfbhqTztL_X34ne_JPv8GtZQBF8T256XENQPRg6g==
+      KEY: ${{ secrets.BREVO_API_KEY }}
+    steps:
+      - name: Form fields
+        run: |
+          curl -s "$FORM" -o form.html; echo "bytes $(wc -c < form.html)"
+          grep -o '<form[^>]*>' form.html | sed 's/action="[^"]*"/action=…/' 
+          grep -o '<input[^>]*>' form.html | grep -o 'name="[^"]*"\|type="[^"]*"\|value="[^"]*"' | paste -sd' '
+          grep -o '<select[^>]*>' form.html
+      - name: Submit a throwaway address like the website will
+        run: |
+          E="site-form-test-${{ github.run_id }}@mailinator.com"; echo "E=$E" >> $GITHUB_ENV
+          curl -s -X POST "$FORM" -H 'Origin: https://ibisceglia8.github.io' \
+            --data-urlencode "EMAIL=$E" --data-urlencode "email_address_check=" --data-urlencode "locale=en" -o resp.txt -w 'status %{http_code}\n' -D h.txt
+          grep -i 'access-control\|^location' h.txt || true; head -c 400 resp.txt | sed 's/<[^>]*>//g' | tr -s ' \n' ' '; echo
+      - name: Did it reach Brevo, then clean up
+        run: |
+          sleep 15
+          curl -s "https://api.brevo.com/v3/contacts/$(printf %s "$E" | jq -sRr @uri)" -H "api-key: $KEY" | jq -c '{found:(.id!=null),listIds,code,message}'
+          curl -s -o /dev/null -w 'delete %{http_code}\n' -X DELETE "https://api.brevo.com/v3/contacts/$(printf %s "$E" | jq -sRr @uri)" -H "api-key: $KEY"
