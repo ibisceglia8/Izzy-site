@@ -42,9 +42,15 @@ try {
   const txt = async () => (await Promise.all(p.frames().map(f => f.evaluate(() => document.body ? document.body.innerText : "").catch(() => "")))).join(" ").replace(/\s+/g, " ").slice(0, 400);
   console.log("Unsubscribe page says:", await txt());
   await p.screenshot({ path: "unsub-1.png", fullPage: true });
-  const btn = p.locator('button, input[type=submit], [role=button]').filter({ hasText: /unsubscribe|confirm/i }).first();
-  console.log("Button found:", await btn.count());
-  if (await btn.count()) { await btn.click(); await p.waitForTimeout(5000); console.log("After clicking:", await txt()); await p.screenshot({ path: "unsub-2.png", fullPage: true }); }
+  let clicked = false;
+  for (const f of p.frames()) {
+    const btn = f.locator('button, input[type=submit], [role=button], a').filter({ hasText: /^\s*unsubscribe\s*$/i }).first();
+    const btn2 = f.locator('input[type=submit][value*="nsubscribe"]').first();
+    const target = (await btn.count()) ? btn : (await btn2.count()) ? btn2 : null;
+    if (target) { await target.click(); clicked = true; break; }
+  }
+  console.log("Clicked Unsubscribe button:", clicked);
+  if (clicked) { await p.waitForTimeout(6000); console.log("After clicking:", await txt()); await p.screenshot({ path: "unsub-2.png", fullPage: true }); }
   await b.close();
   await sleep(10000);
   const c = await B("GET", "/contacts/" + encodeURIComponent(email));
