@@ -14,21 +14,24 @@ jobs:
           cat > t.mjs <<'JS'
           import { chromium } from "playwright-core";
           const b = await chromium.launch({ channel: "chrome" });
-          const p = await b.newPage();
-          p.on("request", r => { if (r.method() === "POST") console.log("POST", r.url().slice(0,60), "headers:", JSON.stringify(Object.fromEntries(Object.entries(r.headers()).filter(([k]) => !/cookie|user-agent|sec-ch/.test(k)))), "body:", (r.postData()||"").replace(/[^&]*@gmail\.com/,"EMAIL=…").slice(0,400)); });
-          p.on("response", async r => { if (r.request().method() === "POST") console.log("RESP", r.status(), (await r.text()).slice(0,200)); });
-          await p.goto(process.env.FORM, { waitUntil: "networkidle" });
-          await p.fill("#EMAIL", process.env.E);
-          await p.click("button[type=submit], .sib-form-block__button");
-          await p.waitForTimeout(6000);
-          console.log("panel:", (await p.locator(".sib-form-message-panel:visible").allInnerTexts()).join(" | "));
+          for (const [path, tag] of [["", "main"], ["lite/", "lite"]]) {
+            const p = await b.newPage();
+            p.on("response", async r => { if (r.request().method() === "POST") console.log(tag, "RESP", r.status(), (await r.text()).slice(0,120)); });
+            await p.goto("https://ibisceglia8.github.io/Izzy-site/" + path + "?v=" + Date.now() + "#newsletter", { waitUntil: "networkidle" });
+            const f = p.locator("form[data-nl]:visible").first();
+            await f.locator("input[type=email]").fill(process.env.E.replace("@", "." + tag + "@"));
+            await f.locator("button").click();
+            await p.waitForTimeout(5000);
+            console.log(tag, "done shown:", await f.locator(".nl-done").isVisible());
+          }
           await b.close();
           JS
           node t.mjs
       - name: Did it reach Brevo, then clean up
         run: |
           sleep 30
-          U=$(printf %s "$E" | jq -sRr @uri)
-          curl -s "https://api.brevo.com/v3/contacts/$U" -H "api-key: $KEY" | jq -c '{found:(.id!=null),listIds,message}'
-          curl -s "https://api.brevo.com/v3/contacts/lists/2" -H "api-key: $KEY" | jq -c '{uniqueSubscribers,totalSubscribers}'
-          curl -s -o /dev/null -w 'delete %{http_code}\n' -X DELETE "https://api.brevo.com/v3/contacts/$U" -H "api-key: $KEY"
+          for t in main lite; do
+            U=$(printf %s "${E/@/.$t@}" | jq -sRr @uri)
+            curl -s "https://api.brevo.com/v3/contacts/$U" -H "api-key: $KEY" | jq -c --arg t $t '{site:$t,found:(.id!=null),listIds,message}'
+            curl -s -o /dev/null -w 'delete %{http_code}\n' -X DELETE "https://api.brevo.com/v3/contacts/$U" -H "api-key: $KEY"
+          done
