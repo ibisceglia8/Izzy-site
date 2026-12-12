@@ -22,10 +22,14 @@
   --f-body:"Jost","Avenir Next","Segoe UI",system-ui,sans-serif;
   --radius:4px; --max:760px;
 }
-@media (prefers-color-scheme: dark){:root{
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --cream:#161A15; --paper:#1E231C; --sage:#A9B99C; --sage-soft:#2A3227; --moss:#B9C9AB; --ink:#EEEDE6;
   --muted:#A8AE9F; --line:#343B31; --focus:#C8D6BB; --on-moss:#161A15; --ok:#A3BE93; color-scheme:dark;
 }}
+:root[data-theme="dark"]{
+  --cream:#161A15; --paper:#1E231C; --sage:#A9B99C; --sage-soft:#2A3227; --moss:#B9C9AB; --ink:#EEEDE6;
+  --muted:#A8AE9F; --line:#343B31; --focus:#C8D6BB; --on-moss:#161A15; --ok:#A3BE93; color-scheme:dark;
+}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -100,7 +104,7 @@ details.warm summary{cursor:pointer;font-weight:500}
 details.warm ul{margin:.7rem 0 0;padding-left:1.1rem;display:grid;gap:.4rem;font-size:.95rem}
 
 /* exercise blocks */
-.block{display:grid;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.exblock{display:grid;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .block-label{padding:.55rem 1.1rem;background:color-mix(in srgb,var(--sage-soft) 60%,var(--paper));font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500}
 .ex{padding:1rem 1.1rem;display:grid;gap:.6rem}
 .ex + .ex{border-top:1px solid var(--line)}
@@ -391,7 +395,7 @@ function renderToday() {
     if (!blocks.length || ex.newBlock || ex.block !== blocks[blocks.length - 1].label) blocks.push({ label: ex.block, items: [] });
     blocks[blocks.length - 1].items.push([ex, i]);
   });
-  html += blocks.map(b => `<section class="block">${b.label ? `<div class="block-label">${esc(b.label)}</div>` : ''}${b.items.map(([ex, i]) => exerciseHTML(ex, i, key, values)).join('')}</section>`).join('');
+  html += blocks.map(b => `<section class="exblock">${b.label ? `<div class="block-label">${esc(b.label)}</div>` : ''}${b.items.map(([ex, i]) => exerciseHTML(ex, i, key, values)).join('')}</section>`).join('');
   html += `<label class="f">Notes for ${esc(state.coach)} (optional)<textarea id="dayNote" rows="2" placeholder="How did it feel? Any pain or wins?">${esc(draft?.note ?? savedNote)}</textarea></label>
   <div class="save-bar"><button class="btn block" id="saveDay">${done.has(key) ? 'Update workout' : 'Save workout'}</button><p class="save-status" id="saveStatus" role="status">${draft ? 'Not saved yet' : ''}</p></div>
   </div>`;
