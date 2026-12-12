@@ -1,0 +1,67 @@
+# Client portal setup
+
+The client portal lives at `/clients/` on the website. Clients sign in with their email
+(they get a 6-digit code by email), see their workouts from their Google Sheet, log
+sets and weights, and see their progress.
+
+Until step 3 below is done, the page runs in **preview mode** with sample data
+(code `123456`), so nothing real is shown.
+
+## How it fits together
+
+- **Program sheets** stay exactly as they are. The portal only reads them.
+- **One "Client App" sheet** in your Drive holds the list of clients and everything
+  they log. A small script attached to it (`Code.gs`) is the portal's backend. It
+  runs as you, so your program sheets never need to be shared with anyone.
+- **Costs:** $0. Google Apps Script and GitHub Pages are free at this size.
+
+## One-time setup (about 10 minutes)
+
+1. **Make the Client App sheet.** In Google Drive, create a new Google Sheet and name it
+   `Client App`. Open **Extensions → Apps Script**, delete what is there, paste in all of
+   `clients/Code.gs`, and put your mobile number in `IZZY_PHONE` near the top
+   (for the "Text Izzy" button). Click **Save**.
+2. **Create the tabs.** In the Apps Script editor pick `setup` in the function menu and
+   click **Run**. Google asks you to approve access to your sheets and to send email
+   as you; approve it (choose *Advanced → Go to project* if it warns that the app is
+   unverified, because it is your own script). The sheet now has `Clients` and `Logs` tabs.
+3. **Publish the script.** Click **Deploy → New deployment**, type **Web app**,
+   *Execute as:* **Me**, *Who has access:* **Anyone**. Click **Deploy** and copy the
+   web app URL. Put that URL in `API_URL` near the top of the script in
+   `clients/index.html` (or send it to Claude to do it).
+4. **Add clients.** In the `Clients` tab, one row per client: name, email, the link to
+   their program sheet, and `Y` in Active. Use the menu **Client App → Test a client sheet**
+   to check every sheet can be read.
+
+"Anyone" in step 3 means anyone can reach the script's address, not your data: every
+request except asking for a code needs a sign-in, and each client only ever gets their
+own sheet and their own logs.
+
+## Everyday use
+
+- **New client:** add a row in `Clients`. Send them the link
+  `https://ibisceglia8.github.io/Izzy-site/clients/`. On iPhone they can tap
+  Share → *Add to Home Screen* to use it like an app.
+- **Client leaves:** change Active to `N`. They are signed out everywhere.
+- **Editing a program:** edit their sheet as usual. Clients see changes the next time
+  they open the page.
+- **Seeing what clients logged:** the `Logs` tab, one row per set. Filter by email.
+
+## How the portal reads a program sheet
+
+It uses the first tab whose name contains "Workout Tracker" and looks for:
+
+- the header row with `EXERCISE` in column B;
+- rows with text only in column A: `WEEK …` starts a week, `DAY …` starts a day;
+- exercise rows: block (A, blank means same block as above), exercise (B), sets (C),
+  reps (D), time (E), coaching notes (F), and column G shown as the plan/load note;
+- dates written like `11/30` in week and day headers, to open on today's workout;
+- `Warm Up A` / `Warm Up B` in a day header, to show that warm-up on the day;
+- links in the exercise or notes cells, shown as "Watch demo".
+
+Every other tab (except Measurements) is shown on the Plan page.
+
+## After changing Code.gs
+
+Apps Script: **Deploy → Manage deployments → edit (pencil) → Version: New version → Deploy**.
+The URL stays the same.
