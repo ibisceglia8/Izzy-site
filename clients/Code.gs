@@ -170,9 +170,12 @@ function cellRows_(sheet) {
   var rng = sheet.getDataRange();
   var vals = rng.getDisplayValues();
   var rich = rng.getRichTextValues();
+  var forms = rng.getFormulas();
   return vals.map(function (row, r) {
     return row.map(function (v, c) {
       var links = [];
+      var fm = String(forms[r][c] || '').match(/^=\s*HYPERLINK\(\s*"([^"]+)"/i);
+      if (fm) links.push(fm[1]);
       var rt = rich[r][c];
       if (rt) rt.getRuns().forEach(function (run) {
         var u = run.getLinkUrl();
