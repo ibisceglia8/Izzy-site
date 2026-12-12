@@ -293,6 +293,12 @@ aside.side{display:grid;gap:2rem;align-content:start}
 .newsletter{background:var(--sage-soft);border-radius:var(--radius)}
 .newsletter .inner{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;padding:clamp(1.5rem,4vw,3rem)}
 @media (max-width:760px){.newsletter .inner{grid-template-columns:1fr}}
+.sticky-cta{display:none}
+@media (max-width:760px){
+  .sticky-cta{display:flex;position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;justify-content:center;align-items:center;min-height:48px;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform .25s ease,opacity .25s ease}
+  .sticky-cta.off{transform:translateY(140%);opacity:0;pointer-events:none}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
 .nl-embed{display:grid;gap:.4rem}
 .nl-embed iframe{width:100%;max-width:480px;height:320px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
 .nl-alt{font-size:.82rem}
@@ -1069,6 +1075,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
 
 </main>
 
+<a class="btn sticky-cta off" id="stickyCta" href="#coaching" data-consult>Book a free consult</a>
 <footer class="site">
   <div class="wrap">
     <div style="display:grid;gap:.8rem">
@@ -1413,6 +1420,10 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     catch(e){ window.prompt("Copy this link to share the site:",SITE_URL); }
   }));
   window.addEventListener("hashchange",show);
+  // Phones: sticky "Book a consult" button, shown once the hero is scrolled past and hidden on the consult page itself
+  (()=>{ const c=document.getElementById("stickyCta"); if(!c) return;
+    const upd=()=>{ const v=(location.hash||"#home").slice(1); c.classList.toggle("off", v==="coaching" || window.scrollY<400); };
+    window.addEventListener("scroll",upd,{passive:true}); window.addEventListener("hashchange",()=>setTimeout(upd,50)); upd(); })();
   show();
 })();
 </script>
