@@ -798,34 +798,21 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     </div>
     <form class="form" id="coachForm" data-form="coaching">
       <h3 id="consultHead">Book a complimentary 60-minute consult</h3>
-      <p class="note" style="margin:-.5rem 0 0"><span class="req" aria-hidden="true">*</span> Required. Everything else is optional.</p>
+      <p class="note" style="margin:-.5rem 0 0">Takes about 30 seconds. I'll reply to set up a time that works for you.</p>
       <div class="row">
-        <label>Name <span class="req" aria-hidden="true">*</span><input id="c-name" required aria-required="true" autocomplete="name"></label>
-        <label>Email <span class="req" aria-hidden="true">*</span><input id="c-email" type="email" required aria-required="true" autocomplete="email"></label>
+        <label>Name<input id="c-name" required aria-required="true" autocomplete="name"></label>
+        <label>Email<input id="c-email" type="email" required aria-required="true" autocomplete="email"></label>
       </div>
-      <div class="row">
-        <label>Phone<input id="c-phone" type="tel" autocomplete="tel"></label>
-        <label>I'm interested in
-          <select id="c-type"><option value="" disabled selected>Choose one...</option><option>Personal training</option><option>Nutrition coaching</option><option>Both</option><option>BLean Challenge</option><option>Team sessions</option><option>Not sure yet</option></select>
-        </label>
-      </div>
-      <label>Best way to reach you
-        <select id="c-reach"><option value="" disabled selected>Choose one...</option><option>Email</option><option>Phone call</option><option>Text message</option></select>
-      </label>
-      <div class="row">
-        <label>Are you a Best Fitness member?
-          <select id="c-member"><option value="" disabled selected>Choose one...</option><option>Yes</option><option>No</option><option>Thinking about joining</option></select>
-        </label>
-        <label>How did you hear about me?
-          <select id="c-heard"><option value="" disabled selected>Choose one...</option><option>Instagram</option><option>Izzy in Motion newsletter</option><option>A class at Best Fitness</option><option>Best Fitness staff or website</option><option>A friend or family member</option><option>Google search</option><option>Something else</option></select>
-        </label>
-      </div>
-      <label>Anything else you'd like me to know?<textarea id="c-more"></textarea></label>
-      <div class="captcha" data-captcha>
-        <label for="c-cap">Quick check so I know you're human <span class="req" aria-hidden="true">*</span></label>
-        <div class="cap-row"><span class="cap-q" aria-live="polite"></span><input id="c-cap" class="cap-a" data-skip inputmode="numeric" autocomplete="off" required aria-required="true"><button type="button" class="cap-new">New question</button></div>
-      </div>
-      <button class="btn" type="submit">Send my inquiry</button>
+      <fieldset class="pills" id="c-type">
+        <legend>I'm interested in</legend>
+        <label><input type="radio" name="c-type" value="Personal training"><span>Personal training</span></label>
+        <label><input type="radio" name="c-type" value="Nutrition coaching"><span>Nutrition coaching</span></label>
+        <label><input type="radio" name="c-type" value="BLean Challenge"><span>BLean Challenge</span></label>
+        <label><input type="radio" name="c-type" value="Team sessions"><span>Team sessions</span></label>
+        <label><input type="radio" name="c-type" value="Not sure yet"><span>Not sure yet</span></label>
+      </fieldset>
+      <label>Tell me a bit about what you're looking for (optional)<textarea id="c-more" rows="3" placeholder="e.g. Get stronger after a knee injury, train for a half marathon, or recovery yoga for my varsity soccer team"></textarea></label>
+      <button class="btn" type="submit">Request my consult</button>
       <p class="note">I reply personally, usually within two days. Or DM "TRAIN" on <a href="https://ig.me/m/_izzyinmotion_" target="_blank" rel="noopener">Instagram</a>. Training and nutrition coaching are booked and billed through Best Fitness.</p>
     </form>
   </div>
@@ -1390,7 +1377,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     if(post) nav.querySelectorAll('a[href="#newsletter"]').forEach(a=>a.setAttribute("aria-current","page"));
   }
   document.querySelectorAll("[data-topic]").forEach(a=>a.addEventListener("click",()=>{ const sel=document.getElementById("ct-topic"); if(sel) sel.value=a.dataset.topic; }));
-  document.querySelectorAll("[data-pick]").forEach(a=>a.addEventListener("click",()=>{ const sel=document.getElementById("c-type"); if(sel) sel.value=a.dataset.pick; setTimeout(()=>{ const f=document.getElementById("coachForm"); if(f) f.scrollIntoView({block:"start"}); },60); }));
+  document.querySelectorAll("[data-pick]").forEach(a=>a.addEventListener("click",()=>{ const r=document.querySelector('#c-type input[value="'+a.dataset.pick+'"]'); if(r) r.checked=true; setTimeout(()=>{ const f=document.getElementById("coachForm"); if(f) f.scrollIntoView({block:"start"}); },60); }));
   document.querySelectorAll("[data-scroll]").forEach(a=>a.addEventListener("click",e=>{ const t=document.getElementById(a.dataset.scroll); if(t){ e.preventDefault(); t.scrollIntoView({behavior:"smooth",block:"start"}); } }));
   nav.querySelectorAll(".dd").forEach(d=>{ const b=d.querySelector(".dd-btn");
     b.addEventListener("click",()=>{ if(getComputedStyle(menuBtn).display!=="none") return; const o=!d.classList.contains("open"); nav.querySelectorAll(".dd").forEach(x=>{x.classList.remove("open");x.querySelector(".dd-btn").setAttribute("aria-expanded","false");}); d.classList.toggle("open",o); b.setAttribute("aria-expanded",String(o)); }); });
