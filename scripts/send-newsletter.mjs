@@ -13,7 +13,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const POSTS = new URL("../posts.json", import.meta.url);
 const SENT = new URL("../newsletter-sent.json", import.meta.url);
 const SITE = "https://ibisceglia8.github.io/Izzy-site/";
-const KEY = process.env.BREVO_API_KEY || "";
+const KEY = (process.env.BREVO_API_KEY || "").trim();
 const LIST = Number(process.env.BREVO_LIST_ID || 2);
 const FROM = process.env.NEWSLETTER_FROM || ["ibisceglia8", "gmail.com"].join("@");
 const DRY = process.env.DRY_RUN === "1";
@@ -32,7 +32,13 @@ if (KEY) {
   try {
     const acct = await brevoGet("/account");
     console.log("Brevo key works. Plan: " + (acct.plan || []).map(p => p.type + (p.credits != null ? " (" + p.credits + " credits)" : "")).join(", "));
-  } catch (e) { console.error("Brevo key check failed: " + e.message); process.exit(1); }
+  } catch (e) {
+    const kind = KEY.startsWith("xsmtpsib-") ? "an SMTP key (Brevo needs an API key, which starts with xkeysib-)"
+      : KEY.trim().startsWith("xkeysib-") ? "an API key (xkeysib-)" : "not a Brevo API key (it should start with xkeysib-)";
+    console.error("Brevo key check failed: " + e.message);
+    console.error("The saved secret looks like " + kind + "; length " + KEY.length + (process.env.BREVO_API_KEY !== KEY ? ", with spaces or a line break at the ends (now trimmed)" : "") + ".");
+    process.exit(1);
+  }
   try {
     const list = await brevoGet("/contacts/lists/" + LIST);
     console.log("Contact list " + LIST + " found: " + (list.uniqueSubscribers ?? list.totalSubscribers ?? "?") + " contact(s).");
