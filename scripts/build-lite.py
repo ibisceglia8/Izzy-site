@@ -45,7 +45,7 @@ cut(r"#made \.product \.ph\{[^\n]*\n")
 # ---------- navigation ----------
 cut(r'<div class="dd"><button type="button" class="dd-btn" aria-expanded="false">Classes &amp; events</button>\s*<div class="dd-menu">.*?</div></div>',
     '<a href="#classes">Classes</a>')
-lit('      <a href="#shop">Shop</a>\n')
+lit('<a href="#newsletter">Newsletter</a><a href="#shop">Shop</a><a href="#gallery">Gallery</a>', '<a href="#newsletter">Newsletter</a><a href="#gallery">Gallery</a>')
 
 # ---------- home ----------
 cut(r'      <div class="feed-head m-skip"><h2>Run club</h2>.*?</article>\n\n')
