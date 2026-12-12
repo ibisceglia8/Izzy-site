@@ -235,6 +235,11 @@ figure{margin:0}
 [data-view].active{display:block}
 .page-head{padding-block:clamp(2.5rem,6vw,4.5rem) 2rem;display:grid;gap:1rem}
 .page-head{position:relative}
+.contact-wrap{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.25rem);align-items:center}
+.contact-wave{aspect-ratio:4/5;margin:0;transform:rotate(-2deg);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.contact-wave img{width:100%;height:100%;object-fit:cover;object-position:40% 30%}
+.contact-ways{display:grid;gap:1rem}
+@media (max-width:760px){.contact-wrap{grid-template-columns:1fr}.contact-wave{width:min(100%,230px);justify-self:center}}
 .doodle{position:absolute;right:0;top:50%;transform:translateY(-45%) rotate(-3deg);width:clamp(110px,12vw,170px);display:block;padding:10px;border-radius:50%;background:var(--doodle-bg,transparent);transition:transform .35s ease}
 .doodle:hover,.doodle:focus-visible{transform:translateY(-48%) rotate(3deg) scale(1.06)}
 .doodle img{display:block;width:100%;height:auto}
@@ -1242,12 +1247,13 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     <h1>Say hello</h1>
     <p class="lede">Questions about classes, coaching, team sessions or anything else? Send me a note and I'll get back to you, usually within two days.</p>
   </div>
-  <div class="wrap section" style="padding-top:0;display:grid;gap:1.2rem">
-    <div class="split">
+  <div class="wrap section contact-wrap" style="padding-top:0">
+    <figure class="ph photo contact-wave"><img src="img/contact-wave.webp" alt="Izzy smiling and waving mid-race in a black long-sleeve and bib 4432"><figcaption class="cap">Hi there!</figcaption></figure>
+    <div class="contact-ways">
       <div class="offer"><span class="eyebrow">Email</span><h3>Write to me</h3><p style="margin:0"><a id="contactEmail" href="#contact">Email me</a></p></div>
       <div class="offer"><span class="eyebrow">Instagram</span><h3>Send me a DM</h3><p style="margin:0;font-weight:300">If you'd rather message me, I'm <a href="https://ig.me/m/_izzyinmotion_" target="_blank" rel="noopener">@_izzyinmotion_</a> on Instagram.</p></div>
+    <p class="note" style="font-size:.82rem;color:var(--muted);margin:0">Personal training, nutrition coaching and team sessions are booked and billed through Best Fitness, 911 Central Ave, Albany.</p>
     </div>
-    <p class="note" style="font-size:.82rem;color:var(--muted)">Personal training, nutrition coaching and team sessions are booked and billed through Best Fitness, 911 Central Ave, Albany.</p>
   </div>
 </section>
 
