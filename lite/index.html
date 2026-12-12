@@ -252,6 +252,9 @@ figure{margin:0}
 .hero-photos .ph:first-child{grid-row:span 2;aspect-ratio:auto;min-height:420px}
 .hero-photos .ph:not(:first-child){aspect-ratio:1}
 @media (max-width:820px){.hero{grid-template-columns:1fr}.hero-photos .ph:first-child{min-height:300px}}
+.cred-short{display:none}
+@media (max-width:820px){.hero-photos{order:-1}}
+@media (max-width:600px){.cred-long{display:none}.cred-short{display:inline}.hero{padding-top:1rem;gap:1.2rem}.hero-photos{grid-template-columns:1.6fr 1fr;grid-template-rows:repeat(2,125px);gap:.5rem}.hero-photos .ph:first-child{min-height:0}.hero-photos .ph:not(:first-child){aspect-ratio:auto;min-height:0}}
 
 .strip{display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:center;padding-block:1.4rem;border-block:1px solid var(--line);color:var(--muted);font-size:.85rem;letter-spacing:.12em;text-transform:uppercase}
 .strip b{color:var(--ink);font-weight:500}
@@ -526,7 +529,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
 <section data-view="home">
   <div class="wrap hero">
     <div class="copy">
-      <span class="eyebrow">NASM CPT · NASM Women's Fitness Specialist · AFAA group fitness · Yoga · Pilates · Body Tone · Nutrition</span>
+      <span class="eyebrow"><span class="cred-long">NASM CPT · NASM Women's Fitness Specialist · AFAA group fitness · Yoga · Pilates · Body Tone · Nutrition</span><span class="cred-short">NASM Certified Trainer · Yoga · Pilates · Nutrition</span></span>
       <h1>Movement for every body, <em>stronger together.</em></h1>
       <p class="lede">I'm Izzy. Whether you're brand new, coming back from an injury or training for your next race, I'll meet you where you are. Find me teaching yoga, Pilates, Body Tone and BFitt:60 at Best Fitness on Central Ave, where I also offer one-on-one training and nutrition coaching.</p>
       <div class="actions">
@@ -536,9 +539,9 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <p style="margin:0;font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.4rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Albany, NY · Best Fitness, 911 Central Ave</p>
     </div>
     <div class="hero-photos">
-<figure class="ph photo top"><img src="../img/hero.webp" alt="Izzy in a yoga warrior pose in the studio at Best Fitness" loading="lazy"></figure>
-      <figure class="ph photo top"><img src="../img/bfitt.webp" alt="Izzy with a kettlebell in the BFitt:60 studio" loading="lazy" style="object-position:50% 4%"></figure>
-      <figure class="ph photo top"><img src="../img/rower.webp" alt="Izzy pulling on a rowing machine at Best Fitness" loading="lazy" style="object-position:38% 40%"></figure>
+<figure class="ph photo top"><img src="../img/hero.webp" alt="Izzy in a yoga warrior pose in the studio at Best Fitness" fetchpriority="high"></figure>
+      <figure class="ph photo top"><img src="../img/bfitt.webp" alt="Izzy with a kettlebell in the BFitt:60 studio" style="object-position:50% 4%"></figure>
+      <figure class="ph photo top"><img src="../img/rower.webp" alt="Izzy pulling on a rowing machine at Best Fitness" style="object-position:38% 40%"></figure>
     </div>
   </div>
 
