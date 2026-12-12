@@ -341,8 +341,8 @@ function renderToday() {
   const savedRow = state.logs.find(l => String(l.key).startsWith(key + '|')) || {};
   const parsed = splitNote(savedRow.note || '');
   const feel = draft?.feel ?? parsed.feel, note = draft?.note ?? parsed.note;
-
   const warm = warmupFor(day.label);
+
   let html = `<div class="stack">
   <div class="picker">
     <p class="eyebrow">${esc(state.name ? 'Hi ' + state.name.split(' ')[0] : P.title)}</p>
@@ -355,7 +355,7 @@ function renderToday() {
   </div>
   <div class="day-head">
     <h1>${esc(titleCase(shortTitle(day.label).replace(/^day\s*\d+\s*—\s*/i, '') || shortTitle(day.label)))}</h1>
-    <div class="meta">${done.has(key) ? '<span class="tag done">✓ Done</span>' : ''}${metaBits(day.label).map(b => `<span class="tag">${esc(b)}</span>`).join('')}</div>
+    <div class="meta">${done.has(key) ? '<span class="tag done">✓ Done</span>' : ''}${metaBits(day.label).filter(b => !(warm && /warm/i.test(b))).map(b => `<span class="tag">${esc(b)}</span>`).join('')}</div>
     ${metaBits(week.label).length ? `<p class="muted" style="font-size:.92rem">${esc(metaBits(week.label).join(' · '))}</p>` : ''}
     ${day.notes.map(n => `<p class="muted" style="font-size:.92rem">${esc(n)}</p>`).join('')}
   </div>`;
