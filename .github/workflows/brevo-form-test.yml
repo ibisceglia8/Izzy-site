@@ -6,23 +6,29 @@ jobs:
     env:
       FORM: https://bfbf1f3e.sibforms.com/serve/MUIFAFzueyCnIevxEx-43kv6GnrqcuQNXdAuN9auXdHM_NaTNxCJIt6MVQ2uxKD-rn6VtxoXcN8VNCAmqJ22ryyqnaAL4jCBul4mMQ2wEikJSMON38wNQ3L-OWHA2r4VhSboKOOtND6bJnD5X9hT3NOdI3hw50Uc_jM3IsVHt2QfbhqTztL_X34ne_JPv8GtZQBF8T256XENQPRg6g==
       KEY: ${{ secrets.BREVO_API_KEY }}
+      E: izzysite.browsertest.${{ github.run_id }}@gmail.com
     steps:
-      - name: Form fields
+      - run: npm i playwright-core@1 >/dev/null 2>&1; echo ok
+      - name: Fill the real Brevo form in Chrome and watch the request
         run: |
-          curl -s "$FORM" -o form.html; echo "bytes $(wc -c < form.html)"
-          grep -o '<form[^>]*>' form.html | sed 's/action="[^"]*"/action=X/' || true
-          python3 -c "import re;print([re.sub(r'\\s+',' ',m)[:160] for m in re.findall(r'<input[^>]*>',open('form.html').read(),re.S)])"
-          grep -oi '<input[^>]*>\|<textarea[^>]*>\|<select[^>]*>' form.html | sed 's/placeholder="[^"]*"//' || true
-          grep -oi 'sib-form[^"]*"\|data-[a-z-]*="[^"]*"' form.html | sort -u | head -20 || true
-      - name: Submit a throwaway address like the website will
-        run: |
-          E="izzysite.formtest.${{ github.run_id }}@gmail.com"; echo "E=$E" >> $GITHUB_ENV
-          curl -s -X POST "$FORM" -H 'Origin: https://ibisceglia8.github.io' \
-            --data-urlencode "EMAIL=$E" --data-urlencode "email_address_check=" --data-urlencode "locale=en" -o resp.txt -w 'status %{http_code}\n' -D h.txt
-          grep -i 'access-control\|^location' h.txt || true; head -c 400 resp.txt | sed 's/<[^>]*>//g' | tr -s ' \n' ' '; echo
+          cat > t.mjs <<'JS'
+          import { chromium } from "playwright-core";
+          const b = await chromium.launch({ channel: "chrome" });
+          const p = await b.newPage();
+          p.on("request", r => { if (r.method() === "POST") console.log("POST", r.url().slice(0,60), "headers:", JSON.stringify(Object.fromEntries(Object.entries(r.headers()).filter(([k]) => !/cookie|user-agent|sec-ch/.test(k)))), "body:", (r.postData()||"").replace(/[^&]*@gmail\.com/,"EMAIL=…").slice(0,400)); });
+          p.on("response", async r => { if (r.request().method() === "POST") console.log("RESP", r.status(), (await r.text()).slice(0,200)); });
+          await p.goto(process.env.FORM, { waitUntil: "networkidle" });
+          await p.fill("#EMAIL", process.env.E);
+          await p.click("button[type=submit], .sib-form-block__button");
+          await p.waitForTimeout(6000);
+          console.log("panel:", (await p.locator(".sib-form-message-panel:visible").allInnerTexts()).join(" | "));
+          await b.close();
+          JS
+          node t.mjs
       - name: Did it reach Brevo, then clean up
         run: |
-          sleep 45
-          curl -s "https://api.brevo.com/v3/contacts/site-form-test-49025646567%40mailinator.com" -H "api-key: $KEY" | jq -c '{prev_found:(.id!=null),listIds}'
-          curl -s "https://api.brevo.com/v3/contacts/$(printf %s "$E" | jq -sRr @uri)" -H "api-key: $KEY" | jq -c '{found:(.id!=null),listIds,code,message}'
-          curl -s -o /dev/null -w 'delete %{http_code}\n' -X DELETE "https://api.brevo.com/v3/contacts/$(printf %s "$E" | jq -sRr @uri)" -H "api-key: $KEY"
+          sleep 30
+          U=$(printf %s "$E" | jq -sRr @uri)
+          curl -s "https://api.brevo.com/v3/contacts/$U" -H "api-key: $KEY" | jq -c '{found:(.id!=null),listIds,message}'
+          curl -s "https://api.brevo.com/v3/contacts/lists/2" -H "api-key: $KEY" | jq -c '{uniqueSubscribers,totalSubscribers}'
+          curl -s -o /dev/null -w 'delete %{http_code}\n' -X DELETE "https://api.brevo.com/v3/contacts/$U" -H "api-key: $KEY"
