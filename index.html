@@ -305,6 +305,9 @@ aside.side{display:grid;gap:2rem;align-content:start}
 .newsletter{background:var(--sage-soft);border-radius:var(--radius)}
 .newsletter .inner{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;padding:clamp(1.5rem,4vw,3rem)}
 @media (max-width:760px){.newsletter .inner{grid-template-columns:1fr}}
+.nl-embed{display:grid;gap:.4rem}
+.nl-embed iframe{width:100%;max-width:480px;height:320px;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.nl-alt{font-size:.82rem}
 .nl-form{display:flex;gap:.6rem;flex-wrap:wrap}
 .nl-form input{flex:1 1 220px;min-width:0}
 aside.side{display:flex;flex-direction:column}
@@ -628,11 +631,8 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
             <p style="font-weight:300">Boots-on-the-ground notes from a fitness professional in Albany: habit building, sustainable tips, local events, trails and killer restaurants.</p>
           </div>
           <div style="display:grid;gap:.8rem">
-          <form class="nl-form" data-nl>
-            <label class="sr" style="flex:1 1 220px">Email address<input type="email" id="nl-home" placeholder="you@email.com" required autocomplete="email"></label>
-            <button class="btn" type="submit" style="align-self:end">Subscribe</button>
-          </form>
-          <p style="font-size:.85rem;color:var(--muted);margin:0">Enter any email to subscribe, or <a href="https://izzyinmotion.substack.com" target="_blank" rel="noopener">follow on Substack</a> if you already use the app.</p>
+          <div class="nl-embed"><iframe src="https://izzyinmotion.substack.com/embed" title="Subscribe to Izzy in Motion" loading="lazy" scrolling="no"></iframe><a class="nl-alt" href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener">Form not showing? Subscribe on Substack →</a></div>
+          <p style="font-size:.85rem;color:var(--muted);margin:0">Free, and you can unsubscribe anytime. Already use the app? <a href="https://izzyinmotion.substack.com" target="_blank" rel="noopener">Follow on Substack</a>.</p>
           </div>
         </div>
       </section>
@@ -696,7 +696,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     <div class="prose" id="welcomeBody"></div>
     <div class="newsletter"><div class="inner">
       <h3>Get the next one in your inbox</h3>
-      <form class="nl-form" data-nl><label style="flex:1 1 220px">Email<input type="email" id="nl-post" placeholder="you@email.com" required autocomplete="email"></label><button class="btn" type="submit" style="align-self:end">Subscribe</button></form>
+      <div class="nl-embed"><iframe src="https://izzyinmotion.substack.com/embed" title="Subscribe to Izzy in Motion" loading="lazy" scrolling="no"></iframe><a class="nl-alt" href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener">Form not showing? Subscribe on Substack →</a></div>
     </div></div>
   </div>
 </section>
@@ -717,7 +717,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     <p style="margin:0"><a href="#newsletter">← All letters</a></p>
     <div class="newsletter"><div class="inner">
       <h3>Get the next one in your inbox</h3>
-      <form class="nl-form" data-nl><label style="flex:1 1 220px">Email<input type="email" id="nl-letter" placeholder="you@email.com" required autocomplete="email"></label><button class="btn" type="submit" style="align-self:end">Subscribe</button></form>
+      <div class="nl-embed"><iframe src="https://izzyinmotion.substack.com/embed" title="Subscribe to Izzy in Motion" loading="lazy" scrolling="no"></iframe><a class="nl-alt" href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener">Form not showing? Subscribe on Substack →</a></div>
     </div></div>
   </div>
 </section>
@@ -778,7 +778,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     </div>
     <div class="nl-box">
       <h3>Get each letter free, every week</h3>
-      <form class="nl-form" data-nl><label style="flex:1 1 200px">Email<input type="email" id="nl-page" placeholder="you@email.com" required autocomplete="email"></label><button class="btn" type="submit">Subscribe free</button></form>
+      <div class="nl-embed"><iframe src="https://izzyinmotion.substack.com/embed" title="Subscribe to Izzy in Motion" loading="lazy" scrolling="no"></iframe><a class="nl-alt" href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener">Form not showing? Subscribe on Substack →</a></div>
       <p class="nl-note">Subscribing opens Substack with your email filled in, and you can unsubscribe any time. Already on the app? <a href="https://izzyinmotion.substack.com" target="_blank" rel="noopener">Follow on Substack</a>.</p>
     </div>
   </div>
@@ -1505,21 +1505,6 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   const story=$("#storyBody");
   story.innerHTML=STORY.map(p=>"<p>"+esc(p)+"</p>").join("");
   story.insertAdjacentHTML("afterbegin","<h3 style='margin-bottom:.3rem'>Where it started</h3>");
-
-  // ---------- Newsletter: hand off to Substack with email prefilled ----------
-  const SUBSTACK="https://izzyinmotion.substack.com/subscribe";
-  document.querySelectorAll("form[data-nl]").forEach(f=>{
-    const input=f.querySelector("input[type=email]");
-    const btn=f.querySelector("button");
-    const link=el("a","btn","Continue on Substack →"); link.target="_blank"; link.rel="noopener"; link.hidden=true;
-    f.appendChild(link);
-    f.addEventListener("submit",e=>{
-      e.preventDefault();
-      if(!input.value) return;
-      link.href=SUBSTACK+"?email="+encodeURIComponent(input.value.trim());
-      btn.hidden=true; link.hidden=false; link.focus();
-    });
-  });
 
   // Home: vertically center the "Made by Izzy" box on the portrait beside it (desktop layout only)
   function alignMade(){
