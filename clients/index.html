@@ -95,7 +95,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--focus);outline-o
 .day-chip .tick{font-size:.8rem}
 
 .day-head{display:grid;gap:.4rem}
-.meta{display:flex;flex-wrap:wrap;gap:.4rem}
+.meta{display:flex;flex-wrap:nowrap;gap:.35rem;overflow-x:auto;scrollbar-width:none}.meta::-webkit-scrollbar{display:none}.meta .tag{flex:none;white-space:nowrap;font-size:.66rem;letter-spacing:.08em;padding:.25em .6em}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.25em .7em;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
 .tag.done{border-color:var(--ok);color:var(--ok)}
 
