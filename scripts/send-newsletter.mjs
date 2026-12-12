@@ -72,7 +72,7 @@ function emailHtml(p) {
 <p style="font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5F665A;margin:0 0 12px">Izzy in Motion</p>
 <h1 style="font-weight:500;font-size:30px;line-height:1.2;margin:0 0 8px">${esc(p.title)}</h1>
 ${p.subtitle ? `<p style="color:#5F665A;margin:0 0 20px">${esc(p.subtitle)}</p>` : ""}
-${p.cover ? `<img src="${esc(p.cover)}" alt="" style="width:100%;height:auto;border-radius:4px;margin:0 0 20px">` : ""}
+${p.cover && !p.html.includes(p.cover.split("/").pop()) ? `<img src="${esc(p.cover)}" alt="" style="width:100%;height:auto;border-radius:4px;margin:0 0 20px">` : ""}
 <div>${p.html.replace(/<img /g, '<img style="max-width:100%;height:auto" ')}</div>
 <p style="margin:28px 0 0"><a href="${link}" style="color:#4F5E47">Read this letter on the website</a></p>
 <p style="font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#5F665A;margin:28px 0 0">You're getting this because you signed up on Izzy Bisceglia's website. <a href="{{ unsubscribe }}" style="color:#5F665A">Unsubscribe</a></p>
