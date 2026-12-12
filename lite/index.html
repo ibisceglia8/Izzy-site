@@ -806,7 +806,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <div class="row">
         <label>Phone<input id="c-phone" type="tel" autocomplete="tel"></label>
         <label>I'm interested in
-          <select id="c-type"><option value="" disabled selected>Choose one...</option><option>Personal training</option><option>Nutrition coaching</option><option>Both</option><option>BLean Challenge</option><option>Not sure yet</option></select>
+          <select id="c-type"><option value="" disabled selected>Choose one...</option><option>Personal training</option><option>Nutrition coaching</option><option>Both</option><option>BLean Challenge</option><option>Team sessions</option><option>Not sure yet</option></select>
         </label>
       </div>
       <label>Best way to reach you
@@ -932,7 +932,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <span class="eyebrow">High school &amp; college teams</span>
       <h1>Team sessions for athletes</h1>
       <p class="lede">Yoga, mobility and recovery sessions for athletes, from varsity rosters to college programs, offered through Best Fitness, Central Ave. Check out a few moments from past sessions with UAlbany Women's Soccer and Tamarac Girls Varsity Soccer below.</p>
-      <div class="actions"><a class="btn" href="#teams" data-scroll="teamForm">Request a team session</a></div>
+      <div class="actions"><a class="btn" href="#coaching" data-pick="Team sessions">Request a team session</a></div>
     </div>
     <div class="svc-photo"><figure class="ph photo"><img src="../img/team-coach.webp" alt="Izzy with a Tamarac player after the team training session" loading="lazy" style="object-position:55% 50%"></figure></div>
   </div>
@@ -962,36 +962,14 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     <div style="display:grid;gap:1.4rem;align-content:start">
       <div class="quote"><p>"Her positive words and willingness to share her own experiences left us feeling refreshed, connected, and empowered."</p><small>Tamarac Girls Soccer, September 2026</small></div>
       <div class="offer" style="background:var(--sage-soft);border-color:transparent"><p style="margin:0"><strong>Offered through Best Fitness.</strong> Team sessions with me are provided through Best Fitness, 911 Central Ave, Albany, and are booked and billed through Best Fitness. Coaches can also DM @bestfitnessclubs "SPORTS".</p></div>
-      <p class="preview-note">Session length, location and pricing are set through Best Fitness. Ask in the form and I'll send details.</p>
+      <p class="preview-note">Session length, location and pricing are set through Best Fitness. Ask when you book a consult and I'll send details.</p>
     </div>
-    <form class="form" id="teamForm" data-form="teams">
+    <div class="offer" style="text-align:center;padding:2.4rem 1.8rem;align-content:center">
       <h3>Request a team session</h3>
-      <div class="row">
-        <label>Coach or contact name<input id="t-name" required autocomplete="name"></label>
-        <label>Email<input id="t-email" type="email" required autocomplete="email"></label>
-      </div>
-      <div class="row">
-        <label>School or club<input id="t-school" required placeholder="e.g. Tamarac High School"></label>
-        <label>Sport<input id="t-sport" placeholder="e.g. Girls varsity soccer"></label>
-      </div>
-      <div class="row">
-        <label>Level<select id="t-level"><option value="" selected>Select one</option><option>High school</option><option>College</option><option>Club / travel</option><option>Adult league</option></select></label>
-        <label>Roster size<input id="t-size" type="number" min="1" max="200"></label>
-      </div>
-      <fieldset><legend>Focus</legend><div class="checks">
-        <label><input type="checkbox" id="t-f1"> Recovery yoga</label>
-        <label><input type="checkbox" id="t-f2"> Mobility</label>
-        <label><input type="checkbox" id="t-f3"> HIIT conditioning</label>
-        <label><input type="checkbox" id="t-f4"> Strength</label>
-      </div></fieldset>
-      <div class="row">
-        <label>Preferred dates<input id="t-dates" placeholder="e.g. Week of Jan 12, after practice"></label>
-        <label>Location<select id="t-loc"><option value="" selected>Select one</option><option>At our facility</option><option>At Best Fitness</option><option>Flexible</option></select></label>
-      </div>
-      <label>Anything else?<textarea id="t-notes"></textarea></label>
-      <button class="btn" type="submit">Request a session</button>
-      <p class="note">Team sessions are booked and billed through Best Fitness.</p>
-    </form>
+      <p style="color:var(--muted);font-weight:300;max-width:30rem;margin:0 auto">Book a complimentary consult and tell me about your team: your sport, roster size and what you'd like to work on. I'll follow up with dates and details.</p>
+      <a class="btn" style="justify-self:center" href="#coaching" data-pick="Team sessions">Book a consult</a>
+      <p style="margin:0;font-size:.82rem;color:var(--muted)">Team sessions are booked and billed through Best Fitness.</p>
+    </div>
   </div>
 </section>
 
@@ -1029,8 +1007,8 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <details><summary>Who are team sessions for?</summary><p>High school, college, club and travel teams, and adult leagues. I've worked with UAlbany Women's Soccer and Tamarac Girls Varsity Soccer.</p></details>
       <details><summary>What can a session include?</summary><p>Recovery yoga, mobility and injury prevention, strength and conditioning stations with a talk on fueling, and HIIT conditioning. We can focus on whatever your team needs most.</p></details>
       <details><summary>Where do sessions happen?</summary><p>At your facility or at Best Fitness, Central Ave. Let me know what works best when you request a session.</p></details>
-      <details><summary>How long are sessions, and what do they cost?</summary><p>Session length, location and pricing are set through Best Fitness. Ask in the <a href="#teams">team session form</a> and I'll send details.</p></details>
-      <details><summary>How do I book one?</summary><p>Fill out the request form on the <a href="#teams">Team sessions page</a>. Coaches can also DM @bestfitnessclubs "SPORTS". Team sessions are booked and billed through Best Fitness.</p></details>
+      <details><summary>How long are sessions, and what do they cost?</summary><p>Session length, location and pricing are set through Best Fitness. Ask when you <a href="#coaching" data-pick="Team sessions">book a consult</a> and I'll send details.</p></details>
+      <details><summary>How do I book one?</summary><p><a href="#coaching" data-pick="Team sessions">Book a consult</a> and tell me about your team. Coaches can also DM @bestfitnessclubs "SPORTS". Team sessions are booked and billed through Best Fitness.</p></details>
     </div>
     <div class="offer faq-more"><span class="eyebrow">Still wondering?</span><h3>Ask me directly</h3><p style="margin:0;font-weight:300"><a href="#contact">Send me a note</a> or DM me on Instagram at <a href="https://ig.me/m/_izzyinmotion_" target="_blank" rel="noopener">@_izzyinmotion_</a>. I reply personally, usually within two days.</p></div>
     <p class="note" style="font-size:.82rem;color:var(--muted)">Personal training, programming, nutrition coaching and team sessions with me are offered through Best Fitness, 911 Central Ave, Albany, and are booked and billed through Best Fitness.</p>
