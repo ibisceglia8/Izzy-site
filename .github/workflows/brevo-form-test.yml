@@ -11,16 +11,18 @@ jobs:
         run: |
           curl -s "$FORM" -o form.html; echo "bytes $(wc -c < form.html)"
           grep -o '<form[^>]*>' form.html | sed 's/action="[^"]*"/action=X/' || true
+          python3 -c "import re;print([re.sub(r'\\s+',' ',m)[:160] for m in re.findall(r'<input[^>]*>',open('form.html').read(),re.S)])"
           grep -oi '<input[^>]*>\|<textarea[^>]*>\|<select[^>]*>' form.html | sed 's/placeholder="[^"]*"//' || true
           grep -oi 'sib-form[^"]*"\|data-[a-z-]*="[^"]*"' form.html | sort -u | head -20 || true
       - name: Submit a throwaway address like the website will
         run: |
-          E="site-form-test-${{ github.run_id }}@mailinator.com"; echo "E=$E" >> $GITHUB_ENV
+          E="izzysite.formtest.${{ github.run_id }}@gmail.com"; echo "E=$E" >> $GITHUB_ENV
           curl -s -X POST "$FORM" -H 'Origin: https://ibisceglia8.github.io' \
             --data-urlencode "EMAIL=$E" --data-urlencode "email_address_check=" --data-urlencode "locale=en" -o resp.txt -w 'status %{http_code}\n' -D h.txt
           grep -i 'access-control\|^location' h.txt || true; head -c 400 resp.txt | sed 's/<[^>]*>//g' | tr -s ' \n' ' '; echo
       - name: Did it reach Brevo, then clean up
         run: |
-          sleep 15
+          sleep 45
+          curl -s "https://api.brevo.com/v3/contacts/site-form-test-49025646567%40mailinator.com" -H "api-key: $KEY" | jq -c '{prev_found:(.id!=null),listIds}'
           curl -s "https://api.brevo.com/v3/contacts/$(printf %s "$E" | jq -sRr @uri)" -H "api-key: $KEY" | jq -c '{found:(.id!=null),listIds,code,message}'
           curl -s -o /dev/null -w 'delete %{http_code}\n' -X DELETE "https://api.brevo.com/v3/contacts/$(printf %s "$E" | jq -sRr @uri)" -H "api-key: $KEY"
