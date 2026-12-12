@@ -37,10 +37,14 @@ try {
   const unsub = links.find(([, t]) => /unsubscribe/i.test(t));
   if (!unsub) throw new Error("No unsubscribe link in the email");
   const b = await chromium.launch({ channel: "chrome" }); const p = await b.newPage();
-  await p.goto(unsub[0], { waitUntil: "networkidle" });
-  console.log("Unsubscribe page says:", (await p.innerText("body")).replace(/\s+/g, " ").slice(0, 300));
-  const btn = p.locator('button, input[type=submit], a').filter({ hasText: /unsubscribe|confirm/i }).first();
-  if (await btn.count()) { await btn.click(); await p.waitForTimeout(4000); console.log("After clicking:", (await p.innerText("body")).replace(/\s+/g, " ").slice(0, 300)); }
+  await p.goto(unsub[0], { waitUntil: "load" }); await p.waitForTimeout(8000);
+  console.log("Unsubscribe page:", new URL(p.url()).host, "| title:", await p.title());
+  const txt = async () => (await Promise.all(p.frames().map(f => f.evaluate(() => document.body ? document.body.innerText : "").catch(() => "")))).join(" ").replace(/\s+/g, " ").slice(0, 400);
+  console.log("Unsubscribe page says:", await txt());
+  await p.screenshot({ path: "unsub-1.png", fullPage: true });
+  const btn = p.locator('button, input[type=submit], [role=button]').filter({ hasText: /unsubscribe|confirm/i }).first();
+  console.log("Button found:", await btn.count());
+  if (await btn.count()) { await btn.click(); await p.waitForTimeout(5000); console.log("After clicking:", await txt()); await p.screenshot({ path: "unsub-2.png", fullPage: true }); }
   await b.close();
   await sleep(10000);
   const c = await B("GET", "/contacts/" + encodeURIComponent(email));

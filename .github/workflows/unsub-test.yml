@@ -7,3 +7,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: npm i --no-save playwright-core@1 >/dev/null 2>&1; node .github/unsub-test.mjs
         env: { KEY: "${{ secrets.BREVO_API_KEY }}" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: unsub-shots, path: "unsub-*.png", if-no-files-found: ignore }
