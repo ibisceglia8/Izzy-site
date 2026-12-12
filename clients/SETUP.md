@@ -1,8 +1,9 @@
 # Client portal setup
 
 The client portal lives at `/clients/` on the website. Clients sign in with their email
-(they get a 6-digit code by email), see their workouts from their Google Sheet, log
-sets and weights, and see their progress.
+(they get a 6-digit code by email), see their workouts from their Google Sheet with
+demo videos, mark each workout done with how it felt and an optional note for you,
+and see how consistent they've been week by week. They don't log sets or weights.
 
 Until step 3 below is done, the page runs in **preview mode** with sample data
 (code `123456`), so nothing real is shown.
@@ -10,8 +11,8 @@ Until step 3 below is done, the page runs in **preview mode** with sample data
 ## How it fits together
 
 - **Program sheets** stay exactly as they are. The portal only reads them.
-- **One "Client App" sheet** in your Drive holds the list of clients and everything
-  they log. A small script attached to it (`Code.gs`) is the portal's backend. It
+- **One "Client App" sheet** in your Drive holds the list of clients and the workouts
+  they mark done. A small script attached to it (`Code.gs`) is the portal's backend. It
   runs as you, so your program sheets never need to be shared with anyone.
 - **Costs:** $0. Google Apps Script and GitHub Pages are free at this size.
 
@@ -45,7 +46,9 @@ own sheet and their own logs.
 - **Client leaves:** change Active to `N`. They are signed out everywhere.
 - **Editing a program:** edit their sheet as usual. Clients see changes the next time
   they open the page.
-- **Seeing what clients logged:** the `Logs` tab, one row per set. Filter by email.
+- **Seeing who trained:** the `Logs` tab gets one row per finished workout, with the
+  client's email, the day, and their note (it starts with "Felt: Easy / Just right / Tough").
+  Filter by email.
 
 ## How the portal reads a program sheet
 
@@ -54,7 +57,7 @@ It uses the first tab whose name contains "Workout Tracker" and looks for:
 - the header row with `EXERCISE` in column B;
 - rows with text only in column A: `WEEK …` starts a week, `DAY …` starts a day;
 - exercise rows: block (A, blank means same block as above), exercise (B), sets (C),
-  reps (D), time (E), coaching notes (F), and column G shown as the plan/load note;
+  reps (D), time (E), coaching notes (F), and column G shown as a setup note when filled in;
 - dates written like `11/30` in week and day headers, to open on today's workout;
 - `Warm Up A` / `Warm Up B` in a day header, to show that warm-up on the day;
 - links in the exercise or notes cells, shown as "Watch demo".
