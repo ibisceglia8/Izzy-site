@@ -216,13 +216,14 @@ details>summary::-webkit-details-marker{display:none}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.45rem 0;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
 .mrow>span:first-child{font-size:.95rem}
-.mchg{flex:none;width:3.4rem;text-align:right;font-family:var(--f-display);font-size:1.05rem;margin-left:auto}
+.mchg{flex:none;width:3rem;text-align:right;font-family:var(--f-display);font-size:1.05rem}
+.mrow .mchg{margin-left:-.4rem}
 .mchg.none{color:var(--muted)}
 .mhdr{border-top:0;padding:.3rem 0 0;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .mhdr .mchg{font-family:var(--f-body);font-size:.62rem}
 .mhdr .mval>span{width:5.5rem;text-align:center}
 .mhdr+.mrows .mrow:first-child{border-top:0}
-.mval{display:inline-flex;align-items:center;gap:.4rem;flex:none}
+.mval{display:inline-flex;align-items:center;gap:.4rem;flex:none;margin-left:auto}
 .mval input{width:5.5rem;text-align:right;padding:.45rem .6rem}
 .mval em{font-style:normal;font-size:.8rem;color:var(--muted);min-width:2.2rem}
 .mrow small{display:block;font-size:.75rem;color:var(--muted)}
@@ -789,13 +790,13 @@ function renderMeasure(x) {
       const short = u.unit.length <= 5;
       const a0 = num(r.cells[0]?.t), ai = num(cell?.t);
       const chg = showChange ? `<span class="mchg${a0 != null && ai != null ? '' : ' none'}">${a0 != null && ai != null ? esc(signed(ai - a0)) : '—'}</span>` : '';
-      return `<label class="mrow"><span>${esc(u.name)}${u.unit && !short ? `<small>${esc(u.unit)}</small>` : ''}</span>${chg}${calc ? `<b class="calc">${esc(cell.t || '—')}</b>` : `<span class="mval">${inputFor(cell, r.label, { aria: u.name + ' · ' + cols[i] })}<em>${short ? esc(u.unit) : ''}</em></span>`}</label>`;
+      return `<label class="mrow"><span>${esc(u.name)}${u.unit && !short ? `<small>${esc(u.unit)}</small>` : ''}</span>${calc ? `<b class="calc">${esc(cell.t || '—')}</b>` : `<span class="mval">${inputFor(cell, r.label, { aria: u.name + ' · ' + cols[i] })}<em>${short ? esc(u.unit) : ''}</em></span>`}${chg}</label>`;
     };
     const changeHTML = changes.length && i > 0 ? `<div class="mchanges">${changes.map(r => {
       const u = unitOf(r.label.replace(/\s+change\s+vs\.?\s+baseline/i, '')), v = changeVs(M, s, r, i) ?? (r.cells[i]?.t || '—');
       return `<div><p class="focus-h">${esc(u.name)}</p><p>${esc(v)}</p></div>`; }).join('')}</div>` : '';
     return `<section class="card mcard"><h3>${esc(s.title)}</h3>${dateHTML}
-      ${showChange ? `<div class="mrow mhdr"><span></span><span class="mchg">Change</span><span class="mval"><span>${esc(cols[i].replace(/^week\s*/i, 'Wk '))}</span><em></em></span></div>` : ''}
+      ${showChange ? `<div class="mrow mhdr"><span></span><span class="mval"><span>${esc(cols[i].replace(/^week\s*/i, 'Wk '))}</span><em></em></span><span class="mchg">Change</span></div>` : ''}
       <div class="mrows">${entry.map(rowHTML).join('')}</div></section>`;
   }).join('');
   const recCards = M.records.map(s => `<section class="card mcard"><h3>${esc(s.title)}</h3>${s.sub ? `<p class="muted msub">${esc(sentence(s.sub))}</p>` : ''}
