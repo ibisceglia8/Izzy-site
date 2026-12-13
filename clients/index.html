@@ -809,7 +809,6 @@ function renderMeasure(x) {
   const notes = M.notes.length ? `<section class="card mcard">${M.notes.map(n => `<details class="drop"><summary><span>${esc(n.title || 'Notes')}</span><span class="cnt">${n.lines.length} ${n.lines.length === 1 ? 'tip' : 'tips'}</span></summary><div class="drop-body">${n.lines.map(l => `<p class="mtip">${esc(l)}</p>`).join('')}</div></details>`).join('')}</section>` : '';
   app.innerHTML = `<div class="stack mpage">
     <div class="stack" style="gap:.35rem"><h1>Measurements</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
-    ${tiles ? `<div class="tiles">${tiles}</div>` : ''}
     ${cols.length ? `<div class="mchips" role="group" aria-label="Check-in">${cols.map((c, k) => `<button data-col="${k}" aria-pressed="${k === i}">${esc(c.replace(/^week\s*/i, 'Wk '))}${hasData(k) ? '<i></i>' : ''}</button>`).join('')}</div>` : ''}
     ${checkCards}${recCards}${i === 0 && cols.length ? '' : logCards}${notes}
     <p class="muted mstatus" id="mStatus" aria-live="polite"></p>
