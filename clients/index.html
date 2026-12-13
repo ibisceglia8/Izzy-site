@@ -411,7 +411,7 @@ function iconFor(name) {
 }
 function tabLabel(name) { return titleCase(name.trim()).replace(/\s*&\s*Recovery$/i, '').replace(/^Training\s+/i, ''); }
 function buildTabs() {
-  const tabs = [['today', 'Workout', ICONS.workout], ...state.program.extras.map(x => ['tab-' + slug(x.name), tabLabel(x.name), iconFor(x.name)]), ['progress', 'Progress', ICONS.progress]];
+  const tabs = [['today', 'Workout', ICONS.workout], ...[...state.program.extras].sort((a, b) => (/warm/i.test(b.name) ? 1 : 0) - (/warm/i.test(a.name) ? 1 : 0)).map(x => ['tab-' + slug(x.name), tabLabel(x.name), iconFor(x.name)]), ['progress', 'Progress', ICONS.progress]];
   $('#tabList').innerHTML = tabs.map(([id, label, svg]) => `<a href="#${id}" data-tab="${id}"><svg viewBox="0 0 24 24">${svg}</svg>${esc(label)}</a>`).join('');
 }
 
