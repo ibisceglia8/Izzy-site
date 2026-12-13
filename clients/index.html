@@ -247,6 +247,10 @@ input.saved,textarea.saved{border-color:var(--ok)}
 .caution p:not(.focus-h){font-size:.93rem;line-height:1.5}
 .kind{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:.7rem}
 .kind:first-child{margin-top:0}
+.kind+.item{border-top:0}
+.item.opt b{font-weight:400}
+.item.opt{border:1px dashed var(--sage);border-radius:var(--radius);padding:.55rem .75rem;background:color-mix(in srgb,var(--sage-soft) 45%,transparent);margin-top:.35rem}
+.kind+.item.opt{border-top:1px dashed var(--sage)}
 .drop{border-top:1px solid var(--line)}
 .drop:first-child{border-top:0}
 .drop>summary{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.9rem 0;font-family:var(--f-display);font-size:1.25rem}
@@ -600,15 +604,18 @@ function warmupFor(label) {
 // Base drills first, then optional ones, each under a small heading when a section has both.
 const KIND = /^\s*(base|optional)\b\s*(swap[^•·]*)?\s*[•·]\s*/i;
 function drillKind(cells) {
+  if (/^\s*optional\s*$/i.test(cells[0]?.t || '')) return 'optional';
   for (const c of cells) { const m = String(c.t).match(/^\s*(base|optional)\b[^•·]*[•·]/i); if (m) return m[1].toLowerCase(); }
   return cells.some(c => /\(optional\)/i.test(c.t)) ? 'optional' : '';
 }
-function drillsHTML(rows, columns, tag) {
-  const strip = r => r.map(c => ({ ...c, t: String(c.t).replace(KIND, (m, k, sw) => sw ? sw.trim().replace(/^./, x => x.toUpperCase()) + ' · ' : '') }));
-  const item = r => `<${tag} class="item">${itemText(strip(r), columns)}</${tag}>`;
+// A row like "Recovery rule | Return to baseline by next day | Stop sharp pain..." is guidance, not a drill.
+const isRuleRow = r => /\b(rule|guide|guidelines)\s*$/i.test(r[0]?.t || '');
+function drillsHTML(rows, columns, tag, mainLabel = 'Base') {
+  const strip = r => (/^\s*optional\s*$/i.test(r[0]?.t || '') ? r.slice(1) : r).map(c => ({ ...c, t: String(c.t).replace(KIND, (m, k, sw) => sw ? sw.trim().replace(/^./, x => x.toUpperCase()) + ' · ' : '') }));
+  const item = (r, opt) => `<${tag} class="item${opt ? ' opt' : ''}">${itemText(strip(r), /^\s*optional\s*$/i.test(r[0]?.t || '') ? columns?.slice(1) : columns)}</${tag}>`;
   const base = rows.filter(r => drillKind(r) !== 'optional'), opt = rows.filter(r => drillKind(r) === 'optional');
-  if (!opt.length || !base.length) return [...base, ...opt].map(item).join('');
-  return `<p class="kind">Base</p>${base.map(item).join('')}<p class="kind">Optional</p>${opt.map(item).join('')}`;
+  if (!opt.length || !base.length) return (mainLabel !== 'Base' && base.length ? `<p class="kind">${mainLabel}</p>` : '') + [...base.map(r => item(r)), ...opt.map(r => item(r, true))].join('');
+  return `<p class="kind">${mainLabel}</p>${base.map(r => item(r)).join('')}<p class="kind">Optional</p>${opt.map(r => item(r, true)).join('')}`;
 }
 function itemText(cells, columns) {
   const filled = cells.map((c, i) => ({ c, col: columns?.[i] || '' })).filter(x => x.c.t);
@@ -861,17 +868,17 @@ function renderExtra(x) {
   const body = x.layout === 'grid' && x.grid ? gridHTML(x)
     : isWarm ? x.sections.map(sec => `<details class="drop"><summary><span>${esc(titleCase(String(sec.label).split(/\s+[•]\s+/)[0]))}</span><span class="cnt">${(u => sec.rows.length + ' ' + (sec.rows.length === 1 ? u.slice(0, -1) : u))(/guide|rule|tip/i.test(sec.label) ? 'tips' : unit)}</span></summary><div class="drop-body">${drillsHTML(sec.rows, x.columns, 'div')}</div></details>`).join('')
     : grouped ? grouped.groups.map(g => `<section class="card extra">${g.title === 'Options' && sub ? `<div class="opt-head"><h3>${esc(g.title)}</h3><p class="muted opt-sub">${esc(sub.replace(/^(\w+)\s+these\s+/i, '$1 ').replace(/\s+and\s+/g, ' & ').replace(/\.$/, ''))}</p></div>` : `<h3>${esc(g.title)}</h3>`}${g.title === 'Options' ? optionsHTML(g.rows, x.columns) : g.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</section>`).join('')
-    : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows, x.columns, 'div')}</div>`).join('');
+    : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows.filter(r => !isRuleRow(r)), x.columns, 'div', sec.rows.some(r => /^\s*base\b/i.test(r.map(c => c.t).join(' '))) ? 'Base' : 'Exercises')}</div>`).join('');
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)).replace(/^(\S+)\s+Options$/i, '$1'))}</h1>${sub && !grouped?.groups.some(g => g.title === 'Options') ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
     ${grouped ? `${rulesHTML(topRules)}${body}`
-      : `${rulesHTML(home)}<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
+      : `${rulesHTML([...home, ...(isWarm ? [] : x.sections.flatMap(sec => sec.rows.filter(isRuleRow)).map(r => ({ label: r[0].t, text: r.slice(1).map(c => c.t).filter(Boolean).join(' · ').replace(/\s*;\s*/g, ' · ').replace(/\.$/, '').replace(/ · ([a-z])/g, (m, c) => ' · ' + c.toUpperCase()) })))])}<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
   </div>`;
 
   fitOneLine();}
 // Planning rules (weekly rhythm, long-term target) share one block; safety rules (symptoms, pain) get their own caution box below.
 function rulesHTML(rules) {
-  const warn = r => /symptom|pain|caution|safety|injur|stop if/i.test(r.label);
+  const warn = r => /symptom|pain|caution|safety|injur|stop if|recovery rule/i.test(r.label);
   const drop = (r, pre = '') => `<details class="rdrop"><summary><span class="focus-h">${pre}${esc(titleCase(r.label))}</span></summary><p>${esc(r.text)}</p></details>`;
   const plan = rules.filter(r => !warn(r)), safe = rules.filter(warn);
   return (plan.length ? `<div class="rules together">${plan.map(r => `<div class="rule"><p class="focus-h">${esc(titleCase(r.label))}</p><p>${esc(r.text)}</p></div>`).join('')}</div>` : '')
