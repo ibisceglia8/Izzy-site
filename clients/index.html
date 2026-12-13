@@ -170,7 +170,8 @@ details>summary::-webkit-details-marker{display:none}
 .plan .more{padding:.2rem 1rem 1rem 3.7rem;display:grid;gap:.6rem;font-size:.9rem;color:var(--muted);font-weight:300}
 .plan .more b{font-weight:500;color:var(--ink)}
 .demo{justify-self:start;display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:500;color:var(--moss);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:.4rem .85rem}
-.warm-list{margin:0;padding:.2rem 1rem 1rem 3.7rem;list-style:none;display:grid;gap:.5rem;font-size:.88rem}
+.warm-list{margin:0;padding:.2rem 1rem 1rem 3.7rem;display:grid;gap:.1rem;font-size:.88rem}
+.warm-list .item{border-top:0;padding:.3rem 0}
 .warm-list b{font-weight:500}
 .warm-list span{color:var(--muted)}
 .finish{display:grid;gap:.8rem;padding:1.1rem;background:var(--paper);border:1px solid var(--line);border-radius:12px}
@@ -185,6 +186,15 @@ details>summary::-webkit-details-marker{display:none}
 .item span{font-size:.9rem;color:var(--muted)}
 .stack>*,.extra{min-width:0}
 .extra{overflow:hidden}
+.kind{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:.7rem}
+.kind:first-child{margin-top:0}
+.drop{border-top:1px solid var(--line)}
+.drop:first-child{border-top:0}
+.drop>summary{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.9rem 0;font-family:var(--f-display);font-size:1.25rem}
+.drop>summary .cnt{font-family:var(--f-body);font-size:.8rem;color:var(--muted);display:inline-flex;align-items:center;gap:.6rem}
+.drop>summary .cnt::after{content:"";width:.4em;height:.4em;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-25%) rotate(45deg)}
+.drop[open]>summary .cnt::after{transform:translateY(20%) rotate(-135deg)}
+.drop-body{padding-bottom:.9rem}
 .extra h3{font-size:1.2rem;margin-top:1.1rem}
 .extra h3:first-child{margin-top:0}
 .grid-note{font-size:.9rem;color:var(--muted);font-weight:300;margin-top:.4rem}
@@ -443,7 +453,7 @@ function renderToday() {
   ${focus ? `<div class="focus"><p class="focus-h">This week's focus</p><p>${esc(focus)}</p></div>` : ''}
   <ol class="plan">
     ${warm ? `<li class="row warm-row"><details><summary><span class="code">W</span><span class="nm">Warm-up</span><span class="ds">${warm.rows.length} moves</span></summary>
-      <ul class="warm-list">${warm.rows.map(r => `<li>${itemText(r, warm.columns)}</li>`).join('')}</ul></details></li>` : ''}
+      <div class="warm-list">${drillsHTML(warm.rows, warm.columns, 'li')}</div></details></li>` : ''}
     ${blocks.map((b, bi) => {
       const L = String.fromCharCode(65 + bi), parts = String(b.label || '').split(/\s+[•·]\s+/);
       const isTag = x => x.length < 22 && /^(optional|superset|circuit|core|finisher|primary|straight|separate|hinge|accessory)/i.test(x) && !/,/.test(x);
@@ -528,6 +538,19 @@ function warmupFor(label) {
   else if (/in[\s-]*person|coached/i.test(label) && /warm/i.test(label)) sec = tab.sections.find(s => /in[\s-]*person|coached/i.test(s.label));
   return sec ? { ...sec, columns: tab.columns } : null;
 }
+// Base drills first, then optional ones, each under a small heading when a section has both.
+const KIND = /^\s*(base|optional)\b\s*(swap[^•·]*)?\s*[•·]\s*/i;
+function drillKind(cells) {
+  for (const c of cells) { const m = String(c.t).match(/^\s*(base|optional)\b/i); if (m) return m[1].toLowerCase(); }
+  return cells.some(c => /\(optional\)/i.test(c.t)) ? 'optional' : '';
+}
+function drillsHTML(rows, columns, tag) {
+  const strip = r => r.map(c => ({ ...c, t: String(c.t).replace(KIND, (m, k, sw) => sw ? sw.trim().replace(/^./, x => x.toUpperCase()) + ' · ' : '') }));
+  const item = r => `<${tag} class="item">${itemText(strip(r), columns)}</${tag}>`;
+  const base = rows.filter(r => drillKind(r) !== 'optional'), opt = rows.filter(r => drillKind(r) === 'optional');
+  if (!opt.length || !base.length) return [...base, ...opt].map(item).join('');
+  return `<p class="kind">Base</p>${base.map(item).join('')}<p class="kind">Optional</p>${opt.map(item).join('')}`;
+}
 function itemText(cells, columns) {
   const filled = cells.map((c, i) => ({ c, col: columns?.[i] || '' })).filter(x => x.c.t);
   if (!filled.length) return '';
@@ -547,7 +570,10 @@ function dropName(t) {
 function renderExtra(x) {
   state.draftKey = null;
   const sub = x.layout === 'grid' ? (x.grid || []).map(r => r.filter(c => c.t)).filter(r => r.length === 1).map(r => r[0].t).find(t => /•/.test(t)) || '' : x.subtitle;
-  const body = x.layout === 'grid' && x.grid ? gridHTML(x) : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${sec.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</div>`).join('');
+  const isWarm = /warm/i.test(x.name) && x.sections.filter(sec => sec.label).length > 1;
+  const body = x.layout === 'grid' && x.grid ? gridHTML(x)
+    : isWarm ? x.sections.map(sec => `<details class="drop"><summary><span>${esc(titleCase(sec.label || 'Warm-up'))}</span><span class="cnt">${sec.rows.length} drills</span></summary><div class="drop-body">${drillsHTML(sec.rows, x.columns, 'div')}</div></details>`).join('')
+    : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows, x.columns, 'div')}</div>`).join('');
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)))}</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
     <section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>
