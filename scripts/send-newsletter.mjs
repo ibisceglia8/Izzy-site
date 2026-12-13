@@ -12,7 +12,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const POSTS = new URL("../posts.json", import.meta.url);
 const SENT = new URL("../newsletter-sent.json", import.meta.url);
-const SITE = "https://ibisceglia8.github.io/Izzy-site/";
+const SITE = "https://izzybisceglia.com/";
 const KEY = (process.env.BREVO_API_KEY || "").trim();
 const LIST = Number(process.env.BREVO_LIST_ID || 2);
 const FROM = process.env.NEWSLETTER_FROM || ["ibisceglia8", "gmail.com"].join("@");

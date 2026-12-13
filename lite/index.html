@@ -4,9 +4,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Izzy Bisceglia · Performance &amp; Wellness">
 <meta property="og:description" content="Yoga, Pilates, strength classes, personal training and nutrition coaching through Best Fitness in Albany, NY.">
-<meta property="og:image" content="https://ibisceglia8.github.io/Izzy-site/img/share.jpg">
+<meta property="og:image" content="https://izzybisceglia.com/img/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:url" content="https://ibisceglia8.github.io/Izzy-site/lite/">
+<meta property="og:url" content="https://izzybisceglia.com/lite/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
@@ -1435,8 +1435,8 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   document.addEventListener("click",e=>{ if(!e.target.closest(".dd")) nav.querySelectorAll(".dd.open").forEach(d=>{d.classList.remove("open");d.querySelector(".dd-btn").setAttribute("aria-expanded","false");}); });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") nav.querySelectorAll(".dd.open").forEach(d=>{d.classList.remove("open");d.querySelector(".dd-btn").setAttribute("aria-expanded","false");}); });
   menuBtn.addEventListener("click",()=>{ const o=nav.classList.toggle("open"); menuBtn.setAttribute("aria-expanded",String(o)); });
-  // ---------- Share this site: always shares Izzy's GitHub Pages address ----------
-  const SITE_URL="https://ibisceglia8.github.io/Izzy-site/lite/";
+  // ---------- Share this site: always shares Izzy's own web address ----------
+  const SITE_URL="https://izzybisceglia.com/lite/";
   document.querySelectorAll(".share-site").forEach(b=>b.addEventListener("click",async()=>{
     const done=msg=>{ let n=b.nextElementSibling; if(!n||!n.classList.contains("share-done")){ n=el("span","share-done"); n.setAttribute("role","status"); b.after(n); } n.textContent=msg; setTimeout(()=>{ n.textContent=""; },3000); };
     if(navigator.share){ try{ await navigator.share({title:"Izzy Bisceglia · Performance & Wellness",text:"Check out Izzy's site:",url:SITE_URL}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
