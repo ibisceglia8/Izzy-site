@@ -72,10 +72,13 @@ nav.tabs a[aria-current="page"] .ini{background:var(--moss);color:var(--paper)}
 .coachbar{border-bottom:1px solid var(--line);background:var(--paper)}
 .coachbar .wrap{padding-block:.7rem .55rem;display:grid;gap:.15rem}
 .coachbar h2{margin:0;font-family:var(--f-display);font-weight:500;font-size:1.45rem;line-height:1.1}
-.ctabs{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:.45rem calc(-1 * var(--pad,1rem)) 0;padding:0 var(--pad,1rem) .15rem}
-.ctabs::-webkit-scrollbar{display:none}
-.ctabs a{flex:0 0 auto;padding:.38rem .75rem;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.82rem;white-space:nowrap}
-.ctabs a[aria-current="page"]{background:var(--moss);border-color:var(--moss);color:var(--paper)}
+.coachbar .crow{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.coachbar.as{background:var(--moss);color:var(--paper);border-bottom:0;position:sticky;z-index:19}
+.coachbar.as .wrap{padding-block:.5rem}
+.coachbar.as .crow span{font-size:.85rem;letter-spacing:.02em}
+.coachbar.as .crow b{font-weight:600}
+.coachbar.as button{background:none;border:1px solid color-mix(in srgb,var(--paper) 55%,transparent);color:var(--paper);border-radius:999px;padding:.3rem .8rem;font:inherit;font-size:.8rem;cursor:pointer}
+.finish textarea[readonly]{opacity:.85}
 .nlist{list-style:none;margin:0;padding:0;display:grid}
 .nlist li{padding:.8rem 0;border-top:1px solid var(--line);display:grid;gap:.25rem}
 .nlist li:first-child{border-top:0;padding-top:.2rem}
@@ -322,7 +325,7 @@ table.grid tbody th{font-weight:500;position:sticky;left:0;background:var(--pape
   </div>
 </header>
 
-<div class="coachbar" id="coachbar" hidden><div class="wrap"><p class="eyebrow">Coach view</p><h2 id="cName"></h2><div class="ctabs" id="cTabs"></div></div></div>
+<div class="coachbar" id="coachbar" hidden><div class="wrap" id="cBar"></div></div>
 <main class="wrap" id="app"><div class="loading"><span class="dot-pulse"></span></div></main>
 
 <nav class="tabs" id="tabs" hidden aria-label="Sections"><div class="wrap" id="tabList"></div></nav>
@@ -339,7 +342,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('bpw:' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('bpw:' + k); } catch {} }
 };
-const state = { token: store.get('token', null), name: store.get('name', ''), program: null, logs: [], phone: '', coach: 'Izzy', sel: null, coachMode: false, clients: [], client: null };
+const state = { token: store.get('token', null), name: store.get('name', ''), program: null, logs: [], phone: '', coach: 'Izzy', sel: null, coachMode: false, asClient: false, clients: [], client: null };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app');
@@ -406,17 +409,17 @@ function pickDefault() {
 
 /* ---------- routing ---------- */
 function setTab(tab) {
-  document.querySelectorAll(state.coachMode ? '#cTabs a' : 'nav.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll(state.coachMode && !state.asClient ? '#none' : 'nav.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 function route() {
   if (!state.token) return renderSignIn();
   if (!state.program) return;
-  const home = state.coachMode ? 'notes' : 'today';
-  let tab = (location.hash.slice(1) || home).split('/')[0];
+  if (state.coachMode && !state.asClient) { renderNotes(); window.scrollTo(0, 0); return; }
+  let tab = (location.hash.slice(1) || 'today').split('/')[0];
   const extra = state.program.extras.find(x => 'tab-' + slug(x.name) === tab);
-  if (!extra && !['today', 'progress', ...(state.coachMode ? ['notes'] : [])].includes(tab)) tab = home;
+  if (!extra && !['today', 'progress'].includes(tab)) tab = 'today';
   setTab(tab);
-  if (extra) renderExtra(extra); else ({ today: renderToday, progress: renderProgress, notes: renderNotes }[tab])();
+  if (extra) renderExtra(extra); else ({ today: renderToday, progress: renderProgress }[tab])();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -465,7 +468,7 @@ function renderSignIn(step = 'email', email = '') {
 }
 
 function signOutLocal() {
-  state.token = null; state.program = null; state.logs = []; state.coachMode = false; state.client = null; state.sel = null;
+  state.token = null; state.program = null; state.logs = []; state.coachMode = false; state.asClient = false; state.client = null; state.sel = null;
   store.del('token'); store.del('name'); store.del('cache'); store.del('coach'); store.del('coach:client');
   renderSignIn();
 }
@@ -530,7 +533,7 @@ async function loadCoach(p) {
 async function openClient(email) {
   clearTimeout(measureTimer);
   const same = state.client === email && state.program;
-  state.client = email; store.set('coach:client', email);
+  state.client = email; store.set('coach:client', email); if (!same) state.asClient = false;
   if (!same) { state.program = null; state.logs = []; state.sel = null; state.mSel = null; buildCoachTabs(); app.innerHTML = '<div class="loading"><span class="dot-pulse"></span></div>'; }
   const [p, l] = await Promise.all([api('program'), api('logs')]);
   if (state.client !== email) return; // switched again while loading
@@ -552,13 +555,16 @@ function buildCoachTabs() {
 }
 function showCoach() {
   $('#who').hidden = false; $('#tabs').hidden = false; $('#textIzzy').hidden = true; $('#coachbar').hidden = false;
-  $('#cName').textContent = clientName();
-  const tabs = [['notes', 'Notes'], ['today', 'Workout'], ...[...state.program.extras].sort((a, b) => (/warm/i.test(b.name) ? 1 : 0) - (/warm/i.test(a.name) ? 1 : 0)).map(x => ['tab-' + slug(x.name), tabLabel(x.name)]), ['progress', 'Progress']];
-  $('#cTabs').innerHTML = tabs.map(([id, label]) => `<a href="#${id}" data-tab="${id}">${esc(label)}</a>`).join('');
-  buildCoachTabs();
+  const first = esc(clientName().split(/\s+/)[0]);
+  $('#coachbar').classList.toggle('as', state.asClient); $('#coachbar').style.top = $('header.site').offsetHeight + 'px';
+  $('#cBar').innerHTML = state.asClient
+    ? `<div class="crow"><span>Viewing as <b>${first}</b></span><button type="button" id="cExit">Back to coach view</button></div>`
+    : `<p class="eyebrow">Coach view</p><div class="crow"><h2>${esc(clientName())}</h2><button class="btn small" type="button" id="cAs">See ${first}'s screen</button></div>`;
+  $('#cAs')?.addEventListener('click', () => { state.asClient = true; showCoach(); if (location.hash !== '#today') location.hash = 'today'; else route(); });
+  $('#cExit')?.addEventListener('click', () => { state.asClient = false; history.replaceState(null, '', location.pathname + location.search); showCoach(); });
+  if (state.asClient) buildTabs(); else buildCoachTabs();
   if (document.activeElement?.closest?.('#app') && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; // don't wipe typing
   route();
-  $('#cTabs [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 function renderNotes() {
   state.draftKey = null;
@@ -614,7 +620,7 @@ function renderToday() {
   const week = P.weeks[wi]; if (!week) { app.innerHTML = '<p>No workouts in your plan yet.</p>'; return; }
   const day = week.days[di] || week.days[0];
   const key = dayKey(week, day), done = doneKeys();
-  const draft = store.get('draft:' + key, null);
+  const draft = state.coachMode ? null : store.get('draft:' + key, null);
   const savedRow = state.logs.find(l => String(l.key).startsWith(key + '|')) || {};
   const note = draft?.note ?? (savedRow.note || '');
   const warm = warmupFor(day.label);
@@ -656,15 +662,15 @@ function renderToday() {
     }).join('')}
   </ol>
 
-  ${state.coachMode ? `<section class="finish">
+  ${state.coachMode && !state.asClient ? `<section class="finish">
     <h2>${done.has(key) ? 'Workout done ✓' : 'Not done yet'}</h2>
     ${savedRow.note ? `<p class="cnote">${esc(savedRow.note)}</p>` : done.has(key) ? '<p class="muted">No note.</p>' : ''}
     <p class="muted" style="font-size:.85rem">${esc(clientName().split(/\s+/)[0])} marks workouts done and writes notes from their own sign-in.</p>
   </section>` : `<section class="finish">
     <h2>${done.has(key) ? 'Workout done ✓' : 'Workout notes'}</h2>
-    <label class="f"><span class="sr-only">Workout notes</span><textarea id="dayNote" rows="3" placeholder="How did it feel? Any pain, wins or questions for ${esc(state.coach)}?">${esc(note)}</textarea></label>
-    <button class="btn block" id="saveDay">${done.has(key) ? 'Update' : 'Mark workout done'}</button>
-    <p class="save-status" id="saveStatus" role="status">${draft ? 'Not sent yet' : ''}</p>
+    <label class="f"><span class="sr-only">Workout notes</span><textarea id="dayNote" rows="3" ${state.coachMode ? 'readonly' : ''} placeholder="How did it feel? Any pain, wins or questions for ${esc(state.coach)}?">${esc(note)}</textarea></label>
+    <button class="btn block" id="saveDay" ${state.coachMode ? 'disabled' : ''}>${done.has(key) ? 'Update' : 'Mark workout done'}</button>
+    <p class="save-status" id="saveStatus" role="status">${state.coachMode ? 'Preview: only ' + esc(clientName().split(/\s+/)[0]) + ' can send this.' : draft ? 'Not sent yet' : ''}</p>
   </section>`}
   </div>`;
 

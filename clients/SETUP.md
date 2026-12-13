@@ -51,9 +51,10 @@ own sheet and their own logs.
   client's email, the day, and their note.
   Filter by email.
 - **Coach view:** sign in at the same link with your `COACH_EMAIL`. Your clients sit in
-  tabs along the bottom. Each one opens on their workout notes, and the chips at the top
-  show exactly what they see (Workout, their sheet's tabs, Progress). You can fill in
-  their Measurements there too. Only the client can mark a workout done.
+  tabs along the bottom. Each one opens on their workout notes. Tap *See their screen* to
+  use the app exactly as that client sees it, with their own bottom tabs, and *Back to
+  coach view* to return. You can fill in their Measurements there too. Only the client
+  can mark a workout done.
 
 ## How the portal reads a program sheet
 
