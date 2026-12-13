@@ -192,7 +192,6 @@ details>summary::-webkit-details-marker{display:none}
 .rules.together{border-left:2px solid var(--sage);padding:0 0 0 .85rem;gap:0}
 .rules.together .rule{border:0;padding:0}
 .caution{border:1px solid var(--warn);border-radius:var(--radius);padding:0 .9rem}
-.prule{border-left:2px solid var(--sage);padding-left:.85rem;margin-top:-.4rem}
 .rdrop>summary{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.55rem 0;cursor:pointer;list-style:none}
 .rdrop>summary::-webkit-details-marker{display:none}
 .rdrop>summary::after{content:"";width:.4em;height:.4em;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-25%) rotate(45deg);flex:none}
@@ -466,7 +465,6 @@ function renderToday() {
   </header>
 
   ${focus ? `<div class="focus"><p class="focus-h">This week's focus</p><p>${esc(focus)}</p></div>` : ''}
-  ${programRules().map(r => `<details class="rdrop prule"><summary><span class="focus-h">${esc(titleCase(r.label))}</span></summary><p>${esc(r.text)}</p></details>`).join('')}
   <ol class="plan">
     ${warm ? `<li class="row warm-row"><details><summary><span class="code">W</span><span class="nm">Warm-up</span><span class="ds">${warm.rows.length} moves</span></summary>
       <div class="warm-list">${drillsHTML(warm.rows, warm.columns, 'li')}</div></details></li>` : ''}
@@ -589,6 +587,8 @@ function renderExtra(x) {
   // Tabs split into named sections (warm-ups A/B, mobility A/B, weeks 1–4...) show each section as a dropdown.
   const isWarm = x.sections.length > 0 && x.sections.every(sec => sec.label);
   const grouped = x.layout !== 'grid' && !isWarm ? groupRows(x) : null;
+  const home = HOME_TAB.test(x.name) ? programRules() : [];
+  const topRules = [...home, ...(grouped?.rules || []).filter(r => !home.some(h => h.label === r.label))];
   const unit = /warm|mobil|stretch|recover/i.test(x.name) ? 'drills' : 'items';
   const body = x.layout === 'grid' && x.grid ? gridHTML(x)
     : isWarm ? x.sections.map(sec => `<details class="drop"><summary><span>${esc(titleCase(String(sec.label).split(/\s+[•]\s+/)[0]))}</span><span class="cnt">${(u => sec.rows.length + ' ' + (sec.rows.length === 1 ? u.slice(0, -1) : u))(/guide|rule|tip/i.test(sec.label) ? 'tips' : unit)}</span></summary><div class="drop-body">${drillsHTML(sec.rows, x.columns, 'div')}</div></details>`).join('')
@@ -596,8 +596,8 @@ function renderExtra(x) {
     : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows, x.columns, 'div')}</div>`).join('');
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)))}</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
-    ${grouped ? `${rulesHTML(grouped.rules)}${body}`
-      : `<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
+    ${grouped ? `${rulesHTML(topRules)}${body}`
+      : `${rulesHTML(home)}<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
   </div>`;
 }
 // Planning rules (weekly rhythm, long-term target) share one block; safety rules (symptoms, pain) get their own caution box below.
@@ -617,7 +617,8 @@ function optionsHTML(rows, columns) {
   return `${base.length ? `<p class="kind">Base</p>${base.map(item).join('')}` : ''}<p class="kind">Optional</p>${opt.map(item).join('')}`;
 }
 // Option and week rows get their own boxes; one-off rules (symptom rule, weekly rhythm...) go on top.
-// Rules about the whole program (e.g. "Weekly rhythm") live on the Workout tab, not the tab they were written in.
+// Rules about the whole program (e.g. "Weekly rhythm") live on the Roadmap tab, whichever tab they were written in.
+const HOME_TAB = /road|overview|big picture/i;
 const PROGRAM_RULE = /^\s*weekly\s+(rhythm|schedule|structure|split)\b/i;
 function programRules() {
   return (state.program.extras || []).filter(x => x.layout !== 'grid').flatMap(x => x.sections.flatMap(sec => sec.rows))
@@ -628,7 +629,7 @@ function groupRows(x) {
   const kind = r => { const t = r[0]?.t || ''; return /^[A-Z]\s*[—–-]\s+\S/.test(t) ? 'opt' : /^(weeks?\s*)?\d+\s*[–-]\s*\d+$/i.test(t) || /^weeks?\s*\d/i.test(t) ? 'wk' : 'rule'; };
   if (!rows.some(r => kind(r) !== 'rule')) return null;
   const opt = rows.filter(r => kind(r) === 'opt'), wk = rows.filter(r => kind(r) === 'wk').map(r => /^\d/.test(r[0].t) ? [{ ...r[0], t: 'Weeks ' + r[0].t }, ...r.slice(1)] : r);
-  const rules = rows.filter(r => kind(r) === 'rule' && !PROGRAM_RULE.test(r[0].t)).map(r => ({ label: r[0].t, text: r.slice(1).map(c => c.t).filter(Boolean).join(' · ') }));
+  const rules = rows.filter(r => kind(r) === 'rule' && !(PROGRAM_RULE.test(r[0].t) && HOME_TAB.test(x.name) === false && state.program.extras.some(e => HOME_TAB.test(e.name)))).map(r => ({ label: r[0].t, text: r.slice(1).map(c => c.t).filter(Boolean).join(' · ') }));
   const groups = [];
   if (opt.length) groups.push({ title: 'Options', rows: opt });
   if (wk.length) groups.push({ title: /road|phase/i.test(x.name) ? 'Phases' : 'By week', rows: wk });
