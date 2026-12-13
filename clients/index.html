@@ -447,8 +447,8 @@ function renderToday() {
     ${blocks.map((b, bi) => {
       const L = String.fromCharCode(65 + bi), parts = String(b.label || '').split(/\s+[•·]\s+/);
       const isTag = x => x.length < 22 && /^(optional|superset|circuit|core|finisher|primary|straight|separate|hinge|accessory)/i.test(x) && !/,/.test(x);
-      const bl = parts.filter(isTag), rest = parts.filter(x => !isTag(x));
-      return `${b.label ? `<li class="blk"><span>${esc(bl.join(' · ') || parts[0])}</span>${rest.length && bl.length ? `<em>${esc(rest.join(' · '))}</em>` : ''}</li>` : ''}
+      const bl = parts.filter(isTag);
+      return `${b.label ? `<li class="blk"><span>${esc(bl.join(' · ') || parts[0])}</span></li>` : ''}
       ${b.items.map((ex, j) => exerciseHTML(ex, b.items.length > 1 ? L + (j + 1) : L)).join('')}`;
     }).join('')}
   </ol>
