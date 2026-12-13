@@ -195,7 +195,7 @@ details>summary::-webkit-details-marker{display:none}
 .caution{border:1px solid var(--warn);border-radius:var(--radius);padding:0 .9rem}
 .opt-head{display:grid;gap:.3rem;margin-bottom:.6rem}
 .opt-head h3{flex:none}
-.opt-sub{font-size:.85rem;line-height:1.4;margin:0}
+.opt-sub{font-size:.85rem;line-height:1.4;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rdrop>summary{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.55rem 0;cursor:pointer;list-style:none}
 .rdrop>summary::-webkit-details-marker{display:none}
 .rdrop>summary::after{content:"";width:.4em;height:.4em;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-25%) rotate(45deg);flex:none}
@@ -585,6 +585,15 @@ function dropName(t) {
   const re = new RegExp('\\s*[—–-]\\s*' + first.replace(/[^\w]/g, '') + '\\s*$', 'i');
   return String(t).replace(re, '');
 }
+// Shrink one-line text (e.g. the cardio options note) until it fits the phone's width.
+function fitOneLine() {
+  document.querySelectorAll('.opt-sub').forEach(e => {
+    e.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(e).fontSize);
+    while (e.scrollWidth > e.clientWidth && px > 10.5) { px -= .25; e.style.fontSize = px + 'px'; }
+  });
+}
+addEventListener('resize', fitOneLine);
 function renderExtra(x) {
   state.draftKey = null;
   const sub = x.layout === 'grid' ? (x.grid || []).map(r => r.filter(c => c.t)).filter(r => r.length === 1).map(r => r[0].t).find(t => /•/.test(t)) || '' : x.subtitle;
@@ -596,14 +605,15 @@ function renderExtra(x) {
   const unit = /warm|mobil|stretch|recover/i.test(x.name) ? 'drills' : 'items';
   const body = x.layout === 'grid' && x.grid ? gridHTML(x)
     : isWarm ? x.sections.map(sec => `<details class="drop"><summary><span>${esc(titleCase(String(sec.label).split(/\s+[•]\s+/)[0]))}</span><span class="cnt">${(u => sec.rows.length + ' ' + (sec.rows.length === 1 ? u.slice(0, -1) : u))(/guide|rule|tip/i.test(sec.label) ? 'tips' : unit)}</span></summary><div class="drop-body">${drillsHTML(sec.rows, x.columns, 'div')}</div></details>`).join('')
-    : grouped ? grouped.groups.map(g => `<section class="card extra">${g.title === 'Options' && sub ? `<div class="opt-head"><h3>${esc(g.title)}</h3><p class="muted opt-sub">${esc(sub.replace(/^(\w+)\s+these\s+/i, '$1 '))}</p></div>` : `<h3>${esc(g.title)}</h3>`}${g.title === 'Options' ? optionsHTML(g.rows, x.columns) : g.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</section>`).join('')
+    : grouped ? grouped.groups.map(g => `<section class="card extra">${g.title === 'Options' && sub ? `<div class="opt-head"><h3>${esc(g.title)}</h3><p class="muted opt-sub">${esc(sub.replace(/^(\w+)\s+these\s+/i, '$1 ').replace(/\s+and\s+/g, ' & ').replace(/\.$/, ''))}</p></div>` : `<h3>${esc(g.title)}</h3>`}${g.title === 'Options' ? optionsHTML(g.rows, x.columns) : g.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</section>`).join('')
     : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows, x.columns, 'div')}</div>`).join('');
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)).replace(/^(\S+)\s+Options$/i, '$1'))}</h1>${sub && !grouped?.groups.some(g => g.title === 'Options') ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
     ${grouped ? `${rulesHTML(topRules)}${body}`
       : `${rulesHTML(home)}<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
   </div>`;
-}
+
+  fitOneLine();}
 // Planning rules (weekly rhythm, long-term target) share one block; safety rules (symptoms, pain) get their own caution box below.
 function rulesHTML(rules) {
   const warn = r => /symptom|pain|caution|safety|injur|stop if/i.test(r.label);
