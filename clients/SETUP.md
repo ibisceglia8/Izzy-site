@@ -62,7 +62,7 @@ It uses the first tab whose name contains "Workout Tracker" and looks for:
 - `Warm Up A` / `Warm Up B` in a day header, to show that warm-up on the day;
 - links in the exercise or notes cells, shown as "Watch demo".
 
-Every other tab (except Measurements) is shown on the Plan page.
+Every other visible tab gets its own button in the bottom bar, in the same order as the sheet, between Workout and Progress. Measurements-style tabs show as tables.
 
 ## After changing Code.gs
 

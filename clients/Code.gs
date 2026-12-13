@@ -248,7 +248,6 @@ function readProgram_(sheetId) {
   sheets.forEach(function (s) {
     if (s.getSheetId() === tracker.getSheetId() || s.isSheetHidden()) return;
     var name = s.getName().trim();
-    if (/measure/i.test(name)) return; // filled in by Izzy at check-ins; not shown yet
     var ex = readExtra_(s, name);
     if (ex) program.extras.push(ex);
   });
@@ -291,6 +290,14 @@ function readExtra_(sheet, name) {
     }
   });
   if (grouped) ex.columns = ex.columns.slice(1);
+  // Dashboard-style tabs (measurements, benchmarks) read better as the sheet's own grid.
+  if (/measure|milestone|benchmark|check.?in/i.test(name)) {
+    ex.layout = 'grid';
+    var all = cellRows_(sheet).filter(function (row) { return row.some(function (c) { return c.t; }); });
+    var first = 99, last = 0;
+    all.forEach(function (row) { row.forEach(function (c, i) { if (c.t) { first = Math.min(first, i); last = Math.max(last, i); } }); });
+    ex.grid = all.map(function (row) { return row.slice(first, last + 1); });
+  }
   return ex;
 }
 

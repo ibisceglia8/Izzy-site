@@ -62,8 +62,9 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 
 /* bottom tabs */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--paper);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
-nav.tabs a{display:grid;justify-items:center;gap:.15rem;padding:.6rem 0 .55rem;color:var(--muted);text-decoration:none;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase}
+nav.tabs .wrap{display:flex;overflow-x:auto;scrollbar-width:none;padding-left:0;padding-right:0}
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+nav.tabs a{flex:1 0 auto;min-width:74px;display:grid;justify-items:center;align-content:start;gap:.2rem;padding:.6rem .5rem .55rem;color:var(--muted);text-decoration:none;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;text-align:center;line-height:1.15;white-space:nowrap}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--moss);font-weight:600}
 
@@ -182,6 +183,16 @@ details>summary::-webkit-details-marker{display:none}
 .item{display:grid;gap:.1rem;padding:.55rem 0;border-top:1px solid var(--line)}
 .item b{font-weight:500}
 .item span{font-size:.9rem;color:var(--muted)}
+.stack>*,.extra{min-width:0}
+.extra{overflow:hidden}
+.extra h3{font-size:1.2rem;margin-top:1.1rem}
+.extra h3:first-child{margin-top:0}
+.grid-note{font-size:.9rem;color:var(--muted);font-weight:300;margin-top:.4rem}
+.tscroll{overflow-x:auto;margin:.5rem -1.1rem 0;padding:0 1.1rem}
+table.grid{border-collapse:collapse;font-size:.85rem;min-width:100%}
+table.grid th,table.grid td{padding:.5rem .6rem;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-weight:400}
+table.grid thead th{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+table.grid tbody th{font-weight:500;position:sticky;left:0;background:var(--paper);white-space:normal;min-width:9rem}
 .loading{display:grid;place-items:center;min-height:50vh;color:var(--muted)}
 .dot-pulse{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:var(--sage);animation:pulse 1s infinite alternate}
 @keyframes pulse{to{opacity:.2}}
@@ -200,13 +211,7 @@ details>summary::-webkit-details-marker{display:none}
 
 <main class="wrap" id="app"><div class="loading"><span class="dot-pulse"></span></div></main>
 
-<nav class="tabs" id="tabs" hidden aria-label="Sections">
-  <div class="wrap">
-    <a href="#today" data-tab="today"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Workout</a>
-    <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Plan</a>
-    <a href="#progress" data-tab="progress"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M4 20h16"/></svg>Progress</a>
-  </div>
-</nav>
+<nav class="tabs" id="tabs" hidden aria-label="Sections"><div class="wrap" id="tabList"></div></nav>
 
 <script>
 /* ===== Settings ===== */
@@ -292,9 +297,11 @@ function setTab(tab) {
 function route() {
   if (!state.token) return renderSignIn();
   if (!state.program) return;
-  const tab = (location.hash.slice(1) || 'today').split('/')[0];
+  let tab = (location.hash.slice(1) || 'today').split('/')[0];
+  const extra = state.program.extras.find(x => 'tab-' + slug(x.name) === tab);
+  if (!extra && !['today', 'progress'].includes(tab)) tab = 'today';
   setTab(tab);
-  ({ today: renderToday, plan: renderPlan, progress: renderProgress }[tab] || renderToday)();
+  if (extra) renderExtra(extra); else ({ today: renderToday, progress: renderProgress }[tab])();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -317,9 +324,10 @@ function renderSignIn(step = 'email', email = '') {
       <p class="err" id="msg" role="alert"></p>
       ${step === 'code' ? '<button class="linkbtn" type="button" id="back">Use a different email</button>' : ''}
     </form>
-    ${DEMO ? '<p class="notice">Preview mode: any email works and the code is 123456.</p>' : ''}
+    ${DEMO ? `<div class="notice stack" style="gap:.5rem"><p>Preview mode: any email works and the code is 123456.</p>${Object.keys(demoSet()).length > 1 ? `<label class="f">Preview as<select id="demoWho">${Object.keys(demoSet()).map(n => `<option ${n === demoWho() ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}</div>` : ''}
   </section>`;
   const f = $('#f'), msg = $('#msg');
+  $('#demoWho')?.addEventListener('change', e => store.set('demo:who', e.target.value));
   $('#back')?.addEventListener('click', () => renderSignIn('email', email));
   f.querySelector('input').focus();
   f.addEventListener('submit', async e => {
@@ -370,8 +378,31 @@ function showApp(quiet) {
   const t = $('#textIzzy');
   if (state.phone) { t.hidden = false; t.href = 'sms:' + state.phone.replace(/[^\d+]/g, ''); t.textContent = 'Text ' + state.coach; } else t.hidden = true;
   if (!state.sel) state.sel = pickDefault();
+  buildTabs();
   if (quiet && (location.hash.slice(1) || 'today') === 'today' && document.activeElement?.closest?.('#app')) return; // don't wipe typing
   route();
+}
+
+
+/* ---------- bottom tabs: Workout, then one per sheet tab, then Progress ---------- */
+const ICONS = {
+  workout: '<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
+  warm: '<path d="M12 3c1 3 4 4.5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/>',
+  mobility: '<circle cx="12" cy="5" r="2"/><path d="M12 7v6l-4 7M12 13l4 7M6 10h12"/>',
+  cardio: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  measure: '<rect x="3" y="8" width="18" height="8" rx="1.5"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',
+  roadmap: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',
+  list: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+  progress: '<path d="M4 18l5-6 4 3 7-9"/><path d="M4 20h16"/>'
+};
+function iconFor(name) {
+  const n = name.toLowerCase();
+  return ICONS[/warm/.test(n) ? 'warm' : /mobil|stretch|recover/.test(n) ? 'mobility' : /cardio|condition/.test(n) ? 'cardio' : /measure|benchmark|milestone/.test(n) ? 'measure' : /road|phase|map/.test(n) ? 'roadmap' : 'list'];
+}
+function tabLabel(name) { return titleCase(name.trim()).replace(/\s*&\s*Recovery$/i, '').replace(/^Training\s+/i, ''); }
+function buildTabs() {
+  const tabs = [['today', 'Workout', ICONS.workout], ...state.program.extras.map(x => ['tab-' + slug(x.name), tabLabel(x.name), iconFor(x.name)]), ['progress', 'Progress', ICONS.progress]];
+  $('#tabList').innerHTML = tabs.map(([id, label, svg]) => `<a href="#${id}" data-tab="${id}"><svg viewBox="0 0 24 24">${svg}</svg>${esc(label)}</a>`).join('');
 }
 
 /* ---------- workout ---------- */
@@ -402,7 +433,7 @@ function renderToday() {
     <label class="wk-sel"><span class="sr-only">Week</span><select id="weekSel">${P.weeks.map((w, i) => `<option value="${i}" ${i === wi ? 'selected' : ''}>${esc(weekName(w))}</option>`).join('')}</select></label>
     <button class="icon-btn" id="nextW" aria-label="Next week" ${wi === P.weeks.length - 1 ? 'disabled' : ''}>›</button>
   </div>
-  <div class="seg" role="group" aria-label="Day">${week.days.map((d, i) => { const wd = metaBits(d.label).find(b => /^(mon|tue|wed|thu|fri|sat|sun)/i.test(b)); return `<button data-d="${i}" aria-pressed="${i === di}"><b>${esc(wd ? wd.split(/\s/)[0] : 'Day ' + (i + 1))}</b><span>${done.has(dayKey(week, d)) ? '✓ Done' : 'Day ' + (i + 1)}</span></button>`; }).join('')}</div>
+  <div class="seg" role="group" aria-label="Day">${week.days.map((d, i) => { const wd = metaBits(d.label).find(b => /^(mon|tue|wed|thu|fri|sat|sun)/i.test(b)); return `<button data-d="${i}" aria-pressed="${i === di}"><b>${esc(wd ? wd.split(/\s/)[0] : 'Day ' + (i + 1))}</b><span>${done.has(dayKey(week, d)) ? '✓ Done' : wd ? 'Day ' + (i + 1) : labelDates(d.label)[0] ? labelDates(d.label)[0].toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '&nbsp;'}</span></button>`; }).join('')}</div>
 
   <header class="wk-head">
     <h1>${esc(dayTitle)}</h1>
@@ -441,6 +472,8 @@ function renderToday() {
 function prettyMeta(b) {
   const m = b.match(/^(mon|tue|wed|thu|fri|sat|sun)\w*\s+(\d{1,2})\/(\d{1,2})$/i);
   if (m) { const d = nearDate(+m[2], +m[3]); return m[1][0].toUpperCase() + m[1].slice(1, 3).toLowerCase() + ', ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  const n = b.match(/^(\d{1,2})\/(\d{1,2})$/);
+  if (n) return nearDate(+n[1], +n[2]).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   return titleCase(b);
 }
 
@@ -511,15 +544,56 @@ function dropName(t) {
   const re = new RegExp('\\s*[—–-]\\s*' + first.replace(/[^\w]/g, '') + '\\s*$', 'i');
   return String(t).replace(re, '');
 }
-function renderPlan() {
+function renderExtra(x) {
   state.draftKey = null;
-  const P = state.program;
+  const sub = x.layout === 'grid' ? (x.grid || []).map(r => r.filter(c => c.t)).filter(r => r.length === 1).map(r => r[0].t).find(t => /•/.test(t)) || '' : x.subtitle;
+  const body = x.layout === 'grid' && x.grid ? gridHTML(x) : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${sec.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</div>`).join('');
   app.innerHTML = `<div class="stack">
-    <div class="stack" style="gap:.4rem"><p class="eyebrow">Your plan</p><h1>${esc(titleCase(P.title || 'Your plan'))}</h1>${P.subtitle ? `<p class="muted">${esc(P.subtitle)}</p>` : ''}</div>
-    ${P.extras.map(x => `<section class="card extra"><div class="stack" style="gap:.3rem;margin-bottom:.8rem"><h2>${esc(titleCase(dropName(x.title || x.name)))}</h2>${x.subtitle ? `<p class="muted" style="font-size:.93rem">${esc(x.subtitle)}</p>` : ''}</div>
-      ${x.sections.map(s => `<div class="sec">${s.label ? `<h3>${esc(titleCase(s.label))}</h3>` : ''}${s.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</div>`).join('')}
-    </section>`).join('') || '<p class="muted">Nothing else in your plan yet.</p>'}
+    <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)))}</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
+    <section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>
   </div>`;
+}
+// Dashboard tabs such as Measurements: section titles, then each block of rows as a scrollable table.
+function gridHTML(x) {
+  const out = []; let table = null;
+  const flush = () => { if (table) { out.push(tableHTML(table)); table = null; } };
+  // leading title rows (brand, client name, description) are covered by the page header
+  const firstTable = x.grid.findIndex(r => r.filter(c => c.t).length > 1);
+  x.grid.slice(Math.max(firstTable - 1, 0)).forEach(row => {
+    const cells = row.map(c => c.t), filled = cells.filter(Boolean);
+    if (!filled.length) return;
+    // a label with empty value cells is still a table row (e.g. "Waist (in)" before any check-in)
+    if (filled.length === 1 && table && table.length && cells.findIndex(Boolean) <= table[0].findIndex(Boolean) && filled[0] !== filled[0].toUpperCase()) { table.push(cells); return; }
+    if (filled.length === 1) {
+      flush();
+      const t = filled[0];
+      if (t === x.title) return;
+      out.push(t === t.toUpperCase() && t.length < 70 ? `<h3>${esc(titleCase(t.split(/\s+\|\s+/)[0]))}</h3>${t.includes('|') ? `<p class="muted" style="font-size:.82rem">${esc(titleCase(t.split(/\s+\|\s+/).slice(1).join(' · ')))}</p>` : ''}` : `<p class="grid-note">${esc(t)}</p>`);
+      return;
+    }
+    // a capitalized section title sitting on the table's header row, e.g. "CONSISTENCY & WELLNESS | EVERY 4 WEEKS  Baseline  Week 4"
+    const fi = cells.findIndex(Boolean), ft = cells[fi];
+    if (ft === ft.toUpperCase() && /[A-Z]{3}/.test(ft) && (ft.includes('|') || ft.length > 24)) {
+      flush();
+      const [h, ...rest] = ft.split(/\s+\|\s+/);
+      out.push(`<h3>${esc(titleCase(h))}</h3>${rest.length ? `<p class="muted" style="font-size:.82rem">${esc(titleCase(rest.join(' · ')))}</p>` : ''}`);
+      table = [cells.map((c, i) => i === fi ? '' : c)];
+      return;
+    }
+    if (!table) table = [];
+    table.push(cells);
+  });
+  flush();
+  return out.join('');
+}
+function tableHTML(rows) {
+  let w = 0; rows.forEach(r => r.forEach((c, i) => { if (c) w = Math.max(w, i + 1); }));
+  let lead = w; rows.forEach(r => { const i = r.findIndex(Boolean); if (i >= 0) lead = Math.min(lead, i); });
+  const keep = [...Array(w).keys()].filter(i => i >= lead && (i === lead || rows.some(r => r[i])));
+  const R = rows.map(r => keep.map(i => r[i] || ''));
+  const [head, ...body] = R;
+  return `<div class="tscroll"><table class="grid"><thead><tr>${head.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${body.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${c ? esc(c) : '<span class="muted">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 const titleCase = s => (s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s(/—-])([a-z])/g, (m, a, b) => a + b.toUpperCase()) : s);
 
@@ -543,20 +617,23 @@ function renderProgress() {
 }
 function fmtDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); if (!d) return esc(iso); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
 /* ---------- preview mode (no backend yet): sample data only, saved on this device ---------- */
+function demoSet() { return typeof DEMO_PROGRAMS !== 'undefined' ? DEMO_PROGRAMS : { 'Sample Client': DEMO_PROGRAM }; }
+function demoWho() { const w = store.get('demo:who', ''); return demoSet()[w] ? w : Object.keys(demoSet())[0]; }
 function demoApi(action, body) {
-  const logs = store.get('demo:logs', []);
+  const who = demoWho(), lk = 'demo:logs:' + who;
+  const logs = store.get(lk, []);
   switch (action) {
     case 'requestCode': return { ok: true };
-    case 'verifyCode': return body.code === '123456' ? { ok: true, token: 'demo', name: 'Sample Client' } : { ok: false };
+    case 'verifyCode': return body.code === '123456' ? { ok: true, token: 'demo', name: who } : { ok: false };
     case 'signOut': return { ok: true };
-    case 'program': return { ok: true, name: 'Sample Client', coach: 'Izzy', phone: '', program: DEMO_PROGRAM };
+    case 'program': return { ok: true, name: who, coach: 'Izzy', phone: '', program: demoSet()[who] };
     case 'logs': return { ok: true, logs };
     case 'saveDay': {
       const rest = logs.filter(l => !String(l.key).startsWith(body.dayKey + '|'));
       const now = new Date().toISOString();
       body.entries.forEach((e, i) => rest.push({ savedAt: now, date: body.date, week: body.week, day: body.day, exercise: e.exercise, set: e.set, weight: e.weight, reps: e.reps, note: i ? '' : body.note, key: body.dayKey + '|' + e.key }));
       if (!body.entries.length) rest.push({ savedAt: now, date: body.date, week: body.week, day: body.day, exercise: '(workout done)', note: body.note, key: body.dayKey + '|done' });
-      store.set('demo:logs', rest); return { ok: true };
+      store.set(lk, rest); return { ok: true };
     }
   }
 }
