@@ -189,9 +189,15 @@ details>summary::-webkit-details-marker{display:none}
 .rules{display:grid;gap:.8rem}
 .rule{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;display:grid;gap:.15rem}
 .rule p:not(.focus-h){font-size:.93rem;line-height:1.5}
-.rules.together{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;gap:.7rem}
+.rules.together{border-left:2px solid var(--sage);padding:0 0 0 .85rem;gap:0}
 .rules.together .rule{border:0;padding:0}
-.caution{border:1px solid var(--warn);border-radius:var(--radius);padding:.75rem .9rem;display:grid;gap:.2rem}
+.caution{border:1px solid var(--warn);border-radius:var(--radius);padding:0 .9rem}
+.rdrop>summary{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.55rem 0;cursor:pointer;list-style:none}
+.rdrop>summary::-webkit-details-marker{display:none}
+.rdrop>summary::after{content:"";width:.4em;height:.4em;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-25%) rotate(45deg);flex:none}
+.rdrop[open]>summary::after{transform:translateY(20%) rotate(-135deg)}
+.rdrop>p{padding-bottom:.6rem;font-size:.93rem;line-height:1.5}
+.rules.together .rdrop+.rdrop{border-top:1px solid var(--line)}
 .caution .focus-h{color:var(--warn)}
 .caution p:not(.focus-h){font-size:.93rem;line-height:1.5}
 .kind{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:.7rem}
@@ -595,10 +601,10 @@ function renderExtra(x) {
 // Planning rules (weekly rhythm, long-term target) share one block; safety rules (symptoms, pain) get their own caution box below.
 function rulesHTML(rules) {
   const warn = r => /symptom|pain|caution|safety|injur|stop if/i.test(r.label);
-  const rule = r => `<div class="rule"><p class="focus-h">${esc(titleCase(r.label))}</p><p>${esc(r.text)}</p></div>`;
+  const drop = (r, pre = '') => `<details class="rdrop"><summary><span class="focus-h">${pre}${esc(titleCase(r.label))}</span></summary><p>${esc(r.text)}</p></details>`;
   const plan = rules.filter(r => !warn(r)), safe = rules.filter(warn);
-  return (plan.length ? `<div class="rules together">${plan.map(rule).join('')}</div>` : '')
-    + safe.map(r => `<div class="caution" role="note"><p class="focus-h">⚠︎ ${esc(titleCase(r.label))}</p><p>${esc(r.text)}</p></div>`).join('');
+  return (plan.length ? `<div class="rules together">${plan.map(r => drop(r)).join('')}</div>` : '')
+    + safe.map(r => `<div class="caution" role="note">${drop(r, '⚠︎ ')}</div>`).join('');
 }
 // Cardio-style options: any cell starting "Optional" puts the option under Optional, the rest are Base.
 function optionsHTML(rows, columns) {
