@@ -813,7 +813,7 @@ function renderMeasure(x) {
       ${showChange ? `<div class="mrow mhdr"><span></span><span class="mval"><span>${esc(cols[i].replace(/^week\s*/i, 'Wk '))}</span><em></em></span><span class="mchg">Change</span></div>` : ''}
       <div class="mrows">${entry.map(rowHTML).join('')}</div></details>`;
   }).join('');
-  const recCards = M.records.map(s => `<details class="card mcard msec" data-k="sec|${esc(s.title)}"><summary><span><h3>${esc(s.title)}</h3>${s.sub ? `<p class="muted msub">${esc(sentence(s.sub))}</p>` : ''}</span></summary>
+  const recCards = M.records.map(s => `<details class="card mcard msec" data-k="sec|${esc(s.title)}"><summary><h3>${esc(s.title)}</h3></summary>${s.sub ? `<p class="muted msub" style="margin-bottom:.3rem">${esc(sentence(s.sub))}</p>` : ''}
     ${s.items.map(it => {
       const get = re => { const k = s.heads.findIndex(h => re.test(h.t)); return k < 0 ? '' : it.cells[k]?.t || ''; };
       const pair = (l, r) => l ? `${l}${/\d$/.test(l) ? ' lb' : ''}${r ? ' × ' + r : ''}` : '';
