@@ -252,7 +252,8 @@ input.saved,textarea.saved{border-color:var(--ok)}
 .mform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
 .mform[hidden]{display:none}
 .mform label.f{font-size:.78rem}
-.mtip{font-size:.92rem;line-height:1.5;padding:.25rem 0}
+.mtip{font-size:.92rem;line-height:1.5;padding:.45rem 0;border-top:1px solid var(--line)}
+.mtips .mtip:first-child{border-top:0}
 .mstatus{font-size:.82rem;text-align:center;min-height:1em}
 .opt-head{display:grid;gap:.3rem;margin-bottom:.6rem}
 .opt-head h3{flex:none}
@@ -824,7 +825,9 @@ function renderMeasure(x) {
       <div class="wide" style="display:flex;gap:.5rem;justify-content:flex-end"><button type="button" class="btn small ghost" data-cancel>Cancel</button><button class="btn small">Save</button></div></form>
     ${s.rows.length ? `<div class="mlog">${s.rows.map(r => logLine(s, r)).join('')}</div>`
       : `<p class="muted" style="font-size:.9rem">No records yet. Tap Add when you hit a new best.</p>`}</section>`).join('');
-  const notes = M.notes.length ? `<section class="card mcard">${M.notes.map(n => `<details class="drop"><summary><span>${esc(n.title || 'Notes')}</span><span class="cnt">${n.lines.length} ${n.lines.length === 1 ? 'tip' : 'tips'}</span></summary><div class="drop-body">${n.lines.map(l => `<p class="mtip">${esc(l)}</p>`).join('')}</div></details>`).join('')}</section>` : '';
+  // all of Izzy's notes in one dropdown, styled like the sections above
+  const noteLines = M.notes.flatMap(n => n.lines);
+  const notes = noteLines.length ? `<details class="card mcard msec" data-k="sec|notes"><summary><h3>${esc((M.notes.find(n => /coach/i.test(n.title)) || {}).title || 'Coaching notes & guidance')}</h3></summary><div class="mtips">${noteLines.map(l => `<p class="mtip">${esc(l)}</p>`).join('')}</div></details>` : '';
   app.innerHTML = `<div class="stack mpage">
     <div class="stack" style="gap:.35rem"><h1>Measurements</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
     ${cols.length ? `<div class="mchips" role="group" aria-label="Check-in">${cols.map((c, k) => `<button data-col="${k}" aria-pressed="${k === i}">${esc(c.replace(/^week\s*/i, 'Wk '))}${hasData(k) ? '<i></i>' : ''}</button>`).join('')}</div>` : ''}
