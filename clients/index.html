@@ -636,14 +636,14 @@ const HOME_TAB = /road|overview|big picture/i;
 const PROGRAM_RULE = /^\s*weekly\s+(rhythm|schedule|structure|split)\b/i;
 function programRules() {
   return (state.program.extras || []).filter(x => x.layout !== 'grid').flatMap(x => x.sections.flatMap(sec => sec.rows))
-    .filter(r => PROGRAM_RULE.test(r[0]?.t || '')).map(r => ({ label: r[0].t, text: r.slice(1).map(c => c.t).filter(Boolean).join(' · ').replace(/\s*;\s*/g, ' · ').replace(/\.$/, '') }));
+    .filter(r => PROGRAM_RULE.test(r[0]?.t || '')).map(r => ({ label: r[0].t, text: r.slice(1).map(c => c.t).filter(Boolean).join(' · ').replace(/\s*;\s*/g, ' · ').replace(/\.$/, '').replace(/ · ([a-z])/g, (m, c) => ' · ' + c.toUpperCase()) }));
 }
 function groupRows(x) {
   const rows = x.sections.flatMap(sec => sec.rows);
   const kind = r => { const t = r[0]?.t || ''; return /^[A-Z]\s*[—–-]\s+\S/.test(t) ? 'opt' : /^(weeks?\s*)?\d+\s*[–-]\s*\d+$/i.test(t) || /^weeks?\s*\d/i.test(t) ? 'wk' : 'rule'; };
   if (!rows.some(r => kind(r) !== 'rule')) return null;
   const opt = rows.filter(r => kind(r) === 'opt'), wk = rows.filter(r => kind(r) === 'wk').map(r => /^\d/.test(r[0].t) ? [{ ...r[0], t: 'Weeks ' + r[0].t }, ...r.slice(1)] : r);
-  const rules = rows.filter(r => kind(r) === 'rule' && !(PROGRAM_RULE.test(r[0].t) && HOME_TAB.test(x.name) === false && state.program.extras.some(e => HOME_TAB.test(e.name)))).map(r => ({ label: r[0].t, text: r.slice(1).map(c => c.t).filter(Boolean).join(' · ').replace(/\s*;\s*/g, ' · ').replace(/\.$/, '') }));
+  const rules = rows.filter(r => kind(r) === 'rule' && !(PROGRAM_RULE.test(r[0].t) && HOME_TAB.test(x.name) === false && state.program.extras.some(e => HOME_TAB.test(e.name)))).map(r => ({ label: r[0].t, text: r.slice(1).map(c => c.t).filter(Boolean).join(' · ').replace(/\s*;\s*/g, ' · ').replace(/\.$/, '').replace(/ · ([a-z])/g, (m, c) => ' · ' + c.toUpperCase()) }));
   const groups = [];
   if (opt.length) groups.push({ title: 'Options', rows: opt });
   if (wk.length) groups.push({ title: /road|phase/i.test(x.name) ? 'Phases' : 'By week', rows: wk });
