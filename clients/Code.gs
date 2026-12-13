@@ -83,6 +83,8 @@ function route_(req) {
       return { ok: true, name: who.name, coach: COACH_NAME, phone: IZZY_PHONE, program: readProgram_(who.sheetId) };
     case 'logs': return { ok: true, logs: readLogs_(who.email) };
     case 'saveDay': return saveDay_(who.email, req);
+    case 'saveCell': return saveCell_(who, req);
+    case 'addRecord': return addRecord_(who, req);
   }
   return { ok: false, error: 'unknown action' };
 }
@@ -181,7 +183,9 @@ function cellRows_(sheet) {
         var u = run.getLinkUrl();
         if (u && links.indexOf(u) < 0) links.push(u);
       });
-      return { t: String(v).trim(), links: links };
+      var cell = { t: String(v).trim(), links: links };
+      if (forms[r][c] && !fm) cell.f = 1;  // calculated in the sheet: shown, not edited
+      return cell;
     });
   });
 }
@@ -293,12 +297,60 @@ function readExtra_(sheet, name) {
   // Dashboard-style tabs (measurements, benchmarks) read better as the sheet's own grid.
   if (/measure|milestone|benchmark|check.?in/i.test(name)) {
     ex.layout = 'grid';
-    var all = cellRows_(sheet).filter(function (row) { return row.some(function (c) { return c.t; }); });
+    // keep each cell's place in the sheet (r, c from 1) so the app can save edits back to it
+    var all = cellRows_(sheet).map(function (row, r) {
+      return row.map(function (cell, c) { cell.r = r + 1; cell.c = c + 1; return cell; });
+    }).filter(function (row) { return row.some(function (c) { return c.t; }); });
     var first = 99, last = 0;
     all.forEach(function (row) { row.forEach(function (c, i) { if (c.t) { first = Math.min(first, i); last = Math.max(last, i); } }); });
     ex.grid = all.map(function (row) { return row.slice(first, last + 1); });
   }
   return ex;
+}
+
+// ---------- measurements: the client (or Izzy, in the sheet) fills them in ----------
+
+var MEASURE_TAB = /measure|milestone|benchmark|check.?in/i;
+
+function measureSheet_(who, tab) {
+  if (!MEASURE_TAB.test(String(tab || ''))) return null;
+  return SpreadsheetApp.openById(who.sheetId).getSheetByName(String(tab));
+}
+
+// Write one value into the client's measurements tab. Only plain cells to the right of a row label;
+// calculated cells and labels are never touched.
+function saveCell_(who, req) {
+  var sh = measureSheet_(who, req.tab);
+  var r = Math.floor(Number(req.r)), c = Math.floor(Number(req.c));
+  if (!sh || !(r >= 1 && c >= 2 && r <= sh.getMaxRows() && c <= sh.getMaxColumns())) return { ok: false, error: 'not editable' };
+  var cell = sh.getRange(r, c);
+  if (cell.getFormula()) return { ok: false, error: 'calculated cell' };
+  var left = sh.getRange(r, 1, 1, c - 1).getDisplayValues()[0];
+  if (!left.some(function (v) { return String(v).trim(); })) return { ok: false, error: 'not editable' };
+  var v = String(req.v == null ? '' : req.v).slice(0, 500);
+  if (/^[=+@-]/.test(v) && !/^-?\d/.test(v)) v = "'" + v;  // never let typed text become a formula
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try { cell.setValue(v); } finally { lock.releaseLock(); }
+  return { ok: true, t: cell.getDisplayValue() };
+}
+
+// Add a row under a log table's header (e.g. Personal record history: Date, Exercise, Load...).
+function addRecord_(who, req) {
+  var sh = measureSheet_(who, req.tab);
+  var r = Math.floor(Number(req.r)), c = Math.floor(Number(req.c));
+  if (!sh || !(r >= 1 && c >= 1 && r <= sh.getLastRow())) return { ok: false, error: 'not editable' };
+  if (!/^date$/i.test(String(sh.getRange(r, c).getDisplayValue()).trim())) return { ok: false, error: 'not a log table' };
+  var vals = (req.values || []).slice(0, 12).map(function (v) {
+    v = String(v == null ? '' : v).slice(0, 500);
+    return /^[=+@-]/.test(v) && !/^-?\d/.test(v) ? "'" + v : v;
+  });
+  if (!vals.some(function (v) { return v; })) return { ok: false, error: 'empty' };
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    sh.insertRowAfter(r);
+    sh.getRange(r + 1, c, 1, vals.length).setValues([vals]);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
 }
 
 // ---------- logs ----------

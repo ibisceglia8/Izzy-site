@@ -62,7 +62,9 @@ It uses the first tab whose name contains "Workout Tracker" and looks for:
 - `Warm Up A` / `Warm Up B` in a day header, to show that warm-up on the day;
 - links in the exercise or notes cells, shown as "Watch demo".
 
-Every other visible tab gets its own button in the bottom bar, in the same order as the sheet (Warm Ups always first), between Workout and Progress. Measurements-style tabs show as tables.
+Every other visible tab gets its own button in the bottom bar, in the same order as the sheet (Warm Ups always first), between Workout and Progress. A Measurements tab (any tab named like "Measurements", "Milestones", "Benchmarks" or "Check-in") becomes a clean, fillable page: overview numbers on top, a Baseline / Week 4 / Week 8… picker for body measurements and wellness, a dropdown per strength benchmark, a personal-record list with an Add button, and your notes at the bottom.
+
+Clients can type into any box on that page and it saves straight into the same cell of their sheet. You can type in the sheet too, and the client sees it next time they open the page. Calculated cells (formulas) are never overwritten, and adding a PR inserts a new row under the PR table's header. If you've already deployed the script, redeploy it (see below) to turn on saving.
 
 ## After changing Code.gs
 

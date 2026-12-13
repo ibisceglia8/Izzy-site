@@ -193,6 +193,47 @@ details>summary::-webkit-details-marker{display:none}
 .rules.together{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;gap:.7rem}
 .rules.together .rule{border:0;padding:0}
 .caution{border:1px solid var(--warn);border-radius:var(--radius);padding:0 .9rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.4rem,1fr));gap:.5rem}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:.75rem .85rem;display:grid;gap:.2rem;min-width:0}
+.tile-v{font-family:var(--f-display);font-size:1.45rem;line-height:1.1}
+.tile .focus-h{font-size:.62rem}
+.tile-v small{font-family:var(--f-body);font-size:.8rem;color:var(--muted)}
+.mchips{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:0 -1rem;padding:0 1rem}
+.mchips::-webkit-scrollbar{display:none}
+.mchips button{flex:none;font:inherit;font-size:.85rem;padding:.45rem .85rem;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:.35rem}
+.mchips button[aria-pressed=true]{background:var(--moss);border-color:var(--moss);color:var(--on-moss)}
+.mchips button i{width:.38rem;height:.38rem;border-radius:50%;background:var(--sage)}
+.mchips button[aria-pressed=true] i{background:var(--on-moss)}
+.mcard h3{font-size:1.25rem}
+.msub{font-size:.85rem;margin-top:.1rem}
+.mrows{display:grid;margin-top:.4rem}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.45rem 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow>span:first-child{font-size:.95rem}
+.mval{display:inline-flex;align-items:center;gap:.4rem;flex:none}
+.mval input{width:5.5rem;text-align:right;padding:.45rem .6rem}
+.mval em{font-style:normal;font-size:.8rem;color:var(--muted);min-width:2.2rem}
+.mrow small{display:block;font-size:.75rem;color:var(--muted)}
+.mnote{display:grid;justify-content:stretch}
+.mnote textarea{min-height:3.2rem}
+.calc{font-weight:500}
+.mchanges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-bottom:.4rem}
+.mchanges>div{background:var(--sage-soft);border-radius:var(--radius);padding:.5rem .6rem}
+.mchanges p:not(.focus-h){font-family:var(--f-display);font-size:1.25rem}
+input.saving{opacity:.6}
+input.saved,textarea.saved{border-color:var(--ok)}
+.mname{font-family:var(--f-body);font-size:1rem}
+.mcard .drop>summary{font-size:1rem;padding:.7rem 0}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.mgrid .wide,.mform .wide{grid-column:1/-1}
+.mgrid label.f{font-size:.78rem}
+.mgrid input,.mgrid textarea{padding:.5rem .6rem}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.mform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
+.mform[hidden]{display:none}
+.mform label.f{font-size:.78rem}
+.mtip{font-size:.92rem;line-height:1.5;padding:.25rem 0}
+.mstatus{font-size:.82rem;text-align:center;min-height:1em}
 .opt-head{display:grid;gap:.3rem;margin-bottom:.6rem}
 .opt-head h3{flex:none}
 .opt-sub{font-size:.85rem;line-height:1.4;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -594,8 +635,222 @@ function fitOneLine() {
   });
 }
 addEventListener('resize', fitOneLine);
+/* ---------- measurements: the sheet's tracker as a clean, editable page ----------
+   Reads the tab's grid (each cell knows its sheet row/column), sorts it into
+   overview tiles, check-ins (Baseline, Week 4...), per-exercise benchmarks, a PR log and notes.
+   Edits save straight back to the same cell, so Izzy sees them in the sheet and her edits show here. */
+const CHECK_COL = /^(baseline|start|week\s*\d+|wk\s*\d+|final)$/i;
+const isUpperTitle = t => t === t.toUpperCase() && /[A-Z]{3}/.test(t);
+const sentence = s => { const t = titleCase(String(s).trim()); return t.charAt(0) + t.slice(1).toLowerCase(); };
+function parseMeasure(x) {
+  const sections = []; let sec = null, sub = '';
+  x.grid.forEach(row => {
+    const filled = row.filter(c => c.t);
+    if (!filled.length) return;
+    if (filled.length === 1 && !filled[0].f) {
+      const t = filled[0].t;
+      if (!sec && /•/.test(t)) { sub = t; return; }
+      if (isUpperTitle(t)) {
+        const [title, ...rest] = t.split(/\s+\|\s+/);
+        if (/^BISCEGLIA\b/.test(title) || /—/.test(title) && !sec) return;   // brand and client-name rows
+        sec = { title: sentence(title), sub: rest.join(' · '), rows: [] }; sections.push(sec); return;
+      }
+    }
+    const first = filled[0];
+    if (isUpperTitle(first.t) && first.t.includes('|') && filled.length > 1) {
+      const [title, ...rest] = first.t.split(/\s+\|\s+/);
+      sec = { title: sentence(title), sub: rest.join(' · '), rows: [] }; sections.push(sec);
+      sec.rows.push(row.map(c => c === first ? { ...c, t: '' } : c)); return;
+    }
+    if (!sec) { sec = { title: '', sub: '', rows: [] }; sections.push(sec); }
+    sec.rows.push(row);
+  });
+  const out = { sub, overview: [], checks: [], cols: [], records: [], logs: [], notes: [] };
+  sections.forEach(s => {
+    const multi = s.rows.filter(r => r.filter(c => c.t || c.f).length > 1);
+    if (!multi.length) { out.notes.push({ title: s.title, lines: s.rows.map(r => r.find(c => c.t).t) }); return; }
+    const hi = s.rows.findIndex(r => r.filter(c => c.t).length > 1), head = s.rows[hi];
+    const heads = head.map((c, i) => ({ t: c.t, i })).filter(h => h.t);
+    const checkHeads = heads.filter(h => CHECK_COL.test(h.t));
+    const body = s.rows.slice(hi + 1);
+    if (checkHeads.length >= 2) {
+      if (!out.cols.length) out.cols = checkHeads.map(h => h.t);
+      const firstCol = checkHeads[0].i;
+      const rows = body.map(r => {
+        const lab = r.slice(0, firstCol).filter(c => c.t).pop();
+        return lab ? { label: lab.t, cells: checkHeads.map(h => r[h.i]) } : null;
+      }).filter(Boolean);
+      out.checks.push({ title: s.title, sub: s.sub, rows }); return;
+    }
+    if (/^date$/i.test(heads[0].t)) {
+      out.logs.push({ title: s.title, sub: s.sub, heads, headCell: head[heads[0].i],
+        rows: body.filter(r => r.some(c => c.t)).map(r => heads.map(h => r[h.i]?.t || '')) }); return;
+    }
+    if (body.length === 1 && body[0].some(c => c.f || c.t) && !body[0].slice(0, heads[0].i + 1).some(c => c.t && !c.f)) {
+      heads.forEach(h => out.overview.push({ label: h.t, cell: body[0][h.i] })); return;
+    }
+    out.records.push({ title: s.title, sub: s.sub, heads: heads.slice(1),
+      items: body.filter(r => r[heads[0].i]?.t).map(r => ({ label: r[heads[0].i].t, cells: heads.slice(1).map(h => r[h.i]) })) });
+  });
+  return out;
+}
+const num = t => { const m = String(t ?? '').replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+const fmtNum = n => (Math.round(n * 10) / 10).toString();
+const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmtNum(Math.abs(n));
+function unitOf(label) {
+  const m = String(label).match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  return m ? { name: m[1], unit: m[2] } : { name: label, unit: '' };
+}
+function weightRow(M) { for (const s of M.checks) { const r = s.rows.find(r => /^weight\b/i.test(r.label)); if (r) return r; } return null; }
+// "Waist change vs baseline" and similar: worked out here so it shows the moment a value is typed
+function changeVs(M, sec, row, i) {
+  const m = row.label.match(/^(.+?)\s+change\s+vs\.?\s+baseline/i); if (!m) return null;
+  const src = sec.rows.find(r => r !== row && r.label.toLowerCase().startsWith(m[1].toLowerCase())); if (!src) return null;
+  const a = num(src.cells[0]?.t), b = num(src.cells[i]?.t);
+  return i === 0 || a == null || b == null ? null : signed(b - a);
+}
+function overviewValue(M, o) {
+  const w = weightRow(M), vals = w ? w.cells.map(c => num(c?.t)).filter(v => v != null) : [];
+  if (/start/i.test(o.label) && vals.length) return fmtNum(vals[0]);
+  if (/latest|current/i.test(o.label) && vals.length) return fmtNum(vals[vals.length - 1]);
+  if (/change/i.test(o.label) && vals.length > 1) return signed(vals[vals.length - 1] - vals[0]);
+  if (/workouts? (completed|done)/i.test(o.label)) return String(doneKeys().size);
+  if (/\bprs?\b/i.test(o.label) && M.logs.length) return String(M.logs[0].rows.length);
+  return o.cell?.t || '';
+}
+function inputFor(cell, label, opts = {}) {
+  if (!cell) return '<span class="muted">—</span>';
+  const isDate = /\bdate\b/i.test(label), isNote = /note/i.test(label);
+  const v = esc(cell.t || '');
+  const attrs = `data-r="${cell.r}" data-c="${cell.c}" aria-label="${esc(opts.aria || label)}"`;
+  if (isNote) return `<textarea rows="2" ${attrs} placeholder="${esc(opts.ph || 'Add a note')}">${v}</textarea>`;
+  if (isDate) return `<input type="text" inputmode="numeric" ${attrs} value="${v}" placeholder="mm/dd">`;
+  return `<input type="text" inputmode="decimal" ${attrs} value="${v}" placeholder="${esc(opts.ph || '—')}">`;
+}
+function renderMeasure(x) {
+  state.draftKey = null;
+  const a = document.activeElement, keep = a && a.dataset && a.dataset.r ? `[data-r="${a.dataset.r}"][data-c="${a.dataset.c}"]` : null;
+  const M = parseMeasure(x);
+  if (!M.checks.length && !M.records.length && !M.logs.length) return false;
+  const cols = M.cols;
+  if (state.mSel == null || state.mSel >= cols.length) {
+    let last = 0; M.checks.forEach(s => s.rows.forEach(r => r.cells.forEach((c, i) => { if (c?.t && !c.f && i > last) last = i; })));
+    state.mSel = last;
+  }
+  const i = state.mSel;
+  const hasData = k => M.checks.some(s => s.rows.some(r => r.cells[k]?.t && !r.cells[k].f));
+  const sub = M.sub.split(/\s*•\s*/).filter(t => t && !/light cells|enter values/i.test(t)).join(' · ');
+  const tiles = M.overview.map(o => {
+    const v = overviewValue(M, o), u = unitOf(o.label);
+    return `<div class="tile"><p class="focus-h">${esc(u.name)}</p><p class="tile-v">${esc(v || '—')}${v && u.unit ? `<small> ${esc(u.unit)}</small>` : ''}</p></div>`;
+  }).join('');
+  const checkCards = M.checks.map(s => {
+    const entry = s.rows.filter(r => !/change\s+vs/i.test(r.label));
+    const changes = s.rows.filter(r => /change\s+vs/i.test(r.label));
+    const rowHTML = r => {
+      const u = unitOf(r.label), cell = r.cells[i];
+      if (/note/i.test(r.label)) return `<label class="mrow mnote"><span>${esc(u.name)}</span>${inputFor(cell, r.label, { ph: 'How the last 4 weeks felt' })}</label>`;
+      const calc = cell?.f;
+      const short = u.unit.length <= 5;
+      return `<label class="mrow"><span>${esc(u.name)}${u.unit && !short ? `<small>${esc(u.unit)}</small>` : ''}</span>${calc ? `<b class="calc">${esc(cell.t || '—')}</b>` : `<span class="mval">${inputFor(cell, r.label, { aria: u.name + ' · ' + cols[i] })}<em>${short ? esc(u.unit) : ''}</em></span>`}</label>`;
+    };
+    const changeHTML = changes.length && i > 0 ? `<div class="mchanges">${changes.map(r => {
+      const u = unitOf(r.label.replace(/\s+change\s+vs\.?\s+baseline/i, '')), v = changeVs(M, s, r, i) ?? (r.cells[i]?.t || '—');
+      return `<div><p class="focus-h">${esc(u.name)}</p><p>${esc(v)}</p></div>`; }).join('')}</div>` : '';
+    return `<section class="card mcard"><h3>${esc(s.title)}</h3>${s.sub ? `<p class="muted msub">${esc(sentence(s.sub))}</p>` : ''}
+      ${changeHTML ? `<p class="kind" style="margin-top:.4rem">Change since baseline</p>${changeHTML}` : ''}
+      <div class="mrows">${entry.map(rowHTML).join('')}</div></section>`;
+  }).join('');
+  const recCards = M.records.map(s => `<section class="card mcard"><h3>${esc(s.title)}</h3>${s.sub ? `<p class="muted msub">${esc(sentence(s.sub))}</p>` : ''}
+    ${s.items.map(it => {
+      const get = re => { const k = s.heads.findIndex(h => re.test(h.t)); return k < 0 ? '' : it.cells[k]?.t || ''; };
+      const pair = (l, r) => l ? `${l}${/\d$/.test(l) ? ' lb' : ''}${r ? ' × ' + r : ''}` : '';
+      const base = pair(get(/baseline load/i), get(/baseline reps/i)), best = pair(get(/best load/i), get(/best reps/i));
+      const summary = best ? `Best ${best}` : base ? `Start ${base}` : 'Add your numbers';
+      return `<details class="drop"><summary><span class="mname">${esc(it.label)}</span><span class="cnt">${esc(summary)}</span></summary>
+        <div class="drop-body mgrid">${s.heads.map((h, k) => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(h.t)}${inputFor(it.cells[k], h.t, { aria: it.label + ' · ' + h.t })}</label>`).join('')}</div></details>`;
+    }).join('')}</section>`).join('');
+  const logCards = M.logs.map((s, li) => `<section class="card mcard"><div class="mhead"><h3>${esc(s.title)}</h3><button class="btn small ghost" data-addrec="${li}">+ Add</button></div>
+    <form class="mform" data-log="${li}" hidden>${s.heads.map(h => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(h.t)}<input type="text" name="${h.i}" ${/date/i.test(h.t) ? `value="${new Date().toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' })}"` : ''}></label>`).join('')}
+      <div class="wide" style="display:flex;gap:.5rem;justify-content:flex-end"><button type="button" class="btn small ghost" data-cancel>Cancel</button><button class="btn small">Save</button></div></form>
+    ${s.rows.length ? `<div class="mlog">${s.rows.map(r => logLine(s, r)).join('')}</div>`
+      : `<p class="muted" style="font-size:.9rem">No records yet. Tap Add when you hit a new best.</p>`}</section>`).join('');
+  const notes = M.notes.length ? `<section class="card mcard">${M.notes.map(n => `<details class="drop"><summary><span>${esc(n.title || 'Notes')}</span><span class="cnt">${n.lines.length} ${n.lines.length === 1 ? 'tip' : 'tips'}</span></summary><div class="drop-body">${n.lines.map(l => `<p class="mtip">${esc(l)}</p>`).join('')}</div></details>`).join('')}</section>` : '';
+  app.innerHTML = `<div class="stack mpage">
+    <div class="stack" style="gap:.35rem"><h1>Measurements</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
+    ${tiles ? `<div class="tiles">${tiles}</div>` : ''}
+    ${cols.length ? `<div class="mchips" role="group" aria-label="Check-in">${cols.map((c, k) => `<button data-col="${k}" aria-pressed="${k === i}">${esc(c.replace(/^week\s*/i, 'Wk '))}${hasData(k) ? '<i></i>' : ''}</button>`).join('')}</div>` : ''}
+    ${checkCards}${recCards}${logCards}${notes}
+    <p class="muted mstatus" id="mStatus" aria-live="polite"></p>
+  </div>`;
+  app.querySelectorAll('.mchips button').forEach(b => b.addEventListener('click', () => { state.mSel = +b.dataset.col; renderMeasure(x); }));
+  app.querySelectorAll('[data-r]').forEach(el => el.addEventListener('change', () => saveCell(x, el)));
+  app.querySelectorAll('[data-addrec]').forEach(b => b.addEventListener('click', () => { const f = app.querySelector(`form[data-log="${b.dataset.addrec}"]`); f.hidden = false; f.querySelector('input:not([value])')?.focus(); }));
+  app.querySelectorAll('form.mform').forEach(f => {
+    f.querySelector('[data-cancel]').addEventListener('click', () => { f.hidden = true; });
+    f.addEventListener('submit', e => { e.preventDefault(); addRecord(x, M.logs[+f.dataset.log], f); });
+  });
+  if (keep) app.querySelector(keep)?.focus({ preventScroll: true });
+  return true;
+}
+// One PR row: "Goblet squat" then "35 lb × 10 · Rep PR · 12/13/2026"
+function logLine(s, r) {
+  const at = re => { const k = s.heads.findIndex(h => re.test(h.t)); return k < 0 ? '' : r[k]; };
+  const name = at(/exercise|lift|movement/i) || r[1] || '';
+  const load = at(/load|weight/i), reps = at(/reps|time|distance/i);
+  const lb = load && /\d$/.test(load) && /lb/i.test(s.heads.find(h => /load|weight/i.test(h.t))?.t || '') ? load + ' lb' : load;
+  const used = new Set([name, load, reps, r[0]]);
+  const rest = r.filter((v, k) => v && k > 0 && !used.has(v));
+  const main = [lb && reps ? lb + ' × ' + reps : lb || reps, ...rest, r[0]].filter(Boolean).join(' · ');
+  return `<div class="item"><b>${esc(name)}</b> <span>${esc(main)}</span></div>`;
+}
+function gridCell(x, r, c) { for (const row of x.grid) for (const cell of row) if (cell.r === r && cell.c === c) return cell; return null; }
+async function saveCell(x, el) {
+  const r = +el.dataset.r, c = +el.dataset.c, v = el.value.trim(), st = $('#mStatus');
+  const cell = gridCell(x, r, c); if (!cell || cell.t === v) return;
+  el.classList.remove('saved'); el.classList.add('saving');
+  try {
+    const res = await api('saveCell', { tab: x.name, r, c, v });
+    if (!res.ok) throw new Error(res.error || 'save failed');
+    cell.t = res.t ?? v;
+    el.classList.remove('saving'); el.classList.add('saved');
+    renderMeasure(x);
+    const again = app.querySelector(`[data-r="${r}"][data-c="${c}"]`); if (again) again.classList.add('saved');
+    if ($('#mStatus')) $('#mStatus').textContent = 'Saved';
+    if (!DEMO) refreshMeasureSoon(x);
+  } catch (e) { el.classList.remove('saving'); if (st) st.textContent = "Couldn't save. Check your connection and try again."; }
+}
+async function addRecord(x, log, form) {
+  const values = log.heads.map(h => form.querySelector(`[name="${h.i}"]`).value.trim());
+  if (!values.some(Boolean)) return;
+  const btn = form.querySelector('button:not([type=button])'); btn.disabled = true;
+  try {
+    const res = await api('addRecord', { tab: x.name, r: log.headCell.r, c: log.headCell.c, values });
+    if (!res.ok) throw new Error(res.error);
+    const p = await api('program'); if (p.ok) state.program = p.program;
+    const nx = state.program.extras.find(e => e.name === x.name) || x;
+    renderMeasure(nx); $('#mStatus').textContent = 'Saved';
+  } catch (e) { btn.disabled = false; $('#mStatus').textContent = "Couldn't save. Check your connection and try again."; }
+}
+// After edits, reload the sheet once so its own calculations (totals, changes) come back in.
+let measureTimer = null;
+function refreshMeasureSoon(x) {
+  clearTimeout(measureTimer);
+  measureTimer = setTimeout(async () => {
+    const tab = 'tab-' + slug(x.name);
+    try {
+      const p = await api('program'); if (!p.ok) return;
+      state.program = p.program;
+      const nx = state.program.extras.find(e => e.name === x.name);
+      const busy = document.activeElement && app.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+      if (nx && !busy && location.hash.slice(1).startsWith(tab)) renderMeasure(nx);
+    } catch {}
+  }, 1500);
+}
+
 function renderExtra(x) {
   state.draftKey = null;
+  if (x.layout === 'grid' && x.grid && x.grid.some(r => r.some(c => c.r)) && renderMeasure(x)) return;
   const sub = x.layout === 'grid' ? (x.grid || []).map(r => r.filter(c => c.t)).filter(r => r.length === 1).map(r => r[0].t).find(t => /•/.test(t)) || '' : x.subtitle;
   // Tabs split into named sections (warm-ups A/B, mobility A/B, weeks 1–4...) show each section as a dropdown.
   const isWarm = x.sections.length > 0 && x.sections.every(sec => sec.label);
@@ -715,6 +970,21 @@ function fmtDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); if
 /* ---------- preview mode (no backend yet): sample data only, saved on this device ---------- */
 function demoSet() { return typeof DEMO_PROGRAMS !== 'undefined' ? DEMO_PROGRAMS : { 'Sample Client': DEMO_PROGRAM }; }
 function demoWho() { const w = store.get('demo:who', ''); return demoSet()[w] ? w : Object.keys(demoSet())[0]; }
+// Preview edits to measurement tabs live on this device, laid over the sample sheet.
+function demoProgram(who) {
+  const p = JSON.parse(JSON.stringify(demoSet()[who]));
+  const ed = store.get('demo:cells:' + who, {}), rs = store.get('demo:recs:' + who, []);
+  (p.extras || []).forEach(x => {
+    if (!x.grid) return;
+    x.grid.forEach(row => row.forEach(c => { const k = x.name + '|' + c.r + '|' + c.c; if (k in ed) c.t = ed[k]; }));
+    rs.filter(r => r.tab === x.name).forEach(r => {
+      const hi = x.grid.findIndex(row => row.some(c => c.r === r.r && c.c === r.c)); if (hi < 0) return;
+      const head = x.grid[hi], ci = head.findIndex(c => c.c === r.c);
+      x.grid.splice(hi + 1, 0, head.map((c, k) => ({ t: k >= ci && k - ci < r.values.length ? r.values[k - ci] : '', links: [], r: 0, c: c.c })));
+    });
+  });
+  return p;
+}
 function demoApi(action, body) {
   const who = demoWho(), lk = 'demo:logs:' + who;
   const logs = store.get(lk, []);
@@ -722,7 +992,9 @@ function demoApi(action, body) {
     case 'requestCode': return { ok: true };
     case 'verifyCode': return body.code === '123456' ? { ok: true, token: 'demo', name: who } : { ok: false };
     case 'signOut': return { ok: true };
-    case 'program': return { ok: true, name: who, coach: 'Izzy', phone: '', program: demoSet()[who] };
+    case 'program': return { ok: true, name: who, coach: 'Izzy', phone: '', program: demoProgram(who) };
+    case 'saveCell': { const ed = store.get('demo:cells:' + who, {}); ed[body.tab + '|' + body.r + '|' + body.c] = body.v; store.set('demo:cells:' + who, ed); return { ok: true, t: body.v }; }
+    case 'addRecord': { const rs = store.get('demo:recs:' + who, []); rs.push(body); store.set('demo:recs:' + who, rs); return { ok: true }; }
     case 'logs': return { ok: true, logs };
     case 'saveDay': {
       const rest = logs.filter(l => !String(l.key).startsWith(body.dayKey + '|'));
