@@ -140,17 +140,21 @@ details.warm ul{margin:.7rem 0 0;padding-left:1.1rem;display:grid;gap:.4rem;font
 .seg button span{font-size:.7rem;letter-spacing:.06em}
 .seg button[aria-pressed="true"]{background:var(--paper);box-shadow:0 1px 3px rgba(29,32,27,.12)}
 .seg button[aria-pressed="true"] b{color:var(--moss);font-weight:600}
-.hint{font-size:.8rem;color:var(--muted);margin-bottom:-.6rem}
+.focus{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;display:grid;gap:.15rem}
+.focus-h{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.focus p:not(.focus-h){font-size:.93rem;line-height:1.5}
+.plan details>summary{grid-template-columns:2rem minmax(0,1fr) auto 10px}
+.plan details>summary::after{content:"";width:.4em;height:.4em;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-25%) rotate(45deg);justify-self:end}
+.plan details[open]>summary::after{transform:translateY(20%) rotate(-135deg)}
 .wk-head{display:grid;gap:.35rem;padding-top:.2rem}
 .wk-head h1{font-size:clamp(2rem,8vw,2.6rem)}
 .wk-info{font-size:.9rem;color:var(--muted)}
 .wk-info i{font-style:normal;margin:0 .45rem;opacity:.6}
 details>summary{list-style:none;cursor:pointer}
 details>summary::-webkit-details-marker{display:none}
-.focus summary,.add-note summary{font-size:.85rem;color:var(--moss);font-weight:500;display:inline-flex;align-items:center;gap:.35rem}
-.focus summary::after,.add-note summary::after{content:"";width:.38em;height:.38em;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-25%) rotate(45deg);transition:transform .15s}
-.focus[open] summary::after,.add-note[open] summary::after{transform:translateY(15%) rotate(-135deg)}
-.focus p{margin-top:.4rem;font-size:.9rem;color:var(--muted);font-weight:300}
+.add-note summary{font-size:.85rem;color:var(--moss);font-weight:500;display:inline-flex;align-items:center;gap:.35rem}
+.add-note summary::after{content:"";width:.38em;height:.38em;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-25%) rotate(45deg);transition:transform .15s}
+.add-note[open] summary::after{transform:translateY(15%) rotate(-135deg)}
 .plan{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .plan .blk{display:grid;gap:.1rem;padding:.75rem 1rem .3rem;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;border-top:1px solid var(--line)}
 .plan .blk:first-child{border-top:0}
@@ -404,10 +408,9 @@ function renderToday() {
   <header class="wk-head">
     <h1>${esc(dayTitle)}</h1>
     ${info.length ? `<p class="wk-info">${info.map(esc).join('<i>·</i>')}</p>` : ''}
-    ${focus ? `<details class="focus"><summary>This week's focus</summary><p>${esc(focus)}</p></details>` : ''}
   </header>
 
-  <p class="hint">Tap an exercise for coaching cues and the demo video.</p>
+  ${focus ? `<div class="focus"><p class="focus-h">This week's focus</p><p>${esc(focus)}</p></div>` : ''}
   <ol class="plan">
     ${warm ? `<li class="row warm-row"><details><summary><span class="code">W</span><span class="nm">Warm-up</span><span class="ds">${warm.rows.length} moves</span></summary>
       <ul class="warm-list">${warm.rows.map(r => `<li>${itemText(r, warm.columns)}</li>`).join('')}</ul></details></li>` : ''}
