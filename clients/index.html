@@ -810,7 +810,7 @@ function renderMeasure(x) {
       const summary = atBase ? (base ? `Start ${base}` : 'Add starting numbers') : best ? `Best ${best}` : base ? `Start ${base}` : 'Add your numbers';
       // Carries and holds are timed; every other lift is recorded in reps.
       const timed = /carry|hold|plank|hang|walk|march/i.test(it.label);
-      const label = t => (atBase ? t.replace(/^baseline\s+/i, '') : t.replace(/^current\s+/i, '')).replace(/reps\s*\/\s*time/i, timed ? 'time' : 'reps').replace(/^./, c => c.toUpperCase());
+      const label = t => (atBase ? t.replace(/^baseline\s+/i, '') : t.replace(/^current\s+/i, '')).replace(/reps\s*\/\s*time/i, timed ? 'time' : 'reps').replace(/^best\s+(load|weight)/i, '$1').replace(/^./, c => c.toUpperCase());
       return `<details class="drop" data-k="${esc(s.title + '|' + it.label)}"><summary><span class="mname">${esc(it.label)}</span><span class="cnt">${esc(summary)}</span></summary>
         <div class="drop-body mgrid">${!atBase && base ? `<p class="muted wide mref">Starting point: ${esc(base)}</p>` : ''}${show.map(({ h, k }) => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(label(h.t))}${inputFor(it.cells[k], h.t, { aria: it.label + ' · ' + label(h.t), ph: /reps\s*\/\s*time/i.test(h.t) && timed ? 'e.g. 40 sec' : undefined })}</label>`).join('')}</div></details>`;
     }).join('')}</section>`).join('');
