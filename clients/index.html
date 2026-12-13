@@ -579,13 +579,21 @@ function renderExtra(x) {
   const unit = /warm|mobil|stretch|recover/i.test(x.name) ? 'drills' : 'items';
   const body = x.layout === 'grid' && x.grid ? gridHTML(x)
     : isWarm ? x.sections.map(sec => `<details class="drop"><summary><span>${esc(titleCase(String(sec.label).split(/\s+[•]\s+/)[0]))}</span><span class="cnt">${(u => sec.rows.length + ' ' + (sec.rows.length === 1 ? u.slice(0, -1) : u))(/guide|rule|tip/i.test(sec.label) ? 'tips' : unit)}</span></summary><div class="drop-body">${drillsHTML(sec.rows, x.columns, 'div')}</div></details>`).join('')
-    : grouped ? grouped.groups.map(g => `<section class="card extra"><h3>${esc(g.title)}</h3>${g.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</section>`).join('')
+    : grouped ? grouped.groups.map(g => `<section class="card extra"><h3>${esc(g.title)}</h3>${g.title === 'Options' ? optionsHTML(g.rows, x.columns) : g.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</section>`).join('')
     : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows, x.columns, 'div')}</div>`).join('');
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)))}</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
     ${grouped ? `${grouped.rules.length ? `<div class="rules">${grouped.rules.map(r => `<div class="rule"><p class="focus-h">${esc(titleCase(r.label))}</p><p>${esc(r.text)}</p></div>`).join('')}</div>` : ''}${body}`
       : `<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
   </div>`;
+}
+// Cardio-style options: any cell starting "Optional" puts the option under Optional, the rest are Base.
+function optionsHTML(rows, columns) {
+  const isOpt = r => r.some(c => /^\s*optional\b/i.test(c.t || '')) || drillKind(r) === 'optional';
+  const item = r => `<div class="item">${itemText(r, columns)}</div>`;
+  const base = rows.filter(r => !isOpt(r)), opt = rows.filter(isOpt);
+  if (!opt.length) return base.map(item).join('');
+  return `${base.length ? `<p class="kind">Base</p>${base.map(item).join('')}` : ''}<p class="kind">Optional</p>${opt.map(item).join('')}`;
 }
 // Option and week rows get their own boxes; one-off rules (symptom rule, weekly rhythm...) go on top.
 function groupRows(x) {
