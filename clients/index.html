@@ -67,6 +67,23 @@ nav.tabs .wrap::-webkit-scrollbar{display:none}
 nav.tabs a{flex:1 0 auto;min-width:74px;display:grid;justify-items:center;align-content:start;gap:.2rem;padding:.6rem .5rem .55rem;color:var(--muted);text-decoration:none;font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;text-align:center;line-height:1.15;white-space:nowrap}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current="page"]{color:var(--moss);font-weight:600}
+nav.tabs a .ini{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--sage-soft);color:var(--moss);font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none;margin-bottom:-2px}
+nav.tabs a[aria-current="page"] .ini{background:var(--moss);color:var(--paper)}
+.coachbar{border-bottom:1px solid var(--line);background:var(--paper)}
+.coachbar .wrap{padding-block:.7rem .55rem;display:grid;gap:.15rem}
+.coachbar h2{margin:0;font-family:var(--f-display);font-weight:500;font-size:1.45rem;line-height:1.1}
+.ctabs{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:.45rem calc(-1 * var(--pad,1rem)) 0;padding:0 var(--pad,1rem) .15rem}
+.ctabs::-webkit-scrollbar{display:none}
+.ctabs a{flex:0 0 auto;padding:.38rem .75rem;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.82rem;white-space:nowrap}
+.ctabs a[aria-current="page"]{background:var(--moss);border-color:var(--moss);color:var(--paper)}
+.nlist{list-style:none;margin:0;padding:0;display:grid}
+.nlist li{padding:.8rem 0;border-top:1px solid var(--line);display:grid;gap:.25rem}
+.nlist li:first-child{border-top:0;padding-top:.2rem}
+.nlist .nh{display:flex;justify-content:space-between;gap:.8rem;font-size:.8rem;color:var(--muted)}
+.nlist .nh b{color:var(--ink);font-weight:600}
+.nlist p{margin:0;white-space:pre-wrap}
+.nlist p.none{color:var(--muted);font-style:italic;font-size:.9rem}
+.cnote{background:var(--sage-soft);border-radius:var(--radius);padding:.75rem .9rem;margin:0;white-space:pre-wrap}
 
 main{padding-block:1.5rem 2.5rem}
 .stack{display:grid;gap:1rem}
@@ -305,6 +322,7 @@ table.grid tbody th{font-weight:500;position:sticky;left:0;background:var(--pape
   </div>
 </header>
 
+<div class="coachbar" id="coachbar" hidden><div class="wrap"><p class="eyebrow">Coach view</p><h2 id="cName"></h2><div class="ctabs" id="cTabs"></div></div></div>
 <main class="wrap" id="app"><div class="loading"><span class="dot-pulse"></span></div></main>
 
 <nav class="tabs" id="tabs" hidden aria-label="Sections"><div class="wrap" id="tabList"></div></nav>
@@ -321,16 +339,16 @@ const store = {
   set(k, v) { try { localStorage.setItem('bpw:' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('bpw:' + k); } catch {} }
 };
-const state = { token: store.get('token', null), name: store.get('name', ''), program: null, logs: [], phone: '', coach: 'Izzy', sel: null };
+const state = { token: store.get('token', null), name: store.get('name', ''), program: null, logs: [], phone: '', coach: 'Izzy', sel: null, coachMode: false, clients: [], client: null };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app');
 
 /* ---------- API ---------- */
 async function api(action, body = {}) {
-  if (DEMO) return demoApi(action, body);
+  if (DEMO) return demoApi(action, { ...(state.coachMode && state.client ? { client: state.client } : {}), ...body });
   const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, token: state.token, ...body }) });
+    body: JSON.stringify({ action, token: state.token, ...(state.coachMode && state.client ? { client: state.client } : {}), ...body }) });
   const data = await res.json();
   if (!data.ok && data.error === 'signed_out') { signOutLocal(); throw new Error('signed_out'); }
   return data;
@@ -388,16 +406,17 @@ function pickDefault() {
 
 /* ---------- routing ---------- */
 function setTab(tab) {
-  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll(state.coachMode ? '#cTabs a' : 'nav.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 function route() {
   if (!state.token) return renderSignIn();
   if (!state.program) return;
-  let tab = (location.hash.slice(1) || 'today').split('/')[0];
+  const home = state.coachMode ? 'notes' : 'today';
+  let tab = (location.hash.slice(1) || home).split('/')[0];
   const extra = state.program.extras.find(x => 'tab-' + slug(x.name) === tab);
-  if (!extra && !['today', 'progress'].includes(tab)) tab = 'today';
+  if (!extra && !['today', 'progress', ...(state.coachMode ? ['notes'] : [])].includes(tab)) tab = home;
   setTab(tab);
-  if (extra) renderExtra(extra); else ({ today: renderToday, progress: renderProgress }[tab])();
+  if (extra) renderExtra(extra); else ({ today: renderToday, progress: renderProgress, notes: renderNotes }[tab])();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -408,7 +427,7 @@ app.addEventListener('input', () => {
 
 /* ---------- sign in ---------- */
 function renderSignIn(step = 'email', email = '') {
-  $('#who').hidden = true; $('#tabs').hidden = true;
+  $('#who').hidden = true; $('#tabs').hidden = true; $('#coachbar').hidden = true;
   app.innerHTML = `<section class="signin">
     <div class="stack" style="gap:.6rem"><p class="eyebrow">Client sign in</p><h1>Your training plan</h1>
     <p class="muted">${step === 'email' ? 'Enter the email you gave Izzy. We\'ll send you a 6-digit code.' : 'We sent a code to <b>' + esc(email) + '</b>. It works for 10 minutes.'}</p></div>
@@ -420,7 +439,7 @@ function renderSignIn(step = 'email', email = '') {
       <p class="err" id="msg" role="alert"></p>
       ${step === 'code' ? '<button class="linkbtn" type="button" id="back">Use a different email</button>' : ''}
     </form>
-    ${DEMO ? `<div class="notice stack" style="gap:.5rem"><p>Preview mode: any email works and the code is 123456.</p>${Object.keys(demoSet()).length > 1 ? `<label class="f">Preview as<select id="demoWho">${Object.keys(demoSet()).map(n => `<option ${n === demoWho() ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}</div>` : ''}
+    ${DEMO ? `<div class="notice stack" style="gap:.5rem"><p>Preview mode: any email works and the code is 123456.</p>${Object.keys(demoSet()).length > 1 ? `<label class="f">Preview as<select id="demoWho">${[...Object.keys(demoSet()), COACH_DEMO].map(n => `<option ${n === (demoIsCoach() ? COACH_DEMO : demoWho()) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}</div>` : ''}
   </section>`;
   const f = $('#f'), msg = $('#msg');
   $('#demoWho')?.addEventListener('change', e => store.set('demo:who', e.target.value));
@@ -446,8 +465,8 @@ function renderSignIn(step = 'email', email = '') {
 }
 
 function signOutLocal() {
-  state.token = null; state.program = null; state.logs = [];
-  store.del('token'); store.del('name'); store.del('cache');
+  state.token = null; state.program = null; state.logs = []; state.coachMode = false; state.client = null; state.sel = null;
+  store.del('token'); store.del('name'); store.del('cache'); store.del('coach'); store.del('coach:client');
   renderSignIn();
 }
 $('#signOut').addEventListener('click', async () => { try { await api('signOut'); } catch {} signOutLocal(); });
@@ -464,12 +483,14 @@ document.addEventListener('visibilitychange', () => {
 });
 async function load() {
   lastLoad = Date.now();
+  if (state.coachMode || store.get('coach', false)) return loadCoach();
   const cached = store.get('cache', null);
   if (cached) { Object.assign(state, cached); showApp(); }
   else app.innerHTML = '<div class="loading"><span class="dot-pulse"></span></div>';
   try {
     const [p, l] = await Promise.all([api('program'), api('logs')]);
     if (!p.ok) throw new Error(p.error);
+    if (p.coach) { store.del('cache'); store.set('coach', true); return loadCoach(p); }
     state.program = p.program; state.phone = p.phone || ''; state.coach = p.coach || 'Izzy'; state.name = p.name || state.name;
     state.logs = l.ok ? l.logs : [];
     store.set('cache', { program: state.program, logs: state.logs, phone: state.phone, coach: state.coach });
@@ -489,6 +510,82 @@ function showApp(quiet) {
   route();
 }
 
+
+/* ---------- coach view: Izzy's clients along the bottom, each one's notes and plan ---------- */
+async function loadCoach(p) {
+  state.coachMode = true;
+  try {
+    if (!p) { if (!state.program) app.innerHTML = '<div class="loading"><span class="dot-pulse"></span></div>'; p = await api('clients'); }
+    if (!p.ok) throw new Error(p.error);
+    state.clients = p.clients || [];
+    const want = state.client || store.get('coach:client', '');
+    const pick = state.clients.find(c => c.email === want) || state.clients[0];
+    if (!pick) { $('#who').hidden = false; $('#textIzzy').hidden = true; app.innerHTML = '<p class="muted">No active clients yet. Add them to the Clients tab of your Client App sheet.</p>'; return; }
+    await openClient(pick.email);
+  } catch (err) {
+    if (err.message === 'signed_out') return;
+    app.innerHTML = `<div class="loading"><div class="stack" style="text-align:center"><p>Couldn't load your clients.</p><button class="btn" onclick="load()">Try again</button></div></div>`;
+  }
+}
+async function openClient(email) {
+  clearTimeout(measureTimer);
+  const same = state.client === email && state.program;
+  state.client = email; store.set('coach:client', email);
+  if (!same) { state.program = null; state.logs = []; state.sel = null; state.mSel = null; buildCoachTabs(); app.innerHTML = '<div class="loading"><span class="dot-pulse"></span></div>'; }
+  const [p, l] = await Promise.all([api('program'), api('logs')]);
+  if (state.client !== email) return; // switched again while loading
+  if (!p.ok) throw new Error(p.error);
+  state.program = p.program; state.logs = l.ok ? l.logs : []; state.name = p.name || '';
+  state.coach = p.coach || 'Izzy'; state.phone = '';
+  if (!state.sel) state.sel = pickDefault();
+  showCoach();
+}
+function clientName() { const c = state.clients.find(c => c.email === state.client); return c ? c.name || c.email : ''; }
+function buildCoachTabs() {
+  const ini = n => esc(String(n).trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase());
+  $('#tabList').innerHTML = state.clients.map(c => `<a href="#" data-client="${esc(c.email)}" ${c.email === state.client ? 'aria-current="page"' : ''}><span class="ini">${ini(c.name || c.email)}</span>${esc((c.name || c.email).split(/\s+/)[0])}</a>`).join('');
+  $('#tabList').querySelectorAll('[data-client]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); if (a.dataset.client === state.client) return;
+    openClient(a.dataset.client).catch(() => { app.innerHTML = '<p class="muted">Couldn\'t load this client. Check the link in your Clients tab.</p>'; });
+  }));
+  $('#tabList').querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function showCoach() {
+  $('#who').hidden = false; $('#tabs').hidden = false; $('#textIzzy').hidden = true; $('#coachbar').hidden = false;
+  $('#cName').textContent = clientName();
+  const tabs = [['notes', 'Notes'], ['today', 'Workout'], ...[...state.program.extras].sort((a, b) => (/warm/i.test(b.name) ? 1 : 0) - (/warm/i.test(a.name) ? 1 : 0)).map(x => ['tab-' + slug(x.name), tabLabel(x.name)]), ['progress', 'Progress']];
+  $('#cTabs').innerHTML = tabs.map(([id, label]) => `<a href="#${id}" data-tab="${id}">${esc(label)}</a>`).join('');
+  buildCoachTabs();
+  if (document.activeElement?.closest?.('#app') && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; // don't wipe typing
+  route();
+  $('#cTabs [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+function renderNotes() {
+  state.draftKey = null;
+  const P = state.program, name = clientName().split(/\s+/)[0];
+  // one entry per finished workout, newest first
+  const byDay = new Map();
+  state.logs.forEach(l => {
+    const k = String(l.key).split('|')[0], cur = byDay.get(k);
+    if (!cur || (l.note && !cur.note) || String(l.savedAt) > String(cur.savedAt)) byDay.set(k, { ...l, note: l.note || cur?.note || '' });
+  });
+  const items = [...byDay.values()].sort((a, b) => String(b.date || b.savedAt).localeCompare(String(a.date || a.savedAt)));
+  const planned = P.weeks.reduce((a, w) => a + w.days.length, 0);
+  const dayName = l => titleCase(shortTitle(l.day).replace(/^day\s*\d+\s*—\s*/i, '').split(/\s+·\s+/)[0] || shortTitle(l.day));
+  const weekName = l => (String(l.week).match(/week\s*\d+/i) || [shortTitle(l.week)])[0].replace(/^week/i, 'Week');
+  const last = items[0];
+  app.innerHTML = `<div class="stack">
+    <div class="stats">
+      <div class="stat"><b>${items.length}</b><span>Workouts done</span></div>
+      <div class="stat"><b>${planned ? Math.round(items.length / planned * 100) : 0}%</b><span>Of the plan</span></div>
+      <div class="stat"><b style="font-size:1.35rem;line-height:1.5rem">${last ? fmtDate(last.date) : '—'}</b><span>Last workout</span></div>
+    </div>
+    <section class="card stack"><h3>${esc(name)}'s workout notes</h3>
+      ${items.length ? `<ul class="nlist">${items.map(l => `<li><div class="nh"><b>${esc(dayName(l))}</b><span>${esc(weekName(l))} · ${fmtDate(l.date)}</span></div>${l.note ? `<p>${esc(l.note)}</p>` : '<p class="none">Marked done, no note</p>'}</li>`).join('')}</ul>`
+        : `<p class="muted">No workouts marked done yet. Notes show up here as soon as ${esc(name)} saves one.</p>`}
+    </section>
+  </div>`;
+}
 
 /* ---------- bottom tabs: Workout, then one per sheet tab, then Progress ---------- */
 const ICONS = {
@@ -559,18 +656,23 @@ function renderToday() {
     }).join('')}
   </ol>
 
-  <section class="finish">
+  ${state.coachMode ? `<section class="finish">
+    <h2>${done.has(key) ? 'Workout done ✓' : 'Not done yet'}</h2>
+    ${savedRow.note ? `<p class="cnote">${esc(savedRow.note)}</p>` : done.has(key) ? '<p class="muted">No note.</p>' : ''}
+    <p class="muted" style="font-size:.85rem">${esc(clientName().split(/\s+/)[0])} marks workouts done and writes notes from their own sign-in.</p>
+  </section>` : `<section class="finish">
     <h2>${done.has(key) ? 'Workout done ✓' : 'Workout notes'}</h2>
     <label class="f"><span class="sr-only">Workout notes</span><textarea id="dayNote" rows="3" placeholder="How did it feel? Any pain, wins or questions for ${esc(state.coach)}?">${esc(note)}</textarea></label>
     <button class="btn block" id="saveDay">${done.has(key) ? 'Update' : 'Mark workout done'}</button>
     <p class="save-status" id="saveStatus" role="status">${draft ? 'Not sent yet' : ''}</p>
-  </section>
+  </section>`}
   </div>`;
 
   $('#weekSel').addEventListener('change', e => { state.sel = { wi: +e.target.value, di: 0 }; renderToday(); });
   $('#prevW').addEventListener('click', () => { state.sel = { wi: wi - 1, di: 0 }; renderToday(); });
   $('#nextW').addEventListener('click', () => { state.sel = { wi: wi + 1, di: 0 }; renderToday(); });
   app.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { state.sel = { wi, di: +b.dataset.d }; renderToday(); }));
+  if (state.coachMode) { state.draftKey = null; return; }
   state.draftKey = key;
   $('#saveDay').addEventListener('click', () => saveDay(week, day, key));
 }
@@ -1047,6 +1149,8 @@ function renderProgress() {
 function fmtDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); if (!d) return esc(iso); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
 /* ---------- preview mode (no backend yet): sample data only, saved on this device ---------- */
 function demoSet() { return typeof DEMO_PROGRAMS !== 'undefined' ? DEMO_PROGRAMS : { 'Sample Client': DEMO_PROGRAM }; }
+const COACH_DEMO = 'Izzy (coach)';
+function demoIsCoach() { return store.get('demo:who', '') === COACH_DEMO; }
 function demoWho() { const w = store.get('demo:who', ''); return demoSet()[w] ? w : Object.keys(demoSet())[0]; }
 // Preview edits to measurement tabs live on this device, laid over the sample sheet.
 function demoProgram(who) {
@@ -1064,11 +1168,15 @@ function demoProgram(who) {
   return p;
 }
 function demoApi(action, body) {
-  const who = demoWho(), lk = 'demo:logs:' + who;
+  if (demoIsCoach() && !['requestCode', 'verifyCode', 'signOut'].includes(action)) {
+    if (action === 'clients' || (action === 'program' && !body.client)) return { ok: true, coach: true, name: 'Izzy', clients: Object.keys(demoSet()).map(n => ({ name: n, email: n })) };
+    if (action === 'saveDay' || !demoSet()[body.client]) return { ok: false, error: action === 'saveDay' ? 'coach view' : 'no client' };
+  }
+  const who = demoIsCoach() ? body.client : demoWho(), lk = 'demo:logs:' + who;
   const logs = store.get(lk, []);
   switch (action) {
     case 'requestCode': return { ok: true };
-    case 'verifyCode': return body.code === '123456' ? { ok: true, token: 'demo', name: who } : { ok: false };
+    case 'verifyCode': return body.code === '123456' ? { ok: true, token: 'demo', name: demoIsCoach() ? 'Izzy' : who } : { ok: false };
     case 'signOut': return { ok: true };
     case 'program': return { ok: true, name: who, coach: 'Izzy', phone: '', program: demoProgram(who) };
     case 'saveCell': { const ed = store.get('demo:cells:' + who, {}); ed[body.tab + '|' + body.r + '|' + body.c] = body.v; store.set('demo:cells:' + who, ed); return { ok: true, t: body.v }; }

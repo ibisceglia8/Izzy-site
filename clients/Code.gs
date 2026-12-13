@@ -11,6 +11,7 @@
 // ---- Settings: edit these two lines ----
 var IZZY_PHONE = '';          // e.g. '+15185551234'. Powers the "Text Izzy" button.
 var COACH_NAME = 'Izzy';
+var COACH_EMAIL = '';         // your own email. Signing in with it opens the coach view: every client's notes and plan.
 // -----------------------------------------
 
 var SESSION_DAYS = 120;       // how long a client stays signed in on a device
@@ -78,6 +79,14 @@ function route_(req) {
   }
   var who = session_(req.token);
   if (!who) return { ok: false, error: 'signed_out' };
+  if (who.coach) {
+    // Coach view: Izzy picks a client and sees exactly what that client sees.
+    if (req.action === 'clients' || (req.action === 'program' && !req.client))
+      return { ok: true, coach: true, name: COACH_NAME, clients: clientRows_().map(function (c) { return { name: c.name, email: c.email }; }) };
+    if (req.action === 'saveDay') return { ok: false, error: 'coach view' };  // only the client marks a workout done
+    who = findClient_(req.client);
+    if (!who) return { ok: false, error: 'no client' };
+  }
   switch (req.action) {
     case 'program':
       return { ok: true, name: who.name, coach: COACH_NAME, phone: IZZY_PHONE, program: readProgram_(who.sheetId) };
@@ -110,8 +119,15 @@ function findClient_(email) {
   return null;
 }
 
+// The coach (COACH_EMAIL) or an active client.
+function findPerson_(email) {
+  email = norm_(email);
+  if (COACH_EMAIL && email === norm_(COACH_EMAIL)) return { coach: true, name: COACH_NAME, email: email };
+  return findClient_(email);
+}
+
 function requestCode_(email) {
-  var c = findClient_(email);
+  var c = findPerson_(email);
   // Same answer whether or not the email is a client, so the page never reveals who is.
   if (c) {
     var cache = CacheService.getScriptCache();
@@ -133,7 +149,7 @@ function requestCode_(email) {
 }
 
 function verifyCode_(email, code) {
-  var c = findClient_(email);
+  var c = findPerson_(email);
   if (!c) return { ok: false, error: 'bad_code' };
   var cache = CacheService.getScriptCache();
   var saved = cache.get('code:' + c.email);
@@ -158,7 +174,7 @@ function session_(token) {
   if (!raw) return null;
   var s = JSON.parse(raw);
   if (s.exp < Date.now()) { props.deleteProperty('s:' + token); return null; }
-  return findClient_(s.email); // a client marked inactive is signed out everywhere
+  return findPerson_(s.email); // a client marked inactive is signed out everywhere
 }
 
 function signOut_(token) {

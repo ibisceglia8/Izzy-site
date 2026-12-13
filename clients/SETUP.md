@@ -21,7 +21,8 @@ Until step 3 below is done, the page runs in **preview mode** with sample data
 1. **Make the Client App sheet.** In Google Drive, create a new Google Sheet and name it
    `Client App`. Open **Extensions → Apps Script**, delete what is there, paste in all of
    `clients/Code.gs`, and put your mobile number in `IZZY_PHONE` near the top
-   (for the "Text Izzy" button). Click **Save**.
+   (for the "Text Izzy" button), and your own email in `COACH_EMAIL` (for your coach
+   view). Click **Save**.
 2. **Create the tabs.** In the Apps Script editor pick `setup` in the function menu and
    click **Run**. Google asks you to approve access to your sheets and to send email
    as you; approve it (choose *Advanced → Go to project* if it warns that the app is
@@ -49,6 +50,10 @@ own sheet and their own logs.
 - **Seeing who trained:** the `Logs` tab gets one row per finished workout, with the
   client's email, the day, and their note.
   Filter by email.
+- **Coach view:** sign in at the same link with your `COACH_EMAIL`. Your clients sit in
+  tabs along the bottom. Each one opens on their workout notes, and the chips at the top
+  show exactly what they see (Workout, their sheet's tabs, Progress). You can fill in
+  their Measurements there too. Only the client can mark a workout done.
 
 ## How the portal reads a program sheet
 
