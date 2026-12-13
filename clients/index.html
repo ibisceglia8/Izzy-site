@@ -128,6 +128,53 @@ details.warm ul{margin:.7rem 0 0;padding-left:1.1rem;display:grid;gap:.4rem;font
 .fill{display:block;height:100%;background:var(--moss);border-radius:999px}
 .bv{text-align:right;color:var(--muted)}
 
+/* workout tab */
+.wk{display:grid;gap:1.1rem}
+.wk-nav{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:.5rem}
+.wk-sel{position:relative;justify-self:center}
+.wk-sel select{appearance:none;-webkit-appearance:none;border:0;background:none;font-family:var(--f-body);font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--ink);padding:.4rem 1.2rem .4rem .4rem;text-align:center;cursor:pointer;width:auto}
+.wk-sel::after{content:"";position:absolute;right:.35rem;top:50%;width:.36em;height:.36em;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.wk-sel select:focus{outline:2px solid var(--focus);outline-offset:2px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--sage-soft);border-radius:12px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:.5rem .25rem;font:inherit;color:var(--muted);cursor:pointer;display:grid;gap:.05rem;justify-items:center;line-height:1.2;min-height:44px}
+.seg button b{font-weight:500;font-size:.95rem;color:var(--ink)}
+.seg button span{font-size:.7rem;letter-spacing:.06em}
+.seg button[aria-pressed="true"]{background:var(--paper);box-shadow:0 1px 3px rgba(29,32,27,.12)}
+.seg button[aria-pressed="true"] b{color:var(--moss);font-weight:600}
+.hint{font-size:.8rem;color:var(--muted);margin-bottom:-.6rem}
+.wk-head{display:grid;gap:.35rem;padding-top:.2rem}
+.wk-head h1{font-size:clamp(2rem,8vw,2.6rem)}
+.wk-info{font-size:.9rem;color:var(--muted)}
+.wk-info i{font-style:normal;margin:0 .45rem;opacity:.6}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+.focus summary,.add-note summary{font-size:.85rem;color:var(--moss);font-weight:500;display:inline-flex;align-items:center;gap:.35rem}
+.focus summary::after,.add-note summary::after{content:"";width:.38em;height:.38em;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-25%) rotate(45deg);transition:transform .15s}
+.focus[open] summary::after,.add-note[open] summary::after{transform:translateY(15%) rotate(-135deg)}
+.focus p{margin-top:.4rem;font-size:.9rem;color:var(--muted);font-weight:300}
+.plan{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.plan .blk{display:grid;gap:.1rem;padding:.75rem 1rem .3rem;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;border-top:1px solid var(--line)}
+.plan .blk:first-child{border-top:0}
+.plan .blk em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:400;font-size:.8rem}
+.plan .row + .row{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.plan .blk + .row{border-top:0}
+.plan summary,.plan .sum{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.7rem;align-items:center;padding:.75rem 1rem;min-height:52px}
+.plan .code{width:2rem;height:2rem;border-radius:50%;background:var(--sage-soft);color:var(--moss);font-size:.72rem;font-weight:600;display:grid;place-items:center;letter-spacing:.02em}
+.plan .nm{font-weight:500;font-size:.98rem;line-height:1.3}
+.plan .ds{font-size:.85rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.plan details[open] summary{background:color-mix(in srgb,var(--sage-soft) 35%,var(--paper))}
+.plan .more{padding:.2rem 1rem 1rem 3.7rem;display:grid;gap:.6rem;font-size:.9rem;color:var(--muted);font-weight:300}
+.plan .more b{font-weight:500;color:var(--ink)}
+.demo{justify-self:start;display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:500;color:var(--moss);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:.4rem .85rem}
+.warm-row .code{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.warm-list{margin:0;padding:.2rem 1rem 1rem 3.7rem;list-style:none;display:grid;gap:.5rem;font-size:.88rem}
+.warm-list b{font-weight:500}
+.warm-list span{color:var(--muted)}
+.finish{display:grid;gap:.8rem;padding:1.1rem;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.finish h2{font-size:1.45rem}
+.finish .seg button{min-height:42px}
+.add-note textarea{margin-top:.5rem}
+
 /* plan extras */
 .extra .sec{display:grid;gap:.5rem}
 .extra .sec + .sec{margin-top:1rem}
@@ -338,47 +385,58 @@ function renderToday() {
   const parsed = splitNote(savedRow.note || '');
   const feel = draft?.feel ?? parsed.feel, note = draft?.note ?? parsed.note;
   const warm = warmupFor(day.label);
+  const weekName = w => (String(w.label).match(/week\s*\d+/i) || [shortTitle(w.label)])[0].replace(/^week/i, 'Week');
+  const dayTitle = titleCase(shortTitle(day.label).replace(/^day\s*\d+\s*—\s*/i, '').split(/\s+·\s+/)[0] || shortTitle(day.label));
+  const info = metaBits(day.label).filter(b => !/warm/i.test(b)).map(prettyMeta);
+  const focus = [...metaBits(week.label), ...day.notes].join(' ');
 
-  let html = `<div class="stack">
-  <div class="picker">
-    <p class="eyebrow">${esc(state.name ? 'Hi ' + state.name.split(' ')[0] : P.title)}</p>
-    <div class="week-row">
-      <button class="icon-btn" id="prevW" aria-label="Previous week" ${wi === 0 ? 'disabled' : ''}>‹</button>
-      <select id="weekSel" aria-label="Week">${P.weeks.map((w, i) => `<option value="${i}" ${i === wi ? 'selected' : ''}>${esc(titleCase(shortTitle(w.label)))}</option>`).join('')}</select>
-      <button class="icon-btn" id="nextW" aria-label="Next week" ${wi === P.weeks.length - 1 ? 'disabled' : ''}>›</button>
-    </div>
-    <div class="days" role="group" aria-label="Day">${week.days.map((d, i) => `<button class="day-chip" data-d="${i}" aria-pressed="${i === di}">${done.has(dayKey(week, d)) ? '<span class="tick" aria-label="done">✓</span>' : ''}${esc(chipLabel(d.label))}</button>`).join('')}</div>
-  </div>
-  <div class="day-head">
-    <h1>${esc(titleCase(shortTitle(day.label).replace(/^day\s*\d+\s*—\s*/i, '') || shortTitle(day.label)))}</h1>
-    <div class="meta">${done.has(key) ? '<span class="tag done">✓ Done</span>' : ''}${metaBits(day.label).filter(b => !(warm && /warm/i.test(b))).map(b => `<span class="tag">${esc(b)}</span>`).join('')}</div>
-    ${metaBits(week.label).length ? `<p class="muted" style="font-size:.92rem">${esc(metaBits(week.label).join(' · '))}</p>` : ''}
-    ${day.notes.map(n => `<p class="muted" style="font-size:.92rem">${esc(n)}</p>`).join('')}
-  </div>`;
-  if (warm) html += `<details class="warm"><summary>${esc(warm.label || 'Warm up')}</summary><ul>${warm.rows.map(r => `<li>${itemText(r, warm.columns)}</li>`).join('')}</ul></details>`;
-
-  // group exercises into blocks
+  // blocks lettered A, B, C; exercises inside a superset get A1, A2
   const blocks = [];
-  day.exercises.forEach((ex, i) => {
+  day.exercises.forEach(ex => {
     if (!blocks.length || ex.newBlock || ex.block !== blocks[blocks.length - 1].label) blocks.push({ label: ex.block, items: [] });
-    blocks[blocks.length - 1].items.push([ex, i]);
+    blocks[blocks.length - 1].items.push(ex);
   });
-  html += blocks.map(b => `<section class="exblock">${b.label ? `<div class="block-label">${esc(b.label)}</div>` : ''}${b.items.map(([ex, i]) => exerciseHTML(ex)).join('')}</section>`).join('');
-  html += `<section class="card stack finish">
-    <h2>${done.has(key) ? 'Workout done ✓' : 'Finished?'}</h2>
-    <p class="muted" style="font-size:.93rem">How did it feel?</p>
-    <div class="feel" role="group" aria-label="How did it feel?">${FEELS.map(f => `<button type="button" class="day-chip" aria-pressed="${f === feel}" data-feel="${f}">${f}</button>`).join('')}</div>
-    <label class="f">Note for ${esc(state.coach)} (optional)<textarea id="dayNote" rows="2" placeholder="Any pain, wins or questions?">${esc(note)}</textarea></label>
+
+  app.innerHTML = `<div class="wk">
+  <div class="wk-nav">
+    <button class="icon-btn" id="prevW" aria-label="Previous week" ${wi === 0 ? 'disabled' : ''}>‹</button>
+    <label class="wk-sel"><span class="sr-only">Week</span><select id="weekSel">${P.weeks.map((w, i) => `<option value="${i}" ${i === wi ? 'selected' : ''}>${esc(weekName(w))}</option>`).join('')}</select></label>
+    <button class="icon-btn" id="nextW" aria-label="Next week" ${wi === P.weeks.length - 1 ? 'disabled' : ''}>›</button>
+  </div>
+  <div class="seg" role="group" aria-label="Day">${week.days.map((d, i) => { const wd = metaBits(d.label).find(b => /^(mon|tue|wed|thu|fri|sat|sun)/i.test(b)); return `<button data-d="${i}" aria-pressed="${i === di}"><b>${esc(wd ? wd.split(/\s/)[0] : 'Day ' + (i + 1))}</b><span>${done.has(dayKey(week, d)) ? '✓ Done' : 'Day ' + (i + 1)}</span></button>`; }).join('')}</div>
+
+  <header class="wk-head">
+    <h1>${esc(dayTitle)}</h1>
+    ${info.length ? `<p class="wk-info">${info.map(esc).join('<i>·</i>')}</p>` : ''}
+    ${focus ? `<details class="focus"><summary>This week's focus</summary><p>${esc(focus)}</p></details>` : ''}
+  </header>
+
+  <p class="hint">Tap an exercise for coaching cues and the demo video.</p>
+  <ol class="plan">
+    ${warm ? `<li class="row warm-row"><details><summary><span class="code">W</span><span class="nm">Warm-up</span><span class="ds">${warm.rows.length} moves</span></summary>
+      <ul class="warm-list">${warm.rows.map(r => `<li>${itemText(r, warm.columns)}</li>`).join('')}</ul></details></li>` : ''}
+    ${blocks.map((b, bi) => {
+      const L = String.fromCharCode(65 + bi), parts = String(b.label || '').split(/\s+[•·]\s+/);
+      const isTag = x => x.length < 22 && /^(optional|superset|circuit|core|finisher|primary|straight|separate|hinge|accessory)/i.test(x) && !/,/.test(x);
+      const bl = parts.filter(isTag), rest = parts.filter(x => !isTag(x));
+      return `${b.label ? `<li class="blk"><span>${esc(bl.join(' · ') || parts[0])}</span>${rest.length && bl.length ? `<em>${esc(rest.join(' · '))}</em>` : ''}</li>` : ''}
+      ${b.items.map((ex, j) => exerciseHTML(ex, b.items.length > 1 ? L + (j + 1) : L)).join('')}`;
+    }).join('')}
+  </ol>
+
+  <section class="finish">
+    <h2>${done.has(key) ? 'Workout done' : 'How did it feel?'}</h2>
+    <div class="seg feel" role="group" aria-label="How did it feel?">${FEELS.map(f => `<button type="button" aria-pressed="${f === feel}" data-feel="${f}"><b>${f}</b></button>`).join('')}</div>
+    <details class="add-note" ${note ? 'open' : ''}><summary>Add a note for ${esc(state.coach)}</summary><textarea id="dayNote" rows="2" placeholder="Pain, wins or questions">${esc(note)}</textarea></details>
     <button class="btn block" id="saveDay">${done.has(key) ? 'Update' : 'Mark workout done'}</button>
     <p class="save-status" id="saveStatus" role="status">${draft ? 'Not sent yet' : ''}</p>
   </section>
   </div>`;
-  app.innerHTML = html;
 
   $('#weekSel').addEventListener('change', e => { state.sel = { wi: +e.target.value, di: 0 }; renderToday(); });
   $('#prevW').addEventListener('click', () => { state.sel = { wi: wi - 1, di: 0 }; renderToday(); });
   $('#nextW').addEventListener('click', () => { state.sel = { wi: wi + 1, di: 0 }; renderToday(); });
-  app.querySelectorAll('.day-chip[data-d]').forEach(b => b.addEventListener('click', () => { state.sel = { wi, di: +b.dataset.d }; renderToday(); }));
+  app.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { state.sel = { wi, di: +b.dataset.d }; renderToday(); }));
   app.querySelectorAll('[data-feel]').forEach(b => b.addEventListener('click', () => {
     const on = b.getAttribute('aria-pressed') !== 'true';
     app.querySelectorAll('[data-feel]').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -388,15 +446,24 @@ function renderToday() {
   state.draftKey = key;
   $('#saveDay').addEventListener('click', () => saveDay(week, day, key));
 }
+// "Mon 12/14" -> "Mon, Dec 14"; "35–45 min" stays; "STRENGTH" -> "Strength"
+function prettyMeta(b) {
+  const m = b.match(/^(mon|tue|wed|thu|fri|sat|sun)\w*\s+(\d{1,2})\/(\d{1,2})$/i);
+  if (m) { const d = nearDate(+m[2], +m[3]); return m[1][0].toUpperCase() + m[1].slice(1, 3).toLowerCase() + ', ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+  return titleCase(b);
+}
 
-function exerciseHTML(ex) {
-  const dose = [ex.sets && ex.sets + (/\d/.test(ex.sets) && !/set/i.test(ex.sets) ? ' sets' : ''), ex.reps, ex.time].filter(Boolean).join(' × ');
-  return `<div class="ex">
-    <div class="ex-top"><h3>${esc(ex.name)}</h3><span class="dose">${esc(dose)}</span></div>
-    ${ex.notes ? `<p class="note">${esc(ex.notes)}</p>` : ''}
-    ${ex.plan ? `<p class="note"><b>Setup:</b> ${esc(ex.plan)}</p>` : ''}
-    ${ex.links.length ? `<div class="links">${ex.links.map((u, j) => `<a href="${esc(u)}" target="_blank" rel="noopener">${ex.links.length > 1 ? 'Demo ' + (j + 1) : 'Watch demo'} ↗</a>`).join('')}</div>` : ''}
-  </div>`;
+function exerciseHTML(ex, code) {
+  const amt = ex.reps || ex.time;
+  const dose = ex.sets && amt ? ex.sets + ' × ' + amt : ex.sets ? ex.sets + ' sets' : amt;
+  const more = ex.notes || ex.plan || ex.links.length;
+  const head = `<span class="code">${esc(code)}</span><span class="nm">${esc(ex.name)}</span><span class="ds">${esc(dose || '')}</span>`;
+  if (!more) return `<li class="row"><div class="sum">${head}</div></li>`;
+  return `<li class="row"><details><summary>${head}</summary><div class="more">
+    ${ex.notes ? `<p>${esc(ex.notes)}</p>` : ''}
+    ${ex.plan ? `<p><b>Setup:</b> ${esc(ex.plan)}</p>` : ''}
+    ${ex.links.map((u, j) => `<a class="demo" href="${esc(u)}" target="_blank" rel="noopener">▶ ${ex.links.length > 1 ? 'Demo ' + (j + 1) : 'Watch demo'}</a>`).join('')}
+  </div></details></li>`;
 }
 const FEELS = ['Easy', 'Just right', 'Tough'];
 // The feel is kept at the start of the note ("Felt: Tough · ...") so Izzy reads both in one cell.
