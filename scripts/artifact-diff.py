@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compares a Claude artifact's index.html with the page this repo would publish to it.
 
-    python3 scripts/artifact-diff.py main ARTIFACT_INDEX   # the "Future" artifact  <-> index.html
-    python3 scripts/artifact-diff.py lite ARTIFACT_INDEX   # the lite artifact       <-> lite/index.html
+    python3 scripts/artifact-diff.py main ARTIFACT_INDEX   # the "Future" artifact  <-> full.html
+    python3 scripts/artifact-diff.py lite ARTIFACT_INDEX   # the lite artifact       <-> index.html
 
 Prints a unified diff (expected-from-repo -> artifact) and exits 1 when they differ, 0 when
 they match. The artifact-only head lines (artifact title, thumbnail, claude:search) and the
@@ -22,10 +22,10 @@ MAIN_SEARCH = ("A personal trainer and yoga teacher's website with pages for her
 
 def expected(which):
     if which == "main":
-        s = (ROOT / "index.html").read_text()
+        s = (ROOT / "full.html").read_text()
         n = len(re.findall(r"<title>.*?</title>", s))
         if n != 1:
-            sys.exit(f"artifact-diff: expected one <title> in index.html, found {n}")
+            sys.exit(f"artifact-diff: expected one <title> in full.html, found {n}")
         return re.sub(r"<title>.*?</title>",
                       '<title>Future</title>\n<link rel="artifact-thumbnail" href="img/share.jpg">\n'
                       f'<meta name="claude:search" content="{MAIN_SEARCH}">', s, count=1)

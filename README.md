@@ -8,18 +8,22 @@ Static site (GitHub Pages). GitHub Actions keep it fresh:
 To hide a photo, move its `guid` from `photos` into the `exclude` list in `gallery.json` and delete its file.
 - `update-substack.yml` runs every hour and copies new letters from the Izzy in Motion Substack (izzyinmotion.substack.com/feed; Substack blocks GitHub, so it reads the feed through the free rss2json.com service) into `posts.json`. Both sites show them on the Newsletter page and as the latest letter on Home, at `#post/<slug>`. Run it by hand from the Actions tab to import right away.
 
-## The lite site
+## The public site and the full site
 
-`lite/index.html` is the main site without the run club, the yoga retreat and the shop. It is built from `index.html`, so after changing the main page run:
+izzybisceglia.com shows the lite site for now: `index.html`, which is the full site without the run club, the yoga retreat and the shop. The full site is `full.html`. It is not linked from anywhere and is marked noindex, so it stays out of view until Izzy is ready to launch it. `lite/` only forwards old links to the home page.
+
+`index.html` is built from `full.html`, so after changing the full site run:
 
     python3 scripts/build-lite.py
 
-and commit both files. The script stops with a message if a change to the main page means one of its cuts no longer matches.
+and commit both files. The script stops with a message if a change to the full site means one of its cuts no longer matches.
+
+To launch the full site later: rename `full.html` to `index.html` (replacing the lite one) and stop running the build script.
 
 
 ## Keeping the Claude artifacts in step
 
-The site has two Claude artifacts: "Future" mirrors the main site and "Bisceglia Performance & Wellness" mirrors the lite site. An hourly Claude task copies edits made in either artifact into this repo (and republishes an artifact when the site here changed). It compares them with:
+The site has two Claude artifacts: "Future" mirrors the full site (`full.html`) and "Bisceglia Performance & Wellness" mirrors the public lite site (`index.html`). An hourly Claude task copies edits made in either artifact into this repo (and republishes an artifact when the site here changed). It compares them with:
 
     python3 scripts/artifact-diff.py main|lite <artifact index.html>
 

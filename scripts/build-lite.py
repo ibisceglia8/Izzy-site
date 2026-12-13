@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Builds lite/index.html from the main index.html.
+"""Builds the public site, index.html, from the full site, full.html.
+
+izzybisceglia.com shows this lite version for now. The full site (with the run club, retreat
+and shop) lives at full.html, unlinked and not indexed, until Izzy is ready to show it.
 
 The lite site is the main site without the run club, the yoga retreat and the shop.
 It keeps everything else, newsletter and Substack letters included, and shares the
-main site's images, gallery, class schedule and posts.json (one folder up).
+full site's images, gallery, class schedule and posts.json (same folder).
 
-Run after changing index.html:   python3 scripts/build-lite.py
+Run after changing full.html:   python3 scripts/build-lite.py
 Each cut is checked; if the main page changed so a cut no longer matches, the script
 stops and names it, so nothing is half removed.
 """
@@ -16,7 +19,7 @@ import pathlib, re, sys
 ARTIFACT = sys.argv[sys.argv.index("--artifact") + 1] if "--artifact" in sys.argv else None
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-s = (ROOT / "index.html").read_text()
+s = (ROOT / "full.html").read_text()
 
 
 def cut(pattern, repl="", count=1, flags=re.S):
@@ -34,7 +37,6 @@ def lit(old, new="", count=1):
 
 # ---------- head ----------
 cut(r"<title>.*?</title>", "<title>Bisceglia Performance &amp; Wellness</title>")
-cut(r'(<meta property="og:url" content="[^"]*?)/?">', r'\1/lite/">')
 
 # ---------- CSS only used by the shop and run club ----------
 cut(r"\.chips\{.*?\.disclosure\{[^\n]*\n")
@@ -108,25 +110,9 @@ if ARTIFACT:
     print(f"Wrote {ARTIFACT} ({len(s):,} bytes)")
     sys.exit(0)
 
-# ---------- paths: lite lives one folder down ----------
-cut(r'(src|poster|href)="img/', r'\1="../img/', count=len(re.findall(r'(src|poster|href)="img/', s)))
-cut(r'(img|src|thumb):"img/', r'\1:"../img/', count=len(re.findall(r'(img|src|thumb):"img/', s)))
-cut(r'"(src|thumb)":"img/', r'"\1":"../img/', count=len(re.findall(r'"(src|thumb)":"img/', s)))
-cut(r"this\.src='img/", "this.src='../img/", count=len(re.findall(r"this\.src='img/", s)))
-lit('fetch("izzy-schedule.json"', 'fetch("../izzy-schedule.json"')
-lit('fetch("posts.json"', 'fetch("../posts.json"')
-lit('fetch("gallery.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.photos&&d.photos.length){ GALLERY=d;',
-    'fetch("../gallery.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.photos&&d.photos.length){ d.photos.forEach(p=>["src","thumb"].forEach(k=>{ if(p[k]&&!/^(https?:|\\.\\.\\/|\\/)/.test(p[k])) p[k]="../"+p[k]; })); GALLERY=d;')
-cut(r'(const SITE_URL="[^"]*?)/?";', r'\1/lite/";')
-
 # ---------- final check: nothing left that points at removed pages ----------
 left = re.findall(r'#(runs|retreats|shop)\b|data-view="(runs|retreats|shop)"|homePicks|madeBox|runList', s)
 if left:
     sys.exit(f"build-lite: leftover references: {left[:10]}")
-bad = re.findall(r'(?<![./])\bimg/[\w-]+\.(?:webp|jpg|png|svg|mp4)', s)
-bad = [b for b in bad if not re.search(r'\.\./' + re.escape(b), s)]
-if bad:
-    sys.exit(f"build-lite: image paths not pointed at ../img: {bad[:10]}")
-
-(ROOT / "lite" / "index.html").write_text(s)
-print(f"Wrote lite/index.html ({len(s):,} bytes)")
+(ROOT / "index.html").write_text(s)
+print(f"Wrote index.html ({len(s):,} bytes)")

@@ -1,5 +1,5 @@
 // Pulls Izzy's posts from the Izzy in Motion Substack RSS feed and writes them to posts.json,
-// which both the main site and /lite/ read to show the newsletter as blog posts.
+// which both index.html and full.html read to show the newsletter as blog posts.
 // Posts already in posts.json are kept even after they drop off the feed (the feed only lists recent posts).
 // Run: node scripts/update-substack.mjs [feed.xml]   (Node 18+; no packages to install)
 // Pass a saved feed file to test without the network.
