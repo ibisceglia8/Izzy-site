@@ -206,6 +206,9 @@ details>summary::-webkit-details-marker{display:none}
 .mchips button[aria-pressed=true] i{background:var(--on-moss)}
 .mcard h3{font-size:1.25rem}
 .msub{font-size:.85rem;margin-top:.1rem}
+.mdate{display:flex;align-items:center;gap:.6rem;margin-top:.5rem;font-size:.85rem;color:var(--muted)}
+.mdate input[type=date]{font:inherit;font-size:.88rem;color:var(--ink);background:var(--sage-soft);border:0;border-radius:999px;padding:.3rem .75rem;width:auto}
+.linkish{font:inherit;font-size:.85rem;background:none;border:0;color:var(--moss);text-decoration:underline;cursor:pointer;padding:0}
 .mrows{display:grid;margin-top:.4rem}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.45rem 0;border-top:1px solid var(--line)}
 .mrow:first-child{border-top:0}
@@ -734,6 +737,13 @@ function inputFor(cell, label, opts = {}) {
   if (isDate) return `<input type="text" inputmode="numeric" ${attrs} value="${v}" placeholder="mm/dd">`;
   return `<input type="text" inputmode="decimal" ${attrs} value="${v}" placeholder="${esc(opts.ph || '—')}">`;
 }
+// "12/13/2026", "Dec 13, 2026" or "2026-12-13" -> "2026-12-13" for the date picker
+function toISODate(t) {
+  if (!t) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  const d = new Date(t); if (isNaN(d)) return '';
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
 function renderMeasure(x) {
   state.draftKey = null;
   const a = document.activeElement, keep = a && a.dataset && a.dataset.r ? `[data-r="${a.dataset.r}"][data-c="${a.dataset.c}"]` : null;
@@ -752,7 +762,10 @@ function renderMeasure(x) {
     return `<div class="tile"><p class="focus-h">${esc(u.name)}</p><p class="tile-v">${esc(v || '—')}${v && u.unit ? `<small> ${esc(u.unit)}</small>` : ''}</p></div>`;
   }).join('');
   const checkCards = M.checks.map(s => {
-    const entry = s.rows.filter(r => !/change\s+vs/i.test(r.label));
+    const dateRow = s.rows.find(r => /^date$/i.test(r.label));
+    const entry = s.rows.filter(r => !/change\s+vs/i.test(r.label) && r !== dateRow);
+    const dc = dateRow?.cells[i];
+    const dateHTML = dc && !dc.f ? `<div class="mdate"><span>Measured on</span><input type="date" data-r="${dc.r}" data-c="${dc.c}" aria-label="Date measured · ${esc(cols[i])}" value="${esc(toISODate(dc.t))}">${dc.t ? '' : `<button type="button" class="linkish" data-today>Today</button>`}</div>` : '';
     const changes = s.rows.filter(r => /change\s+vs/i.test(r.label));
     const rowHTML = r => {
       const u = unitOf(r.label), cell = r.cells[i];
@@ -764,7 +777,7 @@ function renderMeasure(x) {
     const changeHTML = changes.length && i > 0 ? `<div class="mchanges">${changes.map(r => {
       const u = unitOf(r.label.replace(/\s+change\s+vs\.?\s+baseline/i, '')), v = changeVs(M, s, r, i) ?? (r.cells[i]?.t || '—');
       return `<div><p class="focus-h">${esc(u.name)}</p><p>${esc(v)}</p></div>`; }).join('')}</div>` : '';
-    return `<section class="card mcard"><h3>${esc(s.title)}</h3>
+    return `<section class="card mcard"><h3>${esc(s.title)}</h3>${dateHTML}
       ${changeHTML ? `<p class="kind" style="margin-top:.4rem">Change since baseline</p>${changeHTML}` : ''}
       <div class="mrows">${entry.map(rowHTML).join('')}</div></section>`;
   }).join('');
@@ -792,6 +805,7 @@ function renderMeasure(x) {
   </div>`;
   app.querySelectorAll('.mchips button').forEach(b => b.addEventListener('click', () => { state.mSel = +b.dataset.col; renderMeasure(x); }));
   app.querySelectorAll('[data-r]').forEach(el => el.addEventListener('change', () => saveCell(x, el)));
+  app.querySelectorAll('[data-today]').forEach(b => b.addEventListener('click', () => { const el = b.previousElementSibling; el.value = todayISO(); saveCell(x, el); }));
   app.querySelectorAll('[data-addrec]').forEach(b => b.addEventListener('click', () => { const f = app.querySelector(`form[data-log="${b.dataset.addrec}"]`); f.hidden = false; f.querySelector('input:not([value])')?.focus(); }));
   app.querySelectorAll('form.mform').forEach(f => {
     f.querySelector('[data-cancel]').addEventListener('click', () => { f.hidden = true; });
