@@ -2,7 +2,7 @@
 
 The client portal lives at `/clients/` on the website. Clients sign in with their email
 (they get a 6-digit code by email), see their workouts from their Google Sheet with
-demo videos, mark each workout done with how it felt and an optional note for you,
+demo videos, mark each workout done with an optional note for you,
 and see how consistent they've been week by week. They don't log sets or weights.
 
 Until step 3 below is done, the page runs in **preview mode** with sample data
@@ -47,7 +47,7 @@ own sheet and their own logs.
 - **Editing a program:** edit their sheet as usual. Clients see changes the next time
   they open the page.
 - **Seeing who trained:** the `Logs` tab gets one row per finished workout, with the
-  client's email, the day, and their note (it starts with "Felt: Easy / Just right / Tough").
+  client's email, the day, and their note.
   Filter by email.
 
 ## How the portal reads a program sheet

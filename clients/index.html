@@ -114,7 +114,6 @@ details.warm ul{margin:.7rem 0 0;padding-left:1.1rem;display:grid;gap:.4rem;font
 .ex .note{font-size:.93rem;color:var(--muted);font-weight:300}
 .ex .links{display:flex;flex-wrap:wrap;gap:.8rem;font-size:.9rem}
 .finish h2{font-size:1.5rem}
-.feel{display:flex;flex-wrap:wrap;gap:.5rem}
 .save-status{text-align:center;font-size:.88rem;color:var(--muted);min-height:1.3em}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem;display:grid;gap:.1rem}
@@ -172,8 +171,6 @@ details>summary::-webkit-details-marker{display:none}
 .warm-list span{color:var(--muted)}
 .finish{display:grid;gap:.8rem;padding:1.1rem;background:var(--paper);border:1px solid var(--line);border-radius:12px}
 .finish h2{font-size:1.45rem}
-.finish .seg button{min-height:42px}
-.add-note textarea{margin-top:.5rem}
 
 /* plan extras */
 .extra .sec{display:grid;gap:.5rem}
@@ -382,8 +379,7 @@ function renderToday() {
   const key = dayKey(week, day), done = doneKeys();
   const draft = store.get('draft:' + key, null);
   const savedRow = state.logs.find(l => String(l.key).startsWith(key + '|')) || {};
-  const parsed = splitNote(savedRow.note || '');
-  const feel = draft?.feel ?? parsed.feel, note = draft?.note ?? parsed.note;
+  const note = draft?.note ?? (savedRow.note || '');
   const warm = warmupFor(day.label);
   const weekName = w => (String(w.label).match(/week\s*\d+/i) || [shortTitle(w.label)])[0].replace(/^week/i, 'Week');
   const dayTitle = titleCase(shortTitle(day.label).replace(/^day\s*\d+\s*—\s*/i, '').split(/\s+·\s+/)[0] || shortTitle(day.label));
@@ -425,9 +421,8 @@ function renderToday() {
   </ol>
 
   <section class="finish">
-    <h2>${done.has(key) ? 'Workout done' : 'How did it feel?'}</h2>
-    <div class="seg feel" role="group" aria-label="How did it feel?">${FEELS.map(f => `<button type="button" aria-pressed="${f === feel}" data-feel="${f}"><b>${f}</b></button>`).join('')}</div>
-    <details class="add-note" ${note ? 'open' : ''}><summary>Add a note for ${esc(state.coach)}</summary><textarea id="dayNote" rows="2" placeholder="Pain, wins or questions">${esc(note)}</textarea></details>
+    <h2>${done.has(key) ? 'Workout done ✓' : 'Workout notes'}</h2>
+    <label class="f"><span class="sr-only">Workout notes</span><textarea id="dayNote" rows="3" placeholder="How did it feel? Any pain, wins or questions for ${esc(state.coach)}?">${esc(note)}</textarea></label>
     <button class="btn block" id="saveDay">${done.has(key) ? 'Update' : 'Mark workout done'}</button>
     <p class="save-status" id="saveStatus" role="status">${draft ? 'Not sent yet' : ''}</p>
   </section>
@@ -437,12 +432,6 @@ function renderToday() {
   $('#prevW').addEventListener('click', () => { state.sel = { wi: wi - 1, di: 0 }; renderToday(); });
   $('#nextW').addEventListener('click', () => { state.sel = { wi: wi + 1, di: 0 }; renderToday(); });
   app.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { state.sel = { wi, di: +b.dataset.d }; renderToday(); }));
-  app.querySelectorAll('[data-feel]').forEach(b => b.addEventListener('click', () => {
-    const on = b.getAttribute('aria-pressed') !== 'true';
-    app.querySelectorAll('[data-feel]').forEach(x => x.setAttribute('aria-pressed', 'false'));
-    if (on) b.setAttribute('aria-pressed', 'true');
-    store.set('draft:' + key, collect()); $('#saveStatus').textContent = 'Not sent yet';
-  }));
   state.draftKey = key;
   $('#saveDay').addEventListener('click', () => saveDay(week, day, key));
 }
@@ -465,19 +454,13 @@ function exerciseHTML(ex, code) {
     ${ex.links.map((u, j) => `<a class="demo" href="${esc(u)}" target="_blank" rel="noopener">▶ ${ex.links.length > 1 ? 'Demo ' + (j + 1) : 'Watch demo'}</a>`).join('')}
   </div></details></li>`;
 }
-const FEELS = ['Easy', 'Just right', 'Tough'];
-// The feel is kept at the start of the note ("Felt: Tough · ...") so Izzy reads both in one cell.
-function splitNote(n) {
-  const m = String(n).match(/^Felt: ([^·]+?)(?: · ([\s\S]*))?$/);
-  return m ? { feel: m[1].trim(), note: m[2] || '' } : { feel: '', note: String(n) };
-}
 function collect() {
-  return { feel: app.querySelector('[data-feel][aria-pressed="true"]')?.dataset.feel || '', note: $('#dayNote')?.value || '' };
+  return { note: $('#dayNote')?.value || '' };
 }
 async function saveDay(week, day, key) {
   const btn = $('#saveDay'), status = $('#saveStatus');
   const c = collect();
-  const note = (c.feel ? 'Felt: ' + c.feel + (c.note.trim() ? ' · ' : '') : '') + c.note.trim();
+  const note = c.note.trim();
   btn.disabled = true; status.textContent = 'Saving…';
   const date = todayISO();
   try {
@@ -540,7 +523,6 @@ function renderProgress() {
   const cur = state.sel ? state.sel.wi : 0;
   let lastDone = -1; rows.forEach((r, i) => { if (r.done) lastDone = i; });
   let streak = 0; for (let i = Math.max(cur, lastDone); i >= 0; i--) { if (rows[i].done) streak++; else if (i !== cur) break; }
-  const feels = state.logs.map(l => splitNote(l.note || '').feel).filter(Boolean);
   const upto = rows.slice(0, Math.max(cur, lastDone) + 1);
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.4rem"><p class="eyebrow">Progress</p><h1>${total ? 'Showing up is the win' : 'Your first workout starts it'}</h1></div>
@@ -548,7 +530,6 @@ function renderProgress() {
     <section class="card stack"><h3>Workouts each week</h3>
       <div class="bars">${upto.map((r, i) => `<div class="bar-row${i === cur ? ' now' : ''}"><span class="bl">${esc(r.label.replace(/\s+[—-].*$/, ''))}</span><span class="track"><span class="fill" style="width:${r.planned ? r.done / r.planned * 100 : 0}%"></span></span><span class="bv">${r.done} of ${r.planned}</span></div>`).join('')}</div>
     </section>
-    ${feels.length ? `<section class="card stack"><h3>How workouts felt</h3><div class="bars">${FEELS.map(f => { const n = feels.filter(x => x === f).length; return `<div class="bar-row"><span class="bl">${f}</span><span class="track"><span class="fill" style="width:${n / feels.length * 100}%"></span></span><span class="bv">${n}</span></div>`; }).join('')}</div></section>` : ''}
   </div>`;
 }
 function fmtDate(iso) { const [y, m, d] = String(iso).split('-').map(Number); if (!d) return esc(iso); return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
