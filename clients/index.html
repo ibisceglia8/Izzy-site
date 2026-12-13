@@ -233,6 +233,7 @@ input.saved,textarea.saved{border-color:var(--ok)}
 .mgrid .wide,.mform .wide{grid-column:1/-1}
 .mgrid label.f{font-size:.78rem}
 .mgrid input,.mgrid textarea{padding:.5rem .6rem}
+.mref{font-size:.82rem;margin:0}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
 .mform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
 .mform[hidden]{display:none}
@@ -749,6 +750,7 @@ function toISODate(t) {
 function renderMeasure(x) {
   state.draftKey = null;
   const a = document.activeElement, keep = a && a.dataset && a.dataset.r ? `[data-r="${a.dataset.r}"][data-c="${a.dataset.c}"]` : null;
+  const openK = new Set([...app.querySelectorAll('.mpage details[open][data-k]')].map(d => d.dataset.k));
   const M = parseMeasure(x);
   if (!M.checks.length && !M.records.length && !M.logs.length) return false;
   const cols = M.cols;
@@ -789,9 +791,13 @@ function renderMeasure(x) {
       const get = re => { const k = s.heads.findIndex(h => re.test(h.t)); return k < 0 ? '' : it.cells[k]?.t || ''; };
       const pair = (l, r) => l ? `${l}${/\d$/.test(l) ? ' lb' : ''}${r ? ' × ' + r : ''}` : '';
       const base = pair(get(/baseline load/i), get(/baseline reps/i)), best = pair(get(/best load/i), get(/best reps/i));
-      const summary = best ? `Best ${best}` : base ? `Start ${base}` : 'Add your numbers';
-      return `<details class="drop"><summary><span class="mname">${esc(it.label)}</span><span class="cnt">${esc(summary)}</span></summary>
-        <div class="drop-body mgrid">${s.heads.map((h, k) => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(h.t)}${inputFor(it.cells[k], h.t, { aria: it.label + ' · ' + h.t })}</label>`).join('')}</div></details>`;
+      // Baseline check-in asks only for the starting numbers; later check-ins ask for current bests, PR date and notes.
+      const atBase = i === 0 && cols.length > 0 && s.heads.some(h => /baseline/i.test(h.t));
+      const show = s.heads.map((h, k) => ({ h, k })).filter(({ h }) => atBase ? /baseline/i.test(h.t) : !/baseline/i.test(h.t) || !s.heads.some(x => /baseline/i.test(x.t)));
+      const summary = atBase ? (base ? `Start ${base}` : 'Add starting numbers') : best ? `Best ${best}` : base ? `Start ${base}` : 'Add your numbers';
+      const label = t => atBase ? t.replace(/^baseline\s+/i, '').replace(/^./, c => c.toUpperCase()) : t.replace(/^current\s+/i, '').replace(/^./, c => c.toUpperCase());
+      return `<details class="drop" data-k="${esc(s.title + '|' + it.label)}"><summary><span class="mname">${esc(it.label)}</span><span class="cnt">${esc(summary)}</span></summary>
+        <div class="drop-body mgrid">${!atBase && base ? `<p class="muted wide mref">Starting point: ${esc(base)}</p>` : ''}${show.map(({ h, k }) => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(label(h.t))}${inputFor(it.cells[k], h.t, { aria: it.label + ' · ' + h.t })}</label>`).join('')}</div></details>`;
     }).join('')}</section>`).join('');
   const logCards = M.logs.map((s, li) => `<section class="card mcard"><div class="mhead"><h3>${esc(s.title)}</h3><button class="btn small ghost" data-addrec="${li}">+ Add</button></div>
     <form class="mform" data-log="${li}" hidden>${s.heads.map(h => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(h.t)}<input type="text" name="${h.i}" ${/date/i.test(h.t) ? `value="${new Date().toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' })}"` : ''}></label>`).join('')}
@@ -814,6 +820,7 @@ function renderMeasure(x) {
     f.querySelector('[data-cancel]').addEventListener('click', () => { f.hidden = true; });
     f.addEventListener('submit', e => { e.preventDefault(); addRecord(x, M.logs[+f.dataset.log], f); });
   });
+  app.querySelectorAll('.mpage details[data-k]').forEach(d => { if (openK.has(d.dataset.k)) d.open = true; });
   if (keep) app.querySelector(keep)?.focus({ preventScroll: true });
   return true;
 }
