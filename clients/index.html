@@ -192,7 +192,6 @@ details>summary::-webkit-details-marker{display:none}
 .rules.together{border-left:2px solid var(--sage);padding:0 0 0 .85rem;gap:0}
 .rules.together .rule{border:0;padding:0}
 .caution{border:1px solid var(--warn);border-radius:var(--radius);padding:0 .9rem}
-.opt-sub{font-size:.88rem;line-height:1.45;margin:.15rem 0 .6rem}
 .rdrop>summary{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.55rem 0;cursor:pointer;list-style:none}
 .rdrop>summary::-webkit-details-marker{display:none}
 .rdrop>summary::after{content:"";width:.4em;height:.4em;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-25%) rotate(45deg);flex:none}
@@ -591,10 +590,10 @@ function renderExtra(x) {
   const unit = /warm|mobil|stretch|recover/i.test(x.name) ? 'drills' : 'items';
   const body = x.layout === 'grid' && x.grid ? gridHTML(x)
     : isWarm ? x.sections.map(sec => `<details class="drop"><summary><span>${esc(titleCase(String(sec.label).split(/\s+[•]\s+/)[0]))}</span><span class="cnt">${(u => sec.rows.length + ' ' + (sec.rows.length === 1 ? u.slice(0, -1) : u))(/guide|rule|tip/i.test(sec.label) ? 'tips' : unit)}</span></summary><div class="drop-body">${drillsHTML(sec.rows, x.columns, 'div')}</div></details>`).join('')
-    : grouped ? grouped.groups.map(g => `<section class="card extra"><h3>${esc(g.title)}</h3>${g.title === 'Options' && sub ? `<p class="muted opt-sub">${esc(sub)}</p>` : ''}${g.title === 'Options' ? optionsHTML(g.rows, x.columns) : g.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</section>`).join('')
+    : grouped ? grouped.groups.map(g => `<section class="card extra"><h3>${esc(g.title)}</h3>${g.title === 'Options' ? optionsHTML(g.rows, x.columns) : g.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</section>`).join('')
     : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows, x.columns, 'div')}</div>`).join('');
   app.innerHTML = `<div class="stack">
-    <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)))}</h1>${sub && !grouped?.groups.some(g => g.title === 'Options') ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
+    <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)))}</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
     ${grouped ? `${rulesHTML(grouped.rules)}${body}`
       : `<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
   </div>`;
