@@ -186,6 +186,9 @@ details>summary::-webkit-details-marker{display:none}
 .item span{font-size:.9rem;color:var(--muted)}
 .stack>*,.extra{min-width:0}
 .extra{overflow:hidden}
+.rules{display:grid;gap:.8rem}
+.rule{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;display:grid;gap:.15rem}
+.rule p:not(.focus-h){font-size:.93rem;line-height:1.5}
 .kind{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:.7rem}
 .kind:first-child{margin-top:0}
 .drop{border-top:1px solid var(--line)}
@@ -541,7 +544,7 @@ function warmupFor(label) {
 // Base drills first, then optional ones, each under a small heading when a section has both.
 const KIND = /^\s*(base|optional)\b\s*(swap[^•·]*)?\s*[•·]\s*/i;
 function drillKind(cells) {
-  for (const c of cells) { const m = String(c.t).match(/^\s*(base|optional)\b/i); if (m) return m[1].toLowerCase(); }
+  for (const c of cells) { const m = String(c.t).match(/^\s*(base|optional)\b[^•·]*[•·]/i); if (m) return m[1].toLowerCase(); }
   return cells.some(c => /\(optional\)/i.test(c.t)) ? 'optional' : '';
 }
 function drillsHTML(rows, columns, tag) {
@@ -572,14 +575,29 @@ function renderExtra(x) {
   const sub = x.layout === 'grid' ? (x.grid || []).map(r => r.filter(c => c.t)).filter(r => r.length === 1).map(r => r[0].t).find(t => /•/.test(t)) || '' : x.subtitle;
   // Tabs split into named sections (warm-ups A/B, mobility A/B, weeks 1–4...) show each section as a dropdown.
   const isWarm = x.sections.length > 0 && x.sections.every(sec => sec.label);
+  const grouped = x.layout !== 'grid' && !isWarm ? groupRows(x) : null;
   const unit = /warm|mobil|stretch|recover/i.test(x.name) ? 'drills' : 'items';
   const body = x.layout === 'grid' && x.grid ? gridHTML(x)
     : isWarm ? x.sections.map(sec => `<details class="drop"><summary><span>${esc(titleCase(String(sec.label).split(/\s+[•]\s+/)[0]))}</span><span class="cnt">${(u => sec.rows.length + ' ' + (sec.rows.length === 1 ? u.slice(0, -1) : u))(/guide|rule|tip/i.test(sec.label) ? 'tips' : unit)}</span></summary><div class="drop-body">${drillsHTML(sec.rows, x.columns, 'div')}</div></details>`).join('')
+    : grouped ? grouped.groups.map(g => `<section class="card extra"><h3>${esc(g.title)}</h3>${g.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</section>`).join('')
     : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows, x.columns, 'div')}</div>`).join('');
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)))}</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
-    <section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>
+    ${grouped ? `${grouped.rules.length ? `<div class="rules">${grouped.rules.map(r => `<div class="rule"><p class="focus-h">${esc(titleCase(r.label))}</p><p>${esc(r.text)}</p></div>`).join('')}</div>` : ''}${body}`
+      : `<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
   </div>`;
+}
+// Option and week rows get their own boxes; one-off rules (symptom rule, weekly rhythm...) go on top.
+function groupRows(x) {
+  const rows = x.sections.flatMap(sec => sec.rows);
+  const kind = r => { const t = r[0]?.t || ''; return /^[A-Z]\s*[—–-]\s+\S/.test(t) ? 'opt' : /^(weeks?\s*)?\d+\s*[–-]\s*\d+$/i.test(t) || /^weeks?\s*\d/i.test(t) ? 'wk' : 'rule'; };
+  if (!rows.some(r => kind(r) !== 'rule')) return null;
+  const opt = rows.filter(r => kind(r) === 'opt'), wk = rows.filter(r => kind(r) === 'wk').map(r => /^\d/.test(r[0].t) ? [{ ...r[0], t: 'Weeks ' + r[0].t }, ...r.slice(1)] : r);
+  const rules = rows.filter(r => kind(r) === 'rule').map(r => ({ label: r[0].t, text: r.slice(1).map(c => c.t).filter(Boolean).join(' · ') }));
+  const groups = [];
+  if (opt.length) groups.push({ title: 'Options', rows: opt });
+  if (wk.length) groups.push({ title: /road|phase/i.test(x.name) ? 'Phases' : 'By week', rows: wk });
+  return { rules, groups };
 }
 // Dashboard tabs such as Measurements: section titles, then each block of rows as a scrollable table.
 function gridHTML(x) {
