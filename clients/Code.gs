@@ -82,7 +82,7 @@ function route_(req) {
   if (who.coach) {
     // Coach view: Izzy picks a client and sees exactly what that client sees.
     if (req.action === 'clients' || (req.action === 'program' && !req.client))
-      return { ok: true, coach: true, name: COACH_NAME, clients: clientRows_().map(function (c) { return { name: c.name, email: c.email }; }) };
+      return { ok: true, isCoach: true, name: COACH_NAME, clients: clientRows_().map(function (c) { return { name: c.name, email: c.email }; }) };
     if (req.action === 'saveDay') return { ok: false, error: 'coach view' };  // only the client marks a workout done
     who = findClient_(req.client);
     if (!who) return { ok: false, error: 'no client' };
