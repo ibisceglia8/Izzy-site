@@ -764,7 +764,7 @@ function renderMeasure(x) {
     const changeHTML = changes.length && i > 0 ? `<div class="mchanges">${changes.map(r => {
       const u = unitOf(r.label.replace(/\s+change\s+vs\.?\s+baseline/i, '')), v = changeVs(M, s, r, i) ?? (r.cells[i]?.t || '—');
       return `<div><p class="focus-h">${esc(u.name)}</p><p>${esc(v)}</p></div>`; }).join('')}</div>` : '';
-    return `<section class="card mcard"><h3>${esc(s.title)}</h3>${s.sub ? `<p class="muted msub">${esc(sentence(s.sub))}</p>` : ''}
+    return `<section class="card mcard"><h3>${esc(s.title)}</h3>
       ${changeHTML ? `<p class="kind" style="margin-top:.4rem">Change since baseline</p>${changeHTML}` : ''}
       <div class="mrows">${entry.map(rowHTML).join('')}</div></section>`;
   }).join('');
