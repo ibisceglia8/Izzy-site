@@ -570,9 +570,11 @@ function dropName(t) {
 function renderExtra(x) {
   state.draftKey = null;
   const sub = x.layout === 'grid' ? (x.grid || []).map(r => r.filter(c => c.t)).filter(r => r.length === 1).map(r => r[0].t).find(t => /•/.test(t)) || '' : x.subtitle;
-  const isWarm = /warm/i.test(x.name) && x.sections.filter(sec => sec.label).length > 1;
+  // Tabs split into named sections (warm-ups A/B, mobility A/B, weeks 1–4...) show each section as a dropdown.
+  const isWarm = x.sections.length > 0 && x.sections.every(sec => sec.label);
+  const unit = /warm|mobil|stretch|recover/i.test(x.name) ? 'drills' : 'items';
   const body = x.layout === 'grid' && x.grid ? gridHTML(x)
-    : isWarm ? x.sections.map(sec => `<details class="drop"><summary><span>${esc(titleCase(sec.label || 'Warm-up'))}</span><span class="cnt">${sec.rows.length} drills</span></summary><div class="drop-body">${drillsHTML(sec.rows, x.columns, 'div')}</div></details>`).join('')
+    : isWarm ? x.sections.map(sec => `<details class="drop"><summary><span>${esc(titleCase(String(sec.label).split(/\s+[•]\s+/)[0]))}</span><span class="cnt">${(u => sec.rows.length + ' ' + (sec.rows.length === 1 ? u.slice(0, -1) : u))(/guide|rule|tip/i.test(sec.label) ? 'tips' : unit)}</span></summary><div class="drop-body">${drillsHTML(sec.rows, x.columns, 'div')}</div></details>`).join('')
     : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows, x.columns, 'div')}</div>`).join('');
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)))}</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
