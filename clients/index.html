@@ -208,6 +208,11 @@ details>summary::-webkit-details-marker{display:none}
 .mchips button i{width:.38rem;height:.38rem;border-radius:50%;background:var(--sage)}
 .mchips button[aria-pressed=true] i{background:var(--on-moss)}
 .mcard h3{font-size:1.25rem}
+.msec>summary{display:flex;justify-content:space-between;align-items:center;gap:.8rem;cursor:pointer;list-style:none}
+.msec>summary::-webkit-details-marker{display:none}
+.msec>summary::after{content:"";width:.45em;height:.45em;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-25%) rotate(45deg);flex:none}
+.msec[open]>summary::after{transform:translateY(20%) rotate(-135deg)}
+.msec[open]>summary{margin-bottom:.2rem}
 .msub{font-size:.85rem;margin-top:.1rem}
 .mdate{display:flex;align-items:center;gap:.6rem;margin-top:.5rem;font-size:.85rem;color:var(--muted)}
 .mdate input[type=date]{font:inherit;font-size:.88rem;color:var(--ink);background:var(--sage-soft);border:0;border-radius:999px;padding:.3rem .75rem;width:auto}
@@ -795,11 +800,11 @@ function renderMeasure(x) {
     const changeHTML = changes.length && i > 0 ? `<div class="mchanges">${changes.map(r => {
       const u = unitOf(r.label.replace(/\s+change\s+vs\.?\s+baseline/i, '')), v = changeVs(M, s, r, i) ?? (r.cells[i]?.t || '—');
       return `<div><p class="focus-h">${esc(u.name)}</p><p>${esc(v)}</p></div>`; }).join('')}</div>` : '';
-    return `<section class="card mcard"><h3>${esc(s.title)}</h3>${dateHTML}
+    return `<details class="card mcard msec" data-k="sec|${esc(s.title)}"><summary><h3>${esc(s.title)}</h3></summary>${dateHTML}
       ${showChange ? `<div class="mrow mhdr"><span></span><span class="mval"><span>${esc(cols[i].replace(/^week\s*/i, 'Wk '))}</span><em></em></span><span class="mchg">Change</span></div>` : ''}
-      <div class="mrows">${entry.map(rowHTML).join('')}</div></section>`;
+      <div class="mrows">${entry.map(rowHTML).join('')}</div></details>`;
   }).join('');
-  const recCards = M.records.map(s => `<section class="card mcard"><h3>${esc(s.title)}</h3>${s.sub ? `<p class="muted msub">${esc(sentence(s.sub))}</p>` : ''}
+  const recCards = M.records.map(s => `<details class="card mcard msec" data-k="sec|${esc(s.title)}"><summary><span><h3>${esc(s.title)}</h3>${s.sub ? `<p class="muted msub">${esc(sentence(s.sub))}</p>` : ''}</span></summary>
     ${s.items.map(it => {
       const get = re => { const k = s.heads.findIndex(h => re.test(h.t)); return k < 0 ? '' : it.cells[k]?.t || ''; };
       const pair = (l, r) => l ? `${l}${/\d$/.test(l) ? ' lb' : ''}${r ? ' × ' + r : ''}` : '';
@@ -813,7 +818,7 @@ function renderMeasure(x) {
       const label = t => (atBase ? t.replace(/^baseline\s+/i, '') : t.replace(/^current\s+/i, '')).replace(/reps\s*\/\s*time/i, timed ? 'time' : 'reps').replace(/^best\s+(load|weight)/i, '$1').replace(/^./, c => c.toUpperCase());
       return `<details class="drop" data-k="${esc(s.title + '|' + it.label)}"><summary><span class="mname">${esc(it.label)}</span><span class="cnt">${esc(summary)}</span></summary>
         <div class="drop-body mgrid">${!atBase && base ? `<p class="muted wide mref">Starting point: ${esc(base)}</p>` : ''}${show.map(({ h, k }) => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(label(h.t))}${inputFor(it.cells[k], h.t, { aria: it.label + ' · ' + label(h.t), ph: /reps\s*\/\s*time/i.test(h.t) && timed ? 'e.g. 40 sec' : undefined })}</label>`).join('')}</div></details>`;
-    }).join('')}</section>`).join('');
+    }).join('')}</details>`).join('');
   const logCards = M.logs.map((s, li) => `<section class="card mcard"><div class="mhead"><h3>${esc(s.title)}</h3><button class="btn small ghost" data-addrec="${li}">+ Add</button></div>
     <form class="mform" data-log="${li}" hidden>${s.heads.map(h => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(h.t)}<input type="text" name="${h.i}" ${/date/i.test(h.t) ? `value="${new Date().toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' })}"` : ''}></label>`).join('')}
       <div class="wide" style="display:flex;gap:.5rem;justify-content:flex-end"><button type="button" class="btn small ghost" data-cancel>Cancel</button><button class="btn small">Save</button></div></form>
