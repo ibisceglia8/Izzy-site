@@ -13,12 +13,42 @@ import { readFile, writeFile } from "node:fs/promises";
 const POSTS = new URL("../posts.json", import.meta.url);
 const SENT = new URL("../newsletter-sent.json", import.meta.url);
 const SITE = "https://ibisceglia8.github.io/Izzy-site/";
-const KEY = process.env.BREVO_API_KEY || "";
+const KEY = (process.env.BREVO_API_KEY || "").trim();
 const LIST = Number(process.env.BREVO_LIST_ID || 2);
 const FROM = process.env.NEWSLETTER_FROM || ["ibisceglia8", "gmail.com"].join("@");
 const DRY = process.env.DRY_RUN === "1";
 
 if (!KEY && !DRY) { console.log("No BREVO_API_KEY secret yet: not sending email."); process.exit(0); }
+
+// Health check on every run with a key: the key works, the list exists, the sender is verified.
+// Logs only yes/no and counts, never addresses, because the Actions log is public.
+async function brevoGet(path) {
+  const r = await fetch("https://api.brevo.com/v3" + path, { headers: { "api-key": KEY, "Accept": "application/json" } });
+  const text = await r.text();
+  if (!r.ok) throw new Error("GET " + path + " failed (" + r.status + "): " + text.slice(0, 200));
+  return JSON.parse(text);
+}
+if (KEY) {
+  try {
+    const acct = await brevoGet("/account");
+    console.log("Brevo key works. Plan: " + (acct.plan || []).map(p => p.type + (p.credits != null ? " (" + p.credits + " credits)" : "")).join(", "));
+  } catch (e) {
+    const kind = KEY.startsWith("xsmtpsib-") ? "an SMTP key (Brevo needs an API key, which starts with xkeysib-)"
+      : KEY.trim().startsWith("xkeysib-") ? "an API key (xkeysib-)" : "not a Brevo API key (it should start with xkeysib-)";
+    console.error("Brevo key check failed: " + e.message);
+    console.error("The saved secret looks like " + kind + "; length " + KEY.length + (process.env.BREVO_API_KEY !== KEY ? ", with spaces or a line break at the ends (now trimmed)" : "") + ".");
+    process.exit(1);
+  }
+  try {
+    const list = await brevoGet("/contacts/lists/" + LIST);
+    console.log("Contact list " + LIST + " found: " + (list.uniqueSubscribers ?? list.totalSubscribers ?? "?") + " contact(s).");
+  } catch (e) { console.error("Contact list " + LIST + " not found. Set the repo variable BREVO_LIST_ID. " + e.message); }
+  try {
+    const s = await brevoGet("/senders");
+    const me = (s.senders || []).find(x => (x.email || "").toLowerCase() === FROM.toLowerCase());
+    console.log("Sender address is " + (me ? (me.active ? "verified" : "added but NOT verified yet") : "NOT added in Brevo yet") + ".");
+  } catch (e) { console.error("Sender check failed: " + e.message); }
+}
 
 const posts = (JSON.parse(await readFile(POSTS, "utf8")).posts || []).filter(p => p.slug && p.html);
 let sent = null;
@@ -42,7 +72,7 @@ function emailHtml(p) {
 <p style="font-family:Helvetica,Arial,sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5F665A;margin:0 0 12px">Izzy in Motion</p>
 <h1 style="font-weight:500;font-size:30px;line-height:1.2;margin:0 0 8px">${esc(p.title)}</h1>
 ${p.subtitle ? `<p style="color:#5F665A;margin:0 0 20px">${esc(p.subtitle)}</p>` : ""}
-${p.cover ? `<img src="${esc(p.cover)}" alt="" style="width:100%;height:auto;border-radius:4px;margin:0 0 20px">` : ""}
+${p.cover && !p.html.includes(p.cover.split("/").pop()) ? `<img src="${esc(p.cover)}" alt="" style="width:100%;height:auto;border-radius:4px;margin:0 0 20px">` : ""}
 <div>${p.html.replace(/<img /g, '<img style="max-width:100%;height:auto" ')}</div>
 <p style="margin:28px 0 0"><a href="${link}" style="color:#4F5E47">Read this letter on the website</a></p>
 <p style="font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#5F665A;margin:28px 0 0">You're getting this because you signed up on Izzy Bisceglia's website. <a href="{{ unsubscribe }}" style="color:#5F665A">Unsubscribe</a></p>

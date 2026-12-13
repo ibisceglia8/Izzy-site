@@ -209,9 +209,12 @@ figure{margin:0}
 .pick .store{font-size:.8rem;color:var(--muted)}
 .disclosure{font-size:.85rem;color:var(--muted);padding:1rem 1.2rem;border-left:2px solid var(--sage);background:color-mix(in srgb,var(--sage-soft) 40%,transparent)}
 .masonry{columns:3 280px;column-gap:.8rem}
-.masonry button{display:block;width:100%;margin:0 0 .8rem;padding:0;border:0;background:var(--ph-a);border-radius:var(--radius);overflow:hidden;cursor:zoom-in;break-inside:avoid}
+.masonry button{display:block;width:100%;margin:0 0 .8rem;padding:0;border:0;background:var(--ph-a);border-radius:var(--radius);overflow:hidden;cursor:pointer;break-inside:avoid}
 .masonry img{display:block;width:100%;height:auto;transition:transform .4s}
 .masonry button:hover img{transform:scale(1.02)}
+.ph.zoomable{cursor:pointer}
+.ph.zoomable img{transition:transform .4s}
+.ph.zoomable:hover img{transform:scale(1.03)}
 .lightbox{position:fixed;inset:0;z-index:100;background:rgba(18,22,17,.92);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 3.5rem) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 2rem) max(16px,env(safe-area-inset-left,0px))}
 .lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--radius)}
 .lightbox video{max-width:100%;max-height:100%;object-fit:contain;border-radius:var(--radius);background:#000}
@@ -232,6 +235,11 @@ figure{margin:0}
 [data-view].active{display:block}
 .page-head{padding-block:clamp(2.5rem,6vw,4.5rem) 2rem;display:grid;gap:1rem}
 .page-head{position:relative}
+.contact-wrap{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(1.2rem,3vw,2.25rem);align-items:center}
+.contact-wave{aspect-ratio:4/5;margin:0;transform:rotate(-2deg);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.contact-wave img{width:100%;height:100%;object-fit:cover;object-position:40% 30%}
+.contact-ways{display:grid;gap:1rem}
+@media (max-width:760px){.contact-wrap{grid-template-columns:1fr}.contact-wave{width:min(100%,230px);justify-self:center}}
 .doodle{position:absolute;right:0;top:50%;transform:translateY(-45%) rotate(-3deg);width:clamp(110px,12vw,170px);display:block;padding:10px;border-radius:50%;background:var(--doodle-bg,transparent);transition:transform .35s ease}
 .doodle:hover,.doodle:focus-visible{transform:translateY(-48%) rotate(3deg) scale(1.06)}
 .doodle img{display:block;width:100%;height:auto}
@@ -652,7 +660,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
             <p style="font-weight:300">Boots-on-the-ground notes from a fitness professional in Albany: habit building, sustainable tips, local events, trails and killer restaurants.</p>
           </div>
           <div style="display:grid;gap:.8rem">
-          <form class="nl-form" action="https://izzyinmotion.substack.com/subscribe" method="get" target="_blank" data-nl><label class="sr-only" for="nl-home">Email address</label><input type="email" name="email" id="nl-home" placeholder="you@email.com" required autocomplete="email"><button class="btn" type="submit">Email me each letter</button><p class="nl-done" role="status" hidden>Thanks for signing up! I'll add you to the list, and the next Izzy in Motion letter will come to your inbox.</p><p class="nl-or">Prefer the Substack app? <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener" data-substack-pop>Subscribe on Substack</a></p></form>
+          <form class="nl-form" action="https://bfbf1f3e.sibforms.com/serve/MUIFAFzueyCnIevxEx-43kv6GnrqcuQNXdAuN9auXdHM_NaTNxCJIt6MVQ2uxKD-rn6VtxoXcN8VNCAmqJ22ryyqnaAL4jCBul4mMQ2wEikJSMON38wNQ3L-OWHA2r4VhSboKOOtND6bJnD5X9hT3NOdI3hw50Uc_jM3IsVHt2QfbhqTztL_X34ne_JPv8GtZQBF8T256XENQPRg6g==" method="post" target="_blank" data-nl><input type="text" name="email_address_check" value="" hidden tabindex="-1" autocomplete="off"><input type="hidden" name="locale" value="en"><label class="sr-only" for="nl-home">Email address</label><input type="email" name="EMAIL" id="nl-home" placeholder="you@email.com" required autocomplete="email"><button class="btn" type="submit">Email me each letter</button><p class="nl-done" role="status" hidden>Thanks for signing up! The next Izzy in Motion letter will come straight to your inbox.</p><p class="nl-or">Prefer the Substack app? <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener" data-substack-pop>Subscribe on Substack</a></p></form>
           <p style="font-size:.85rem;color:var(--muted);margin:0">Free, and you can unsubscribe anytime.</p>
           </div>
         </div>
@@ -717,7 +725,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     <div class="prose" id="welcomeBody"></div>
     <div class="newsletter"><div class="inner">
       <h3>Get the next one in your inbox</h3>
-      <form class="nl-form" action="https://izzyinmotion.substack.com/subscribe" method="get" target="_blank" data-nl><label class="sr-only" for="nl-post">Email address</label><input type="email" name="email" id="nl-post" placeholder="you@email.com" required autocomplete="email"><button class="btn" type="submit">Email me each letter</button><p class="nl-done" role="status" hidden>Thanks for signing up! I'll add you to the list, and the next Izzy in Motion letter will come to your inbox.</p><p class="nl-or">Prefer the Substack app? <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener" data-substack-pop>Subscribe on Substack</a></p></form>
+      <form class="nl-form" action="https://bfbf1f3e.sibforms.com/serve/MUIFAFzueyCnIevxEx-43kv6GnrqcuQNXdAuN9auXdHM_NaTNxCJIt6MVQ2uxKD-rn6VtxoXcN8VNCAmqJ22ryyqnaAL4jCBul4mMQ2wEikJSMON38wNQ3L-OWHA2r4VhSboKOOtND6bJnD5X9hT3NOdI3hw50Uc_jM3IsVHt2QfbhqTztL_X34ne_JPv8GtZQBF8T256XENQPRg6g==" method="post" target="_blank" data-nl><input type="text" name="email_address_check" value="" hidden tabindex="-1" autocomplete="off"><input type="hidden" name="locale" value="en"><label class="sr-only" for="nl-post">Email address</label><input type="email" name="EMAIL" id="nl-post" placeholder="you@email.com" required autocomplete="email"><button class="btn" type="submit">Email me each letter</button><p class="nl-done" role="status" hidden>Thanks for signing up! The next Izzy in Motion letter will come straight to your inbox.</p><p class="nl-or">Prefer the Substack app? <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener" data-substack-pop>Subscribe on Substack</a></p></form>
     </div></div>
   </div>
 </section>
@@ -738,7 +746,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     <p style="margin:0"><a href="#newsletter">← All letters</a></p>
     <div class="newsletter"><div class="inner">
       <h3>Get the next one in your inbox</h3>
-      <form class="nl-form" action="https://izzyinmotion.substack.com/subscribe" method="get" target="_blank" data-nl><label class="sr-only" for="nl-letter">Email address</label><input type="email" name="email" id="nl-letter" placeholder="you@email.com" required autocomplete="email"><button class="btn" type="submit">Email me each letter</button><p class="nl-done" role="status" hidden>Thanks for signing up! I'll add you to the list, and the next Izzy in Motion letter will come to your inbox.</p><p class="nl-or">Prefer the Substack app? <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener" data-substack-pop>Subscribe on Substack</a></p></form>
+      <form class="nl-form" action="https://bfbf1f3e.sibforms.com/serve/MUIFAFzueyCnIevxEx-43kv6GnrqcuQNXdAuN9auXdHM_NaTNxCJIt6MVQ2uxKD-rn6VtxoXcN8VNCAmqJ22ryyqnaAL4jCBul4mMQ2wEikJSMON38wNQ3L-OWHA2r4VhSboKOOtND6bJnD5X9hT3NOdI3hw50Uc_jM3IsVHt2QfbhqTztL_X34ne_JPv8GtZQBF8T256XENQPRg6g==" method="post" target="_blank" data-nl><input type="text" name="email_address_check" value="" hidden tabindex="-1" autocomplete="off"><input type="hidden" name="locale" value="en"><label class="sr-only" for="nl-letter">Email address</label><input type="email" name="EMAIL" id="nl-letter" placeholder="you@email.com" required autocomplete="email"><button class="btn" type="submit">Email me each letter</button><p class="nl-done" role="status" hidden>Thanks for signing up! The next Izzy in Motion letter will come straight to your inbox.</p><p class="nl-or">Prefer the Substack app? <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener" data-substack-pop>Subscribe on Substack</a></p></form>
     </div></div>
   </div>
 </section>
@@ -799,7 +807,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     </div>
     <div class="nl-box">
       <h3>Get each letter free, every week</h3>
-      <form class="nl-form" action="https://izzyinmotion.substack.com/subscribe" method="get" target="_blank" data-nl><label class="sr-only" for="nl-page">Email address</label><input type="email" name="email" id="nl-page" placeholder="you@email.com" required autocomplete="email"><button class="btn" type="submit">Email me each letter</button><p class="nl-done" role="status" hidden>Thanks for signing up! I'll add you to the list, and the next Izzy in Motion letter will come to your inbox.</p><p class="nl-or">Prefer the Substack app? <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener" data-substack-pop>Subscribe on Substack</a></p></form>
+      <form class="nl-form" action="https://bfbf1f3e.sibforms.com/serve/MUIFAFzueyCnIevxEx-43kv6GnrqcuQNXdAuN9auXdHM_NaTNxCJIt6MVQ2uxKD-rn6VtxoXcN8VNCAmqJ22ryyqnaAL4jCBul4mMQ2wEikJSMON38wNQ3L-OWHA2r4VhSboKOOtND6bJnD5X9hT3NOdI3hw50Uc_jM3IsVHt2QfbhqTztL_X34ne_JPv8GtZQBF8T256XENQPRg6g==" method="post" target="_blank" data-nl><input type="text" name="email_address_check" value="" hidden tabindex="-1" autocomplete="off"><input type="hidden" name="locale" value="en"><label class="sr-only" for="nl-page">Email address</label><input type="email" name="EMAIL" id="nl-page" placeholder="you@email.com" required autocomplete="email"><button class="btn" type="submit">Email me each letter</button><p class="nl-done" role="status" hidden>Thanks for signing up! The next Izzy in Motion letter will come straight to your inbox.</p><p class="nl-or">Prefer the Substack app? <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener" data-substack-pop>Subscribe on Substack</a></p></form>
       <p class="nl-note">Free, and you can unsubscribe any time.</p>
     </div>
   </div>
@@ -847,9 +855,9 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     </div>
   </div>
   <div class="wrap section"><div class="cards">
-    <div class="card"><figure class="ph photo top"><img src="img/hero.webp" alt="Izzy in a yoga pose" loading="lazy"></figure><h3>Yoga</h3><p>Breath-led flow for strength, mobility and a quieter mind. I teach two styles:</p><ul style="margin:0;padding-left:1.1rem;display:grid;gap:.35rem;font-weight:300;color:var(--muted);font-size:.95rem"><li><strong style="font-weight:500;color:var(--ink)">Hot yoga</strong> (Yoga 90, in a 90° room) is a warmer, more challenging flow for intermediate students.</li><li><strong style="font-weight:500;color:var(--ink)">Gentle yoga</strong> is slower and supported, great for beginners and older adults.</li></ul></div>
+    <div class="card"><figure class="ph photo top"><img src="img/hero.webp" alt="Izzy in a yoga pose" loading="lazy" style="object-position:50% 48%"></figure><h3>Yoga</h3><p>Breath-led flow for strength, mobility and a quieter mind. I teach two styles:</p><ul style="margin:0;padding-left:1.1rem;display:grid;gap:.35rem;font-weight:300;color:var(--muted);font-size:.95rem"><li><strong style="font-weight:500;color:var(--ink)">Hot yoga</strong> (Yoga 90, in a 90° room) is a warmer, more challenging flow for intermediate students.</li><li><strong style="font-weight:500;color:var(--ink)">Gentle yoga</strong> is slower and supported, great for beginners and older adults.</li></ul></div>
     <div class="card"><figure class="ph photo "><img src="img/pilates.webp" alt="Izzy demonstrating Pilates" loading="lazy"></figure><h3>Pilates</h3><p>Controlled, core-first work that builds stability for running, lifting and everyday life.</p></div>
-    <div class="card"><figure class="ph photo top"><img src="img/bodytone.webp" alt="Izzy smiling in the squat racks" loading="lazy"></figure><h3>Body Tone</h3><p>Full-body strength with light weights and higher reps. Leave feeling worked, not wrecked.</p></div>
+    <div class="card"><figure class="ph photo top"><img src="img/bodytone-class.webp" alt="Izzy leading Body Tone with a barbell at shoulder height in the studio" loading="lazy" style="object-position:50% 8%"></figure><h3>Body Tone</h3><p>Full-body strength with light weights and higher reps. Leave feeling worked, not wrecked.</p></div>
     <div class="card"><figure class="ph photo top"><img src="img/bfitt.webp" alt="Izzy with a kettlebell in the BFitt studio" loading="lazy"></figure><h3>BFitt:60</h3><p>Best Fitness small-group training. A different workout every day, built for beginners through athletes.</p></div>
   </div></div>
 </section>
@@ -1239,20 +1247,13 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     <h1>Say hello</h1>
     <p class="lede">Questions about classes, coaching, team sessions or anything else? Send me a note and I'll get back to you, usually within two days.</p>
   </div>
-  <div class="wrap section split" style="padding-top:0">
-    <div style="display:grid;gap:1.2rem;align-content:start">
+  <div class="wrap section contact-wrap" style="padding-top:0">
+    <figure class="ph photo contact-wave"><img src="img/contact-wave.webp" alt="Izzy smiling and waving mid-race in a black long-sleeve and bib 4432"><figcaption class="cap">Hi there!</figcaption></figure>
+    <div class="contact-ways">
       <div class="offer"><span class="eyebrow">Email</span><h3>Write to me</h3><p style="margin:0"><a id="contactEmail" href="#contact">Email me</a></p></div>
       <div class="offer"><span class="eyebrow">Instagram</span><h3>Send me a DM</h3><p style="margin:0;font-weight:300">If you'd rather message me, I'm <a href="https://ig.me/m/_izzyinmotion_" target="_blank" rel="noopener">@_izzyinmotion_</a> on Instagram.</p></div>
-      <p class="note" style="font-size:.82rem;color:var(--muted)">Personal training, nutrition coaching and team sessions are booked and billed through Best Fitness, 911 Central Ave, Albany.</p>
+    <p class="note" style="font-size:.82rem;color:var(--muted);margin:0">Personal training, nutrition coaching and team sessions are booked and billed through Best Fitness, 911 Central Ave, Albany.</p>
     </div>
-    <form class="form" data-form="contact" id="contactForm">
-      <h3>Send a message</h3>
-      <div class="row"><label>Name<input id="ct-name" required autocomplete="name"></label><label>Email<input id="ct-email" type="email" required autocomplete="email"></label></div>
-      <label>What's it about?<select id="ct-topic"><option>A question</option><option>Classes</option><option>Personal training or nutrition</option><option>Team sessions</option><option>Retreats or run club</option><option>Shop</option><option>Something else</option></select></label>
-      <label>How did you hear about me?<select id="ct-heard" required><option value="" disabled selected>Choose one...</option><option>Instagram</option><option>Izzy in Motion newsletter</option><option>A class at Best Fitness</option><option>Best Fitness staff or website</option><option>A friend or family member</option><option>Google search</option><option>Something else</option></select></label>
-      <label>Message<textarea id="ct-msg" required></textarea></label>
-      <button class="btn" type="submit">Send</button>
-    </form>
   </div>
 </section>
 
@@ -1535,22 +1536,23 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     const win=window.open(a.href,"substack","popup,width="+w+",height="+h+",left="+left+",top="+top);
     if(win){ e.preventDefault(); win.focus(); }
   }));
-  // Newsletter: sign-ups are emailed to Izzy (FormSubmit, like the other forms), who adds them to the Substack list.
-  // Visitors stay on the page. Without JavaScript the form falls back to Substack's own sign-up page.
+  // Newsletter: sign-ups go straight into Izzy's Brevo list (each new letter is emailed to it by the
+  // "Import Substack posts" workflow). Visitors stay on the page. If the background request is blocked,
+  // the form is sent the ordinary way in a new tab, which shows Brevo's own confirmation.
   document.querySelectorAll("form[data-nl]").forEach(f=>f.addEventListener("submit",async e=>{
+    if(f.dataset.plain) return;
     e.preventDefault();
     const inp=f.querySelector('input[type="email"]'), btn=f.querySelector("button"), done=f.querySelector(".nl-done");
     const old=f.querySelector(".form-error"); if(old) old.remove();
     btn.disabled=true; btn.textContent="Signing up…";
-    try{
-      const r=await fetch("https://formsubmit.co/ajax/"+IZZY_EMAIL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({_subject:"Website: Newsletter sign-up",_template:"table",_captcha:"false",Form:"Newsletter sign-up (add to Substack)",Email:inp.value.trim(),_replyto:inp.value.trim()})});
-      const j=await r.json().catch(()=>({}));
-      if(!r.ok||String(j.success)!=="true") throw new Error("Send failed");
-      inp.hidden=true; btn.hidden=true; done.hidden=false;
-    }catch(err){
-      btn.disabled=false; btn.textContent="Email me each letter";
-      const m=el("p","form-error",'Sorry, that didn\'t go through. You can <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener">subscribe on Substack</a> instead.'); m.setAttribute("role","alert"); m.style.cssText="flex-basis:100%;margin:0;font-size:.9rem;color:#8a3b2e"; f.appendChild(m);
-    }
+    inp.value=inp.value.trim();
+    let r=null;
+    try{ r=await fetch(f.action,{method:"POST",body:new FormData(f)}); }
+    catch(err){ f.dataset.plain="1"; btn.disabled=false; btn.textContent="Email me each letter"; f.requestSubmit(); delete f.dataset.plain; inp.hidden=true; btn.hidden=true; done.hidden=false; return; }
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.success){ inp.hidden=true; btn.hidden=true; done.hidden=false; return; }
+    btn.disabled=false; btn.textContent="Email me each letter";
+    const m=el("p","form-error",esc(j.message||j.errors?.EMAIL||"Sorry, that didn't go through.")+' You can also <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener">subscribe on Substack</a>.'); m.setAttribute("role","alert"); m.style.cssText="flex-basis:100%;margin:0;font-size:.9rem;color:#8a3b2e"; f.appendChild(m);
   }));
 
   // Home: vertically center the "Made by Izzy" box on the portrait beside it (desktop layout only)
@@ -1645,14 +1647,23 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         const im=new Image(); im.src=ph.thumb||ph.src; im.alt=ph.alt||""; im.loading="lazy"; b.appendChild(im); b.addEventListener("click",()=>openLb(i)); st.appendChild(b); }); }
   }
   const lb=$("#lightbox"), lbImg=$("#lbImg");
-  function openLb(i){ lbIndex=(i+GALLERY.photos.length)%GALLERY.photos.length; const ph=GALLERY.photos[lbIndex]; lbImg.src=ph.src; lbImg.alt=ph.alt||""; lb.hidden=false; $("#lbClose").focus(); }
-  function closeLb(){ lb.hidden=true; const b=$("#gal-"+lbIndex); if(b) b.focus(); }
+  let lbOpener=null;
+  function lbSingle(on){ lb.dataset.single=on?"1":""; $("#lbPrev").hidden=on; $("#lbNext").hidden=on; }
+  function openLb(i){ lbSingle(false); lbOpener=null; lbIndex=(i+GALLERY.photos.length)%GALLERY.photos.length; const ph=GALLERY.photos[lbIndex]; lbImg.src=ph.src; lbImg.alt=ph.alt||""; lb.hidden=false; $("#lbClose").focus(); }
+  function closeLb(){ lb.hidden=true; const b=lbOpener||$("#gal-"+lbIndex); lbOpener=null; if(b) b.focus(); }
+  // Class photos: click (or Enter) to see the whole photo, one at a time
+  function openOne(fig){ const img=fig.querySelector("img"); lbSingle(true); lbOpener=fig; lbImg.src=img.currentSrc||img.src; lbImg.alt=img.alt; lb.hidden=false; $("#lbClose").focus(); }
+  document.querySelectorAll('section[data-view="classes"] .card figure').forEach(fig=>{
+    fig.classList.add("zoomable"); fig.tabIndex=0; fig.setAttribute("role","button"); fig.setAttribute("aria-label","View larger: "+(fig.querySelector("img").alt||"photo"));
+    fig.addEventListener("click",()=>openOne(fig));
+    fig.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openOne(fig); } });
+  });
   $("#lbClose").addEventListener("click",closeLb);
   $("#lbPrev").addEventListener("click",()=>openLb(lbIndex-1));
   $("#lbNext").addEventListener("click",()=>openLb(lbIndex+1));
   lb.addEventListener("click",e=>{ if(e.target===lb) closeLb(); });
   window.addEventListener("hashchange",()=>{ if(!lb.hidden) lb.hidden=true; });
-  document.addEventListener("keydown",e=>{ if(lb.hidden) return; if(e.key==="Escape") closeLb(); if(e.key==="ArrowLeft") openLb(lbIndex-1); if(e.key==="ArrowRight") openLb(lbIndex+1); });
+  document.addEventListener("keydown",e=>{ if(lb.hidden) return; if(e.key==="Escape") closeLb(); if(lb.dataset.single) return; if(e.key==="ArrowLeft") openLb(lbIndex-1); if(e.key==="ArrowRight") openLb(lbIndex+1); });
   renderGallery();
   // ---------- Teams collage: tap to view full screen ----------
   (function(){

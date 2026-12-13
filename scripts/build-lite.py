@@ -64,7 +64,6 @@ cut(r"<!-- =+ RUN CLUB =+ -->.*?</section>\n\n")
 cut(r"<!-- =+ SHOP =+ -->.*?\n</section>\n\n")
 
 # ---------- contact form and footer ----------
-lit("<option>Retreats or run club</option><option>Shop</option>")
 cut(r'<a class="doodle foot" href="#shop" title="Izzy\'s artwork: visit the shop" aria-label="([^"]*?)\. Visit the shop">(.*?)</a>',
     r'<span class="doodle foot" role="img" title="Izzy\'s artwork" aria-label="\1">\2</span>')
 lit('<li><a href="#retreats">Retreats</a></li><li><a href="#runs">Run Club</a></li><li><a href="#shop">Shop</a></li>')
