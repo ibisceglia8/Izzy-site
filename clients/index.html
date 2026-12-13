@@ -453,7 +453,17 @@ function signOutLocal() {
 $('#signOut').addEventListener('click', async () => { try { await api('signOut'); } catch {} signOutLocal(); });
 
 /* ---------- load ---------- */
+let lastLoad = 0;
+document.addEventListener('visibilitychange', () => {
+  // Pick up Izzy's sheet edits when the client comes back to the app
+  if (document.visibilityState !== 'visible' || !store.get('token', null)) return;
+  if (Date.now() - lastLoad < 60000) return;
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  load();
+});
 async function load() {
+  lastLoad = Date.now();
   const cached = store.get('cache', null);
   if (cached) { Object.assign(state, cached); showApp(); }
   else app.innerHTML = '<div class="loading"><span class="dot-pulse"></span></div>';
