@@ -243,11 +243,12 @@ input.saving{opacity:.6}
 input.saved,textarea.saved{border-color:var(--ok)}
 .mname{font-family:var(--f-body);font-size:1rem}
 .mcard .drop>summary{font-size:1rem;padding:.7rem 0}
-.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.mgrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.45rem}
+.mgrid label.f{white-space:nowrap}
 .mgrid .wide,.mform .wide{grid-column:1/-1}
 .mgrid label.f{font-size:.78rem}
 .mgrid input,.mgrid textarea{padding:.5rem .6rem}
-.mref{font-size:.82rem;margin:0}
+.mref{font-size:.82rem;margin:0 0 .4rem}
 .mhead{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
 .mform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
 .mform[hidden]{display:none}
@@ -768,7 +769,7 @@ function carryInputs(it, h, k, label) {
   const [time = '', dist = ''] = String(cell.t || '').split(/\s*\/\s*/);
   const box = (part, lab, v, ph) => `<label class="f">${esc(lab)}<input type="text" data-r="${cell.r}" data-c="${cell.c}" data-part="${part}" aria-label="${esc(it.label + ' · ' + lab)}" value="${esc(v)}" placeholder="${ph}"></label>`;
   const t = label(h.t);
-  return box(0, t, time, 'e.g. 40 sec') + box(1, t.replace('Time', 'Distance').replace('time', 'distance'), dist, 'e.g. 30 yd');
+  return box(0, t, time, '40 sec') + box(1, 'Distance', dist, '30 yd');
 }
 function renderMeasure(x) {
   state.draftKey = null;
@@ -826,7 +827,7 @@ function renderMeasure(x) {
       const timed = /carry|hold|plank|hang|walk|march/i.test(it.label);
       const label = t => (atBase ? t.replace(/^baseline\s+/i, '') : t.replace(/^current\s+/i, '')).replace(/reps\s*\/\s*time/i, timed ? 'time' : 'reps').replace(/^best\s+(load|weight)/i, '$1').replace(/^./, c => c.toUpperCase());
       return `<details class="drop" data-k="${esc(s.title + '|' + it.label)}"><summary><span class="mname">${esc(it.label)}</span><span class="cnt">${esc(summary)}</span></summary>
-        <div class="drop-body mgrid">${!atBase && base ? `<p class="muted wide mref">Starting point: ${esc(base)}</p>` : ''}${show.map(({ h, k }) => /reps\s*\/\s*time/i.test(h.t) && timed ? carryInputs(it, h, k, label) : `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(label(h.t))}${inputFor(it.cells[k], h.t, { aria: it.label + ' · ' + label(h.t) })}</label>`).join('')}</div></details>`;
+        ${!atBase && base ? `<p class="muted mref">Starting point: ${esc(base)}</p>` : ''}<div class="drop-body mgrid">${show.map(({ h, k }) => /reps\s*\/\s*time/i.test(h.t) && timed ? carryInputs(it, h, k, label) : `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(label(h.t))}${inputFor(it.cells[k], h.t, { aria: it.label + ' · ' + label(h.t) })}</label>`).join('')}</div></details>`;
     }).join('')}</details>`).join('');
   const logCards = M.logs.map((s, li) => `<section class="card mcard"><div class="mhead"><h3>${esc(s.title)}</h3><button class="btn small ghost" data-addrec="${li}">+ Add</button></div>
     <form class="mform" data-log="${li}" hidden>${s.heads.map(h => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(h.t)}<input type="text" name="${h.i}" ${/date/i.test(h.t) ? `value="${new Date().toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' })}"` : ''}></label>`).join('')}
