@@ -196,6 +196,8 @@ details>summary::-webkit-details-marker{display:none}
 .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:.55rem .2rem}
 .tile{display:grid;gap:.1rem;text-align:center;min-width:0;padding:0 .2rem;border-left:1px solid var(--line)}
 .tile:first-child{border-left:0}
+.tile-one{display:flex;justify-content:space-between;align-items:baseline;text-align:left;padding:0 .7rem}
+.tile-one .tile-l{font-size:.68rem}
 .tile-v{font-family:var(--f-display);font-size:1.15rem;line-height:1.1;white-space:nowrap}
 .tile-v small{font-family:var(--f-body);font-size:.62rem;color:var(--muted);margin-left:.15em}
 .tile-l{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -761,10 +763,10 @@ function renderMeasure(x) {
   const i = state.mSel;
   const hasData = k => M.checks.some(s => s.rows.some(r => r.cells[k]?.t && !r.cells[k].f));
   const sub = M.sub.split(/\s*•\s*/).filter(t => t && !/light cells|enter values/i.test(t)).join(' · ');
-  const tiles = M.overview.map(o => {
+  const tiles = M.overview.filter(o => /weight change|change/i.test(o.label)).map(o => {
     const v = overviewValue(M, o), u = unitOf(o.label);
     const short = /start/i.test(u.name) ? 'Start' : /latest|current/i.test(u.name) ? 'Latest' : /change/i.test(u.name) ? 'Change' : /\bprs?\b/i.test(u.name) ? 'PRs' : /workout/i.test(u.name) ? 'Workouts' : u.name;
-    return `<div class="tile" title="${esc(o.label)}"><p class="tile-v">${esc(v || '—')}${v && u.unit ? `<small>${esc(u.unit)}</small>` : ''}</p><p class="tile-l">${esc(short)}</p></div>`;
+    return `<div class="tile tile-one" title="${esc(o.label)}"><p class="tile-l">${esc(u.name)}</p><p class="tile-v">${esc(v || '—')}${v && u.unit ? `<small>${esc(u.unit)}</small>` : ''}</p></div>`;
   }).join('');
   const checkCards = M.checks.map(s => {
     const dateRow = s.rows.find(r => /^date$/i.test(r.label));
