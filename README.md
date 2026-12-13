@@ -31,4 +31,4 @@ which ignores the artifact-only head lines and prints what differs.
 
 ## Emailing each letter (Brevo)
 
-`scripts/send-newsletter.mjs` runs right after the Substack import and emails every new letter, in full, to a Brevo contact list. It does nothing until the repo secret `BREVO_API_KEY` exists. Optional repo variables: `BREVO_LIST_ID` (default 2, Brevo's first list) and `NEWSLETTER_FROM` (sender address, verified in Brevo). `newsletter-sent.json` records which letters were already emailed; the first run with a key only records the existing letters, so old ones are never sent.
+`scripts/send-newsletter.mjs` runs right after the Substack import and emails every new letter, in full, to a Brevo contact list. It does nothing until the repo secret `BREVO_API_KEY` exists. Optional repo variables: `BREVO_LIST_ID` (default 2, Brevo's first list) and `NEWSLETTER_FROM` (sender address, verified in Brevo; default izzy@izzybisceglia.com, which forwards to Izzy's Gmail through Porkbun). `newsletter-sent.json` records which letters were already emailed; the first run with a key only records the existing letters, so old ones are never sent.

@@ -15,7 +15,7 @@ const SENT = new URL("../newsletter-sent.json", import.meta.url);
 const SITE = "https://izzybisceglia.com/";
 const KEY = (process.env.BREVO_API_KEY || "").trim();
 const LIST = Number(process.env.BREVO_LIST_ID || 2);
-const FROM = process.env.NEWSLETTER_FROM || ["ibisceglia8", "gmail.com"].join("@");
+const FROM = process.env.NEWSLETTER_FROM || "izzy@izzybisceglia.com";
 const DRY = process.env.DRY_RUN === "1";
 
 if (!KEY && !DRY) { console.log("No BREVO_API_KEY secret yet: not sending email."); process.exit(0); }
