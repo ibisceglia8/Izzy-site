@@ -191,6 +191,7 @@ details>summary::-webkit-details-marker{display:none}
 .rule{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;display:grid;gap:.15rem}
 .rule p:not(.focus-h){font-size:.93rem;line-height:1.5}
 .rules.together{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;gap:.7rem}
+.rules.together.folded{gap:0;padding-top:0;padding-bottom:0}
 .rules.together .rule{border:0;padding:0}
 .caution{border:1px solid var(--warn);border-radius:var(--radius);padding:0 .9rem}
 .tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:.55rem .2rem}
@@ -929,16 +930,18 @@ function renderExtra(x) {
     : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows.filter(r => !isRuleRow(r)), x.columns, 'div', sec.rows.some(r => /^\s*base\b/i.test(r.map(c => c.t).join(' '))) ? 'Base' : 'Exercises')}</div>`).join('');
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)).replace(/^(\S+)\s+Options$/i, '$1'))}</h1>${sub && !grouped?.groups.some(g => g.title === 'Options') ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
-    ${grouped ? `${rulesHTML(topRules)}${body}`
+    ${grouped ? `${rulesHTML(topRules, HOME_TAB.test(x.name))}${body}`
       : `${rulesHTML([...home, ...(isWarm ? [] : x.sections.flatMap(sec => sec.rows.filter(isRuleRow)).map(r => ({ label: r[0].t, text: r.slice(1).map(c => c.t).filter(Boolean).join(' · ').replace(/\s*;\s*/g, ' · ').replace(/\.$/, '').replace(/ · ([a-z])/g, (m, c) => ' · ' + c.toUpperCase()) })))])}<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
   </div>`;
 
   fitOneLine();}
 // Planning rules (weekly rhythm, long-term target) share one block; safety rules (symptoms, pain) get their own caution box below.
-function rulesHTML(rules) {
+// Roadmap-style tabs fold every rule into a dropdown; elsewhere planning rules stay open and only safety rules fold.
+function rulesHTML(rules, foldAll = false) {
   const warn = r => /symptom|pain|caution|safety|injur|stop if|recovery rule/i.test(r.label);
   const drop = (r, pre = '') => `<details class="rdrop"><summary><span class="focus-h">${pre}${esc(titleCase(r.label))}</span></summary><p>${esc(r.text)}</p></details>`;
   const plan = rules.filter(r => !warn(r)), safe = rules.filter(warn);
+  if (foldAll && plan.length) return `<div class="rules together folded">${plan.map(r => drop(r)).join('')}</div>` + safe.map(r => `<div class="caution" role="note">${drop(r, '⚠︎ ')}</div>`).join('');
   return (plan.length ? `<div class="rules together">${plan.map(r => `<div class="rule"><p class="focus-h">${esc(titleCase(r.label))}</p><p>${esc(r.text)}</p></div>`).join('')}</div>` : '')
     + safe.map(r => `<div class="caution" role="note">${drop(r, '⚠︎ ')}</div>`).join('');
 }
