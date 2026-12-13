@@ -504,12 +504,19 @@ function itemText(cells, columns) {
 }
 
 /* ---------- plan (reference tabs) ---------- */
+// "WARM UPS — BETH" -> "WARM UPS": the client knows it's theirs
+function dropName(t) {
+  const first = String(state.name || '').trim().split(/\s+/)[0];
+  if (!first) return t;
+  const re = new RegExp('\\s*[—–-]\\s*' + first.replace(/[^\w]/g, '') + '\\s*$', 'i');
+  return String(t).replace(re, '');
+}
 function renderPlan() {
   state.draftKey = null;
   const P = state.program;
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.4rem"><p class="eyebrow">Your plan</p><h1>${esc(titleCase(P.title || 'Your plan'))}</h1>${P.subtitle ? `<p class="muted">${esc(P.subtitle)}</p>` : ''}</div>
-    ${P.extras.map(x => `<section class="card extra"><div class="stack" style="gap:.3rem;margin-bottom:.8rem"><h2>${esc(titleCase(x.title || x.name))}</h2>${x.subtitle ? `<p class="muted" style="font-size:.93rem">${esc(x.subtitle)}</p>` : ''}</div>
+    ${P.extras.map(x => `<section class="card extra"><div class="stack" style="gap:.3rem;margin-bottom:.8rem"><h2>${esc(titleCase(dropName(x.title || x.name)))}</h2>${x.subtitle ? `<p class="muted" style="font-size:.93rem">${esc(x.subtitle)}</p>` : ''}</div>
       ${x.sections.map(s => `<div class="sec">${s.label ? `<h3>${esc(titleCase(s.label))}</h3>` : ''}${s.rows.map(r => `<div class="item">${itemText(r, x.columns)}</div>`).join('')}</div>`).join('')}
     </section>`).join('') || '<p class="muted">Nothing else in your plan yet.</p>'}
   </div>`;
