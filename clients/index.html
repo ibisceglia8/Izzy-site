@@ -762,9 +762,17 @@ function toISODate(t) {
   const d = new Date(t); if (isNaN(d)) return '';
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
+// Carries record both time and distance; they share the sheet's reps/time cell.
+function carryInputs(it, h, k, label) {
+  const cell = it.cells[k]; if (!cell) return '';
+  const [time = '', dist = ''] = String(cell.t || '').split(/\s*\/\s*/);
+  const box = (part, lab, v, ph) => `<label class="f">${esc(lab)}<input type="text" data-r="${cell.r}" data-c="${cell.c}" data-part="${part}" aria-label="${esc(it.label + ' · ' + lab)}" value="${esc(v)}" placeholder="${ph}"></label>`;
+  const t = label(h.t);
+  return box(0, t, time, 'e.g. 40 sec') + box(1, t.replace('Time', 'Distance').replace('time', 'distance'), dist, 'e.g. 30 yd');
+}
 function renderMeasure(x) {
   state.draftKey = null;
-  const a = document.activeElement, keep = a && a.dataset && a.dataset.r ? `[data-r="${a.dataset.r}"][data-c="${a.dataset.c}"]` : null;
+  const a = document.activeElement, keep = a && a.dataset && a.dataset.r ? `[data-r="${a.dataset.r}"][data-c="${a.dataset.c}"]${a.dataset.part ? `[data-part="${a.dataset.part}"]` : ''}` : null;
   const openK = new Set([...app.querySelectorAll('.mpage details[open][data-k]')].map(d => d.dataset.k));
   const M = parseMeasure(x);
   if (!M.checks.length && !M.records.length && !M.logs.length) return false;
@@ -818,7 +826,7 @@ function renderMeasure(x) {
       const timed = /carry|hold|plank|hang|walk|march/i.test(it.label);
       const label = t => (atBase ? t.replace(/^baseline\s+/i, '') : t.replace(/^current\s+/i, '')).replace(/reps\s*\/\s*time/i, timed ? 'time' : 'reps').replace(/^best\s+(load|weight)/i, '$1').replace(/^./, c => c.toUpperCase());
       return `<details class="drop" data-k="${esc(s.title + '|' + it.label)}"><summary><span class="mname">${esc(it.label)}</span><span class="cnt">${esc(summary)}</span></summary>
-        <div class="drop-body mgrid">${!atBase && base ? `<p class="muted wide mref">Starting point: ${esc(base)}</p>` : ''}${show.map(({ h, k }) => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(label(h.t))}${inputFor(it.cells[k], h.t, { aria: it.label + ' · ' + label(h.t), ph: /reps\s*\/\s*time/i.test(h.t) && timed ? 'e.g. 40 sec' : undefined })}</label>`).join('')}</div></details>`;
+        <div class="drop-body mgrid">${!atBase && base ? `<p class="muted wide mref">Starting point: ${esc(base)}</p>` : ''}${show.map(({ h, k }) => /reps\s*\/\s*time/i.test(h.t) && timed ? carryInputs(it, h, k, label) : `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(label(h.t))}${inputFor(it.cells[k], h.t, { aria: it.label + ' · ' + label(h.t) })}</label>`).join('')}</div></details>`;
     }).join('')}</details>`).join('');
   const logCards = M.logs.map((s, li) => `<section class="card mcard"><div class="mhead"><h3>${esc(s.title)}</h3><button class="btn small ghost" data-addrec="${li}">+ Add</button></div>
     <form class="mform" data-log="${li}" hidden>${s.heads.map(h => `<label class="f ${/note/i.test(h.t) ? 'wide' : ''}">${esc(h.t)}<input type="text" name="${h.i}" ${/date/i.test(h.t) ? `value="${new Date().toLocaleDateString(undefined, { month: 'numeric', day: 'numeric', year: 'numeric' })}"` : ''}></label>`).join('')}
@@ -859,7 +867,10 @@ function logLine(s, r) {
 }
 function gridCell(x, r, c) { for (const row of x.grid) for (const cell of row) if (cell.r === r && cell.c === c) return cell; return null; }
 async function saveCell(x, el) {
-  const r = +el.dataset.r, c = +el.dataset.c, v = el.value.trim(), st = $('#mStatus');
+  const r = +el.dataset.r, c = +el.dataset.c, st = $('#mStatus');
+  // a carry keeps time and distance together in one sheet cell: "40 sec / 30 yd"
+  const parts = el.dataset.part ? [...app.querySelectorAll(`[data-r="${r}"][data-c="${c}"][data-part]`)].map(e => e.value.trim()) : null;
+  const v = parts ? (parts[1] ? parts[0] + ' / ' + parts[1] : parts[0]) : el.value.trim();
   const cell = gridCell(x, r, c); if (!cell || cell.t === v) return;
   el.classList.remove('saved'); el.classList.add('saving');
   try {
