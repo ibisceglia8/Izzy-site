@@ -806,7 +806,7 @@ function renderMeasure(x) {
       const base = pair(get(/baseline load/i), get(/baseline reps/i)), best = pair(get(/best load/i), get(/best reps/i));
       // Baseline check-in asks only for the starting numbers; later check-ins ask for current bests, PR date and notes.
       const atBase = i === 0 && cols.length > 0 && s.heads.some(h => /baseline/i.test(h.t));
-      const show = s.heads.map((h, k) => ({ h, k })).filter(({ h }) => atBase ? /baseline/i.test(h.t) : !/baseline/i.test(h.t) || !s.heads.some(x => /baseline/i.test(x.t)));
+      const show = s.heads.map((h, k) => ({ h, k })).filter(({ h }) => !/note/i.test(h.t)).filter(({ h }) => atBase ? /baseline/i.test(h.t) : !/baseline/i.test(h.t) || !s.heads.some(x => /baseline/i.test(x.t)));
       const summary = atBase ? (base ? `Start ${base}` : 'Add starting numbers') : best ? `Best ${best}` : base ? `Start ${base}` : 'Add your numbers';
       // Carries and holds are timed; every other lift is recorded in reps.
       const timed = /carry|hold|plank|hang|walk|march/i.test(it.label);
