@@ -17,18 +17,18 @@
 /* Same palette, type and feel as the main site (index.html). */
 :root{
   --cream:#F6F3EC; --paper:#FFFDF8; --sage:#9AAA8E; --sage-soft:#DCE3D3; --moss:#4F5E47; --ink:#1D201B;
-  --muted:#5F665A; --line:#DAD9CC; --focus:#4F5E47; --on-moss:#FFFDF8; --ok:#3F6B3A;
+  --muted:#5F665A; --line:#DAD9CC; --focus:#4F5E47; --on-moss:#FFFDF8; --ok:#3F6B3A; --warn:#9A5B35;
   --f-display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --f-body:"Jost","Avenir Next","Segoe UI",system-ui,sans-serif;
   --radius:4px; --max:760px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --cream:#161A15; --paper:#1E231C; --sage:#A9B99C; --sage-soft:#2A3227; --moss:#B9C9AB; --ink:#EEEDE6;
-  --muted:#A8AE9F; --line:#343B31; --focus:#C8D6BB; --on-moss:#161A15; --ok:#A3BE93; color-scheme:dark;
+  --muted:#A8AE9F; --line:#343B31; --focus:#C8D6BB; --on-moss:#161A15; --ok:#A3BE93; --warn:#D9A27E; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --cream:#161A15; --paper:#1E231C; --sage:#A9B99C; --sage-soft:#2A3227; --moss:#B9C9AB; --ink:#EEEDE6;
-  --muted:#A8AE9F; --line:#343B31; --focus:#C8D6BB; --on-moss:#161A15; --ok:#A3BE93; color-scheme:dark;
+  --muted:#A8AE9F; --line:#343B31; --focus:#C8D6BB; --on-moss:#161A15; --ok:#A3BE93; --warn:#D9A27E; color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -189,6 +189,11 @@ details>summary::-webkit-details-marker{display:none}
 .rules{display:grid;gap:.8rem}
 .rule{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;display:grid;gap:.15rem}
 .rule p:not(.focus-h){font-size:.93rem;line-height:1.5}
+.rules.together{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;gap:.7rem}
+.rules.together .rule{border:0;padding:0}
+.caution{border:1px solid var(--warn);border-radius:var(--radius);padding:.75rem .9rem;display:grid;gap:.2rem}
+.caution .focus-h{color:var(--warn)}
+.caution p:not(.focus-h){font-size:.93rem;line-height:1.5}
 .kind{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:.7rem}
 .kind:first-child{margin-top:0}
 .drop{border-top:1px solid var(--line)}
@@ -583,9 +588,17 @@ function renderExtra(x) {
     : x.sections.map(sec => `<div class="sec">${sec.label ? `<h3>${esc(titleCase(sec.label))}</h3>` : ''}${drillsHTML(sec.rows, x.columns, 'div')}</div>`).join('');
   app.innerHTML = `<div class="stack">
     <div class="stack" style="gap:.35rem"><h1>${esc(x.layout === 'grid' ? titleCase(x.name.trim()) : titleCase(dropName(x.title || x.name)))}</h1>${sub ? `<p class="muted" style="font-size:.95rem">${esc(sub)}</p>` : ''}</div>
-    ${grouped ? `${grouped.rules.length ? `<div class="rules">${grouped.rules.map(r => `<div class="rule"><p class="focus-h">${esc(titleCase(r.label))}</p><p>${esc(r.text)}</p></div>`).join('')}</div>` : ''}${body}`
+    ${grouped ? `${rulesHTML(grouped.rules)}${body}`
       : `<section class="card extra">${body || '<p class="muted">Nothing here yet.</p>'}</section>`}
   </div>`;
+}
+// Planning rules (weekly rhythm, long-term target) share one block; safety rules (symptoms, pain) get their own caution box below.
+function rulesHTML(rules) {
+  const warn = r => /symptom|pain|caution|safety|injur|stop if/i.test(r.label);
+  const rule = r => `<div class="rule"><p class="focus-h">${esc(titleCase(r.label))}</p><p>${esc(r.text)}</p></div>`;
+  const plan = rules.filter(r => !warn(r)), safe = rules.filter(warn);
+  return (plan.length ? `<div class="rules together">${plan.map(rule).join('')}</div>` : '')
+    + safe.map(r => `<div class="caution" role="note"><p class="focus-h">⚠︎ ${esc(titleCase(r.label))}</p><p>${esc(r.text)}</p></div>`).join('');
 }
 // Cardio-style options: any cell starting "Optional" puts the option under Optional, the rest are Base.
 function optionsHTML(rows, columns) {
