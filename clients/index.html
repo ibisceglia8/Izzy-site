@@ -193,11 +193,12 @@ details>summary::-webkit-details-marker{display:none}
 .rules.together{border-left:2px solid var(--sage);padding:.1rem 0 .1rem .85rem;gap:.7rem}
 .rules.together .rule{border:0;padding:0}
 .caution{border:1px solid var(--warn);border-radius:var(--radius);padding:0 .9rem}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.4rem,1fr));gap:.5rem}
-.tile{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:.75rem .85rem;display:grid;gap:.2rem;min-width:0}
-.tile-v{font-family:var(--f-display);font-size:1.45rem;line-height:1.1}
-.tile .focus-h{font-size:.62rem}
-.tile-v small{font-family:var(--f-body);font-size:.8rem;color:var(--muted)}
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:.55rem .2rem}
+.tile{display:grid;gap:.1rem;text-align:center;min-width:0;padding:0 .2rem;border-left:1px solid var(--line)}
+.tile:first-child{border-left:0}
+.tile-v{font-family:var(--f-display);font-size:1.15rem;line-height:1.1;white-space:nowrap}
+.tile-v small{font-family:var(--f-body);font-size:.62rem;color:var(--muted);margin-left:.15em}
+.tile-l{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .mchips{display:flex;gap:.4rem;overflow-x:auto;scrollbar-width:none;margin:0 -1rem;padding:0 1rem}
 .mchips::-webkit-scrollbar{display:none}
 .mchips button{flex:none;font:inherit;font-size:.85rem;padding:.45rem .85rem;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:.35rem}
@@ -221,8 +222,9 @@ details>summary::-webkit-details-marker{display:none}
 .mnote textarea{min-height:3.2rem}
 .calc{font-weight:500}
 .mchanges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-bottom:.4rem}
-.mchanges>div{background:var(--sage-soft);border-radius:var(--radius);padding:.5rem .6rem}
-.mchanges p:not(.focus-h){font-family:var(--f-display);font-size:1.25rem}
+.mchanges>div{background:var(--sage-soft);border-radius:var(--radius);padding:.35rem .55rem;display:flex;justify-content:space-between;align-items:baseline;gap:.3rem}
+.mchanges p:not(.focus-h){font-family:var(--f-display);font-size:1.05rem}
+.mchanges .focus-h{font-size:.58rem}
 input.saving{opacity:.6}
 input.saved,textarea.saved{border-color:var(--ok)}
 .mname{font-family:var(--f-body);font-size:1rem}
@@ -759,7 +761,8 @@ function renderMeasure(x) {
   const sub = M.sub.split(/\s*•\s*/).filter(t => t && !/light cells|enter values/i.test(t)).join(' · ');
   const tiles = M.overview.map(o => {
     const v = overviewValue(M, o), u = unitOf(o.label);
-    return `<div class="tile"><p class="focus-h">${esc(u.name)}</p><p class="tile-v">${esc(v || '—')}${v && u.unit ? `<small> ${esc(u.unit)}</small>` : ''}</p></div>`;
+    const short = /start/i.test(u.name) ? 'Start' : /latest|current/i.test(u.name) ? 'Latest' : /change/i.test(u.name) ? 'Change' : /\bprs?\b/i.test(u.name) ? 'PRs' : /workout/i.test(u.name) ? 'Workouts' : u.name;
+    return `<div class="tile" title="${esc(o.label)}"><p class="tile-v">${esc(v || '—')}${v && u.unit ? `<small>${esc(u.unit)}</small>` : ''}</p><p class="tile-l">${esc(short)}</p></div>`;
   }).join('');
   const checkCards = M.checks.map(s => {
     const dateRow = s.rows.find(r => /^date$/i.test(r.label));
