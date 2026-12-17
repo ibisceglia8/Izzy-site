@@ -530,6 +530,11 @@ table.sched tr:last-child td{border-bottom:0}
 .callout{display:grid;gap:.6rem;padding:1.3rem 1.4rem;border:1px dashed var(--sage);border-radius:var(--radius);background:color-mix(in srgb,var(--sage-soft) 45%,transparent)}
 .callout p{font-weight:300}
 
+/* Art Shop link on Home (both sites) */
+.art-box{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1rem,3vw,1.6rem);align-items:center;padding:clamp(1rem,3vw,1.4rem);background:var(--paper);border-radius:var(--radius);border-top:3px solid var(--sage)}
+.art-box img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 25%;border-radius:var(--radius)}
+.art-box .art-copy{display:grid;gap:.6rem;align-content:center}.art-box h3{margin:0}.art-box p{margin:0;font-weight:300}
+@media (max-width:640px){.art-box{grid-template-columns:1fr}}
 /* shop */
 .product .ph{aspect-ratio:4/5}
 .product .price{font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -558,6 +563,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         <div class="dd-menu"><a href="#classes">Weekly classes</a><a href="#runs">Run club</a><a href="#retreats">Retreats</a></div></div>
       <div class="dd"><button type="button" class="dd-btn" aria-expanded="false">More</button>
         <div class="dd-menu"><a href="#newsletter">Newsletter</a><a href="#shop">Shop</a><a href="#gallery">Gallery</a><a href="#faq">FAQ</a></div></div>
+      <a href="https://shop.izzybisceglia.com">Art Shop</a>
       <a href="#contact">Contact</a>
       <button type="button" class="nav-share share-site">Share this site ↗</button>
       <a class="btn small" href="#coaching" data-consult>Book a consult</a>
@@ -597,7 +603,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
 
       <nav class="m-more" aria-label="More on this site">
         <span class="eyebrow">Explore more</span>
-        <div><a href="#runs">Run club</a><a href="#retreats">Retreats</a><a href="#shop">Shop</a><a href="#gallery">Gallery</a><a href="https://www.instagram.com/_izzyinmotion_/" target="_blank" rel="noopener">Instagram</a></div>
+        <div><a href="#runs">Run club</a><a href="#retreats">Retreats</a><a href="#shop">Shop</a><a href="#gallery">Gallery</a><a href="https://shop.izzybisceglia.com">Art Shop</a><a href="https://www.instagram.com/_izzyinmotion_/" target="_blank" rel="noopener">Instagram</a></div>
       </nav>
 
       <div class="feed-head m-skip"><h2>Run club</h2><a href="#runs">Upcoming runs →</a></div>
@@ -668,6 +674,16 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
           <form class="nl-form" action="https://bfbf1f3e.sibforms.com/serve/MUIFAFzueyCnIevxEx-43kv6GnrqcuQNXdAuN9auXdHM_NaTNxCJIt6MVQ2uxKD-rn6VtxoXcN8VNCAmqJ22ryyqnaAL4jCBul4mMQ2wEikJSMON38wNQ3L-OWHA2r4VhSboKOOtND6bJnD5X9hT3NOdI3hw50Uc_jM3IsVHt2QfbhqTztL_X34ne_JPv8GtZQBF8T256XENQPRg6g==" method="post" target="_blank" data-nl><input type="text" name="email_address_check" value="" hidden tabindex="-1" autocomplete="off"><input type="hidden" name="locale" value="en"><label class="sr-only" for="nl-home">Email address</label><input type="email" name="EMAIL" id="nl-home" placeholder="you@email.com" required autocomplete="email"><button class="btn" type="submit">Email me each letter</button><p class="nl-done" role="status" hidden>Thanks for signing up! The next Izzy in Motion letter will come straight to your inbox.</p><p class="nl-or">Prefer the Substack app? <a href="https://izzyinmotion.substack.com/subscribe" target="_blank" rel="noopener" data-substack-pop>Subscribe on Substack</a></p></form>
           <p style="font-size:.85rem;color:var(--muted);margin:0">Free, and you can unsubscribe anytime.</p>
           </div>
+        </div>
+      </section>
+
+      <section class="art-box" aria-labelledby="artHead">
+        <a href="https://shop.izzybisceglia.com" tabindex="-1" aria-hidden="true"><img src="img/made-painting.webp" alt="" loading="lazy"></a>
+        <div class="art-copy">
+          <span class="eyebrow">Watercolor art by Izzy</span>
+          <h3 id="artHead">Plants and flowers, doing yoga</h3>
+          <p>When I'm not coaching, I paint. Find art prints and one-of-a-kind original watercolors in my Art Shop.</p>
+          <a class="btn small" href="https://shop.izzybisceglia.com" style="width:fit-content">Visit the Art Shop →</a>
         </div>
       </section>
 
@@ -1152,7 +1168,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         <h2 id="madeHead">Handmade, small batch</h2>
         <p style="color:var(--muted);font-weight:300;max-width:62ch">Original art, Izzy in Motion merch and wellness blends I make myself. Tap Notify me on anything you'd like and it's added to the list below. Leave your email there and I'll let you know when it's ready.</p>
       </div>
-      <div><h3 style="margin-bottom:.4rem">Artwork</h3><p style="color:var(--muted);font-weight:300;margin:0 0 1rem;max-width:62ch">A peek at what I'm working on: yoga poses drawn as plants, in ink and watercolor.</p>
+      <div><h3 style="margin-bottom:.4rem">Artwork</h3><p style="color:var(--muted);font-weight:300;margin:0 0 1rem;max-width:62ch">A peek at what I'm working on: yoga poses drawn as plants, in ink and watercolor. Prints and originals are in the <a href="https://shop.izzybisceglia.com">Art Shop →</a></p>
         <div class="cards" id="shopArt"></div></div>
       <div><h3 style="margin-bottom:1rem">Merch</h3><div class="cards" id="shopMerch"></div></div>
       <div><h3 style="margin-bottom:1rem">Wellness &amp; essential oils</h3><div class="cards" id="shopOils"></div></div>
@@ -1273,7 +1289,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <a class="doodle foot" href="#shop" title="Izzy's artwork: visit the shop" aria-label="A rose dancing, from Izzy's artwork. Visit the shop"><img src="img/doodle-rose.webp" alt="" loading="lazy"></a>
     </div>
     <div><h4 style="font-family:var(--f-body);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin-bottom:.8rem">Explore</h4>
-      <ul><li><a href="#story">My Story</a></li><li><a href="#newsletter">Newsletter</a></li><li><a href="#classes">Classes</a></li><li><a href="#coaching">Coaching</a></li><li><a href="#nutrition">Nutrition</a></li><li><a href="#teams">Team sessions</a></li><li><a href="#retreats">Retreats</a></li><li><a href="#runs">Run Club</a></li><li><a href="#shop">Shop</a></li><li><a href="#gallery">Gallery</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <ul><li><a href="#story">My Story</a></li><li><a href="#newsletter">Newsletter</a></li><li><a href="#classes">Classes</a></li><li><a href="#coaching">Coaching</a></li><li><a href="#nutrition">Nutrition</a></li><li><a href="#teams">Team sessions</a></li><li><a href="#retreats">Retreats</a></li><li><a href="#runs">Run Club</a></li><li><a href="#shop">Shop</a></li><li><a href="#gallery">Gallery</a></li><li><a href="https://shop.izzybisceglia.com">Art Shop</a></li><li><a href="#faq">FAQ</a></li></ul></div>
     <div><h4 style="font-family:var(--f-body);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;margin-bottom:.8rem">Follow</h4>
       <ul class="social-list" id="socialFoot"></ul>
       <p style="margin-top:1rem"><a href="#contact">Contact me →</a></p>
