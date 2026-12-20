@@ -40,7 +40,7 @@ def lit(old, new="", count=1):
 lit('<meta name="robots" content="noindex, nofollow">', '<meta name="robots" content="index, follow, max-image-preview:large">')
 # The artifact keeps its own title (the artifact server sets it); the site's title leads with Izzy's name for search.
 cut(r"<title>.*?</title>", "<title>Bisceglia Performance &amp; Wellness</title>" if ARTIFACT else
-    "<title>Izzy Bisceglia · Personal Trainer, Yoga &amp; Pilates in Albany, NY</title>")
+    "<title>Izzy Bisceglia · Trainer, Yoga &amp; Pilates in Albany, NY</title>")
 
 # ---------- CSS only used by the shop and run club ----------
 cut(r"\.chips\{.*?\.disclosure\{[^\n]*\n")
