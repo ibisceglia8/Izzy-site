@@ -9,10 +9,10 @@ jobs:
   gallery:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install --no-save sharp@0.33.5
       - run: node scripts/update-gallery.mjs
         env:
