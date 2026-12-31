@@ -34,5 +34,5 @@ jobs:
           git config user.email "substack-bot@users.noreply.github.com"
           git add posts.json newsletter-sent.json 2>/dev/null || git add posts.json
           git commit -m "Import new posts from Substack"
-          git pull --rebase origin main
-          git push
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1
