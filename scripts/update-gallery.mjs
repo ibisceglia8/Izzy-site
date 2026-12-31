@@ -75,19 +75,23 @@ for (let i = 0; i < fresh.length; i += 25) {
 
 await fs.mkdir("gallery", { recursive: true });
 const used = new Set((await fs.readdir("gallery")).map(f => f.replace(/\.webp$/, "")));
-let n = 0;
 for (const p of fresh) {
   const d = p.derivatives || {};
   const keys = Object.keys(d).filter(k => /^\d+$/.test(k)).sort((a, b) => a - b);
   const pick = keys.find(k => +k >= 1000) || keys.at(-1);
   const it = pick && items[d[pick].checksum];
   if (!it) { console.warn("no url for", p.photoGuid); continue; }
-  const r = await fetch(`https://${it.url_location}${it.url_path}`);
-  if (!r.ok) { console.warn("download failed", p.photoGuid, r.status); continue; }
-  const buf = Buffer.from(await r.arrayBuffer());
-  let name; do { name = "a" + p.photoGuid.slice(0, 8).toLowerCase() + (n ? n : ""); n++; } while (used.has(name)); n = 0; used.add(name);
-  const out = await sharp(buf).rotate().resize(MAX_SIDE, MAX_SIDE, { fit: "inside", withoutEnlargement: true }).webp({ quality: 78 }).toBuffer({ resolveWithObject: true });
-  await fs.writeFile(`gallery/${name}.webp`, out.data);
+  // One bad photo is skipped (and tried again tomorrow) instead of stopping the whole sync.
+  let out, name;
+  try {
+    const r = await fetch(`https://${it.url_location}${it.url_path}`);
+    if (!r.ok) { console.warn("download failed", p.photoGuid, r.status); continue; }
+    out = await sharp(Buffer.from(await r.arrayBuffer())).rotate().resize(MAX_SIDE, MAX_SIDE, { fit: "inside", withoutEnlargement: true }).webp({ quality: 78 }).toBuffer({ resolveWithObject: true });
+    const base = "a" + p.photoGuid.slice(0, 8).toLowerCase();
+    name = base; for (let n = 1; used.has(name); n++) name = base + "-" + n;
+    used.add(name);
+    await fs.writeFile(`gallery/${name}.webp`, out.data);
+  } catch (e) { console.warn("skipped", p.photoGuid, e.message); continue; }
   const date = (p.dateCreated || "").slice(0, 10);
   const label = date && !date.startsWith("1980") ? `${MONTHS[+date.slice(5, 7) - 1]} ${date.slice(0, 4)}` : "";
   gallery.photos.push({ src: `gallery/${name}.webp`, w: out.info.width, h: out.info.height,
