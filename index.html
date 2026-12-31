@@ -1317,17 +1317,21 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       const fields=formFields(f), em=f.querySelector('input[type="email"]');
       const body=Object.assign({_subject:"Website: "+(SUBJECTS[f.dataset.form]||"New message"),_template:"table",_captcha:"false",Form:SUBJECTS[f.dataset.form]||f.dataset.form},fields);
       if(em&&em.value) body._replyto=em.value;
+      // FormSubmit is sometimes down or very slow: stop waiting after 20 seconds and offer the ready-written email below.
+      const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),20000);
       try{
-        const r=await fetch("https://formsubmit.co/ajax/"+IZZY_EMAIL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});
+        const r=await fetch("https://formsubmit.co/ajax/"+IZZY_EMAIL,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});
         const j=await r.json().catch(()=>({}));
         if(!r.ok||String(j.success)!=="true") throw new Error(j.message||"Send failed");
         const [h,p]=THANKS[f.dataset.form];
         f.replaceWith(el("div","thanks",'<h3>'+h+'</h3><p>'+p+'</p>'));
       }catch(err){
         btn.disabled=false; btn.textContent=label;
-        const m=el("p","form-error",'Sorry, that didn\'t go through. Please try again, or email me at <a href="mailto:'+IZZY_EMAIL+'">'+IZZY_EMAIL+'</a>.');
+        const text=Object.entries(fields).map(([k,v])=>k+": "+v).join("\n");
+        const mail="mailto:"+IZZY_EMAIL+"?subject="+encodeURIComponent(SUBJECTS[f.dataset.form]||"New message")+"&body="+encodeURIComponent("Hi Izzy,\n\n"+text+"\n");
+        const m=el("div","form-error",'<p style="margin:0 0 .8rem">Sorry, the form couldn\'t confirm your request went through. You can send me the same answers by email instead:</p><a class="btn" href="'+esc(mail)+'">Email it to Izzy</a><p style="margin:.8rem 0 0">Your email app opens with everything filled in; just press send. If it doesn\'t open, write to '+IZZY_EMAIL+' or <a href="https://ig.me/m/_izzyinmotion_" target="_blank" rel="noopener">message me on Instagram</a>.</p>');
         m.setAttribute("role","alert"); m.style.cssText="margin:0;font-size:.9rem;color:#8a3b2e"; btn.after(m);
-      }
+      }finally{ clearTimeout(timer); }
     });
   });
 
