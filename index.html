@@ -1278,7 +1278,9 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     teams:["Thanks, coach!","I'll be in touch about dates, focus and pricing for your team."],
     contact:["Thanks for reaching out!","I'll get back to you soon, usually within two days."]
   };
-  // Every form emails Izzy through FormSubmit (formsubmit.co). Change the address here if it ever changes.
+  // Every form emails Izzy through Web3Forms (web3forms.com). The key is public by design; the address that gets
+  // the requests is set in the Web3Forms account. IZZY_EMAIL is only for the "email me instead" links.
+  const FORM_KEY = "d838b773-283a-4b8d-a819-96c9c9c9e2d7";
   const IZZY_EMAIL = ["ibisceglia8","gmail.com"].join("@");
   const SUBJECTS = {coaching:"Complimentary 60-minute consult request",teams:"Team session inquiry",contact:"New message"};
   const ce=$("#contactEmail"); if(ce){ ce.href="mailto:"+IZZY_EMAIL; ce.textContent=IZZY_EMAIL; }
@@ -1315,12 +1317,12 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       }
       btn.disabled=true; btn.textContent="Sending…";
       const fields=formFields(f), em=f.querySelector('input[type="email"]');
-      const body=Object.assign({_subject:"Website: "+(SUBJECTS[f.dataset.form]||"New message"),_template:"table",_captcha:"false",Form:SUBJECTS[f.dataset.form]||f.dataset.form},fields);
-      if(em&&em.value) body._replyto=em.value;
-      // FormSubmit is sometimes down or very slow: stop waiting after 20 seconds and offer the ready-written email below.
+      const body=Object.assign({access_key:FORM_KEY,from_name:"Izzy website",subject:"Website: "+(SUBJECTS[f.dataset.form]||"New message"),Form:SUBJECTS[f.dataset.form]||f.dataset.form},fields);
+      if(em&&em.value) body.replyto=em.value.trim();
+      // If the form service is down or very slow, stop waiting after 20 seconds and offer the ready-written email below.
       const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),20000);
       try{
-        const r=await fetch("https://formsubmit.co/ajax/"+IZZY_EMAIL,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});
+        const r=await fetch("https://api.web3forms.com/submit",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)});
         const j=await r.json().catch(()=>({}));
         if(!r.ok||String(j.success)!=="true") throw new Error(j.message||"Send failed");
         const [h,p]=THANKS[f.dataset.form];
