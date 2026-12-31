@@ -1347,11 +1347,16 @@ fieldset,.cal-head>div,.contact-ways,.contact-ways>*{min-width:0}
     });
     return d;
   }
+  // Catch addresses with the ending missing (name@gmail), which browsers accept but nobody can reply to.
+  document.querySelectorAll('input[type="email"]').forEach(x=>{ x.pattern="[^@\\s]+@[^@\\s]+\\.[^@\\s]+"; x.title="Your full email address, like name@example.com"; });
   document.querySelectorAll("form[data-form]").forEach(f=>{
     const hp=el("input"); hp.type="text"; hp.name="_honey"; hp.tabIndex=-1; hp.autocomplete="off"; hp.setAttribute("aria-hidden","true"); hp.style.cssText="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"; f.appendChild(hp);
     f.addEventListener("submit",async e=>{
       e.preventDefault();
       if(hp.value) return;
+      // A name made only of spaces passes the browser's "required" check, so trim first and check again.
+      f.querySelectorAll("input[required]").forEach(x=>{ x.value=x.value.trim(); });
+      if(!f.reportValidity()) return;
       const btn=f.querySelector('button[type="submit"]'), label=btn.textContent;
       const old=f.querySelector(".form-error"); if(old) old.remove();
       const cap=f.querySelector("[data-captcha]");
