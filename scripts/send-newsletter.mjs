@@ -50,6 +50,16 @@ if (KEY) {
   } catch (e) { console.error("Sender check failed: " + e.message); }
 }
 
+// The newest Brevo campaigns. Used so a letter Brevo already sent is never sent twice, even if
+// saving newsletter-sent.json failed, and a draft whose send failed is reused, not duplicated.
+let campaigns = [];
+if (KEY) {
+  try {
+    campaigns = (await brevoGet("/emailCampaigns?limit=50&sort=desc&excludeHtmlContent=true")).campaigns || [];
+    console.log("Campaign lookup works: " + campaigns.length + " recent campaign(s).");
+  } catch (e) { console.error("Campaign lookup failed: " + e.message); }
+}
+
 const posts = (JSON.parse(await readFile(POSTS, "utf8")).posts || []).filter(p => p.slug && p.html);
 let sent = null;
 try { sent = JSON.parse(await readFile(SENT, "utf8")); } catch { /* first run */ }
@@ -93,7 +103,7 @@ async function brevo(path, body) {
 let failed = false;
 for (const p of fresh) {
   const campaign = {
-    name: "Izzy in Motion: " + p.title,
+    name: "Izzy in Motion: " + p.title + " (" + p.slug + ")",
     subject: p.title,
     ...(p.subtitle ? { previewText: p.subtitle } : {}),
     sender: { name: "Izzy Bisceglia", email: FROM },
@@ -103,7 +113,15 @@ for (const p of fresh) {
   };
   if (DRY) { console.log("[dry run] would email list " + LIST + ": " + p.title + " (" + campaign.htmlContent.length + " bytes)"); continue; }
   try {
-    const { id } = await brevo("/emailCampaigns", campaign);
+    const same = campaigns.filter(c => c.name === campaign.name);
+    if (same.some(c => ["sent", "queued", "in_process", "inProcess"].includes(c.status))) {
+      console.log("Already sent by Brevo, not sending again: " + p.title);
+      sent.sent.push(p.slug);
+      await writeFile(SENT, JSON.stringify(sent, null, 2) + "\n");
+      continue;
+    }
+    const draft = same.find(c => c.status === "draft");
+    const id = draft ? draft.id : (await brevo("/emailCampaigns", campaign)).id;
     await brevo("/emailCampaigns/" + id + "/sendNow", {});
     sent.sent.push(p.slug);
     await writeFile(SENT, JSON.stringify(sent, null, 2) + "\n");  // saved after each letter, so a later failure can't cause a resend
