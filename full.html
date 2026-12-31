@@ -1427,7 +1427,7 @@ fieldset,.cal-head>div,.contact-ways,.contact-ways>*{min-width:0}
   const evHtml=(c,full)=>{ const open=c.book&&c.en>albanyNow(), tag=open?'a':'div', attrs=open?' href="'+esc(c.book)+'" target="_blank" rel="noopener" title="Reserve"':'';
     return '<'+tag+attrs+' class="cal-ev '+kind(c.title)+'"><b>'+esc(full?fmtTime(c.dt):shortTime(c.dt))+'</b>'+esc(nice(c.title))+'</'+tag+'>'; };
   function calClasses(){ return SCHED.classes.map(c=>({...c,dt:parse(c.start),en:parse(c.end)})).sort((a,b)=>a.dt-b.dt); }
-  const noClass=d=>{ const n=albanyNow(); return d<new Date(n.getFullYear(),n.getMonth(),n.getDate())?"This day has passed.":"No classes this day."; };
+  const noClass=d=>{ const n=albanyNow(); return d<new Date(n.getFullYear(),n.getMonth(),n.getDate())?"This day has passed.":SCHED.classes.some(c=>parse(c.start)>=d)?"No classes this day.":"Classes for this day aren't posted yet."; };
   const calPhone=matchMedia("(max-width:760px)");
   function renderDay(all,d){
     const box=$("#calDay"), evs=all.filter(c=>c.dt.toDateString()===d.toDateString());
