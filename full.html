@@ -1375,7 +1375,7 @@ fieldset,.cal-head>div,.contact-ways,.contact-ways>*{min-width:0}
   // ---------- Newsletter letters, imported hourly from Substack into posts.json ----------
   let FEED={posts:[], loaded:false};
   const WELCOME_SLUG="welcome-to-izzy-in-motion";
-  const fmtDate = d => { const t=new Date(d); return isNaN(t)?"":t.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}); };
+  const fmtDate = d => { const t=new Date(d); return isNaN(t)?"":t.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"America/New_York"}); };
   function renderPost(slug){
     const p=FEED.posts.find(x=>x.slug===slug);
     if(!p) return null;
@@ -1470,14 +1470,19 @@ fieldset,.cal-head>div,.contact-ways,.contact-ways>*{min-width:0}
     const list=SCHED.classes.map(c=>({...c,dt:parse(c.start),en:parse(c.end)})).filter(c=>c.en>now).sort((a,b)=>a.dt-b.dt);
     renderCal();
     const up=new Date(SCHED.updated);
-    $("#schedUpdated").textContent="Pulled from the Best Fitness Albany schedule, last updated "+up.toLocaleDateString("en-US",{month:"long",day:"numeric"})+". Subs and holiday changes can still happen, so check the app before you head over.";
+    $("#schedUpdated").textContent="Pulled from the Best Fitness Albany schedule, last updated "+up.toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"America/New_York"})+". Subs and holiday changes can still happen, so check the app before you head over.";
     const nc=$("#nextClasses"); nc.innerHTML="";
     const today=now.toDateString(); const tmw=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).toDateString();
     if(!list.length) nc.innerHTML='<p style="margin:0;font-weight:300">New class times are on the way. The <a href="https://bestfitnessgyms.com/albany-ny-central/group-fitness/class-schedule/" target="_blank" rel="noopener">official Best Fitness schedule</a> always has the latest.</p>';
     list.slice(0,3).forEach(c=>{ const ds=c.dt.toDateString(); const when=ds===today?"Today":ds===tmw?"Tomorrow":fmtDay(c.dt); nc.insertAdjacentHTML("beforeend",'<div class="next-class"><small>'+esc(when)+' · '+esc(fmtTime(c.dt))+'</small><b>'+esc(nice(c.title))+'</b><small>Best Fitness · Central Ave</small></div>'); });
   }
   renderSchedule();
-  fetch("izzy-schedule.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.classes&&new Date(d.updated)>=new Date(SCHED.updated)){ SCHED=d; renderSchedule(); } }).catch(()=>{});
+  let schedAt=0, schedDay="";
+  function loadSchedule(){ schedAt=Date.now(); schedDay=albanyNow().toDateString();
+    fetch("izzy-schedule.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.classes&&new Date(d.updated)>=new Date(SCHED.updated)){ SCHED=d; renderSchedule(); } }).catch(()=>{}); }
+  loadSchedule();
+  // Phones keep tabs open for days. Coming back after 15 minutes refreshes "Today", "Tomorrow" and the class list.
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden||Date.now()-schedAt<9e5) return; if(albanyNow().toDateString()!==schedDay){ calMonth=0; calSel=null; } renderSchedule(); loadSchedule(); });
 
 
   const rl=$("#runList");
