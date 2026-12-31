@@ -26,7 +26,7 @@ const escText = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").repl
 // ---------- HTML clean-up ----------
 // Keeps the writing, headings, lists, quotes, links and photos. Drops Substack's buttons,
 // subscribe boxes, scripts and embeds so the post sits in the site's own design.
-const KEEP = new Set(["p","h1","h2","h3","h4","h5","h6","ul","ol","li","blockquote","em","i","strong","b","u","s","a","img","figure","figcaption","br","hr","sup","sub","code","pre","span"]);
+const KEEP = new Set(["p","h1","h2","h3","h4","h5","h6","ul","ol","li","blockquote","em","i","strong","b","u","s","a","img","figure","figcaption","br","hr","sup","sub","code","pre"]);
 const DROP_ALL = new Set(["script","style","form","button","svg","iframe","noscript","input","select","textarea","video","audio","object","embed","template"]);
 const DROP_CLASS = /subscription-widget|subscribe-widget|button-wrapper|image-link-expand|share-dialog|footnote-anchor-|captioned-button|digest-post-embed|embedded-post|poll-embed|tweet|youtube|instagram|install-substack|paywall/i;
 const VOID = new Set(["img","br","hr","input","source","meta","link","area","base","col","wbr","param","track","embed"]);
@@ -70,6 +70,9 @@ export function cleanHtml(html) {
       if (!selfClose) { stack.push({ name, dropping: true }); dropDepth++; }
       continue;
     }
+    // A YouTube video can't play inside the letter here or in the email, so link to it instead of losing it.
+    const yt = !dropDepth && /youtube-wrap/.test(cls) && /^youtube2-([\w-]{6,})$/.exec(attrOf(attrs, "id") || "");
+    if (yt) out.push('<p><a href="https://www.youtube.com/watch?v=' + yt[1] + '" target="_blank" rel="noopener">Watch the video on YouTube</a></p>');
     const dropping = DROP_ALL.has(name) || DROP_CLASS.test(cls);
     if (dropping) { if (!selfClose) { stack.push({ name, dropping: true }); dropDepth++; } continue; }
     if (dropDepth) { if (!selfClose) stack.push({ name }); continue; }
@@ -87,7 +90,6 @@ export function cleanHtml(html) {
         const w = attrOf(attrs, "width"), h = attrOf(attrs, "height");
         if (w && h && /^\d+$/.test(w) && /^\d+$/.test(h)) a += ' width="' + w + '" height="' + h + '"';
       }
-      if (name === "span") a = "";
       out.push("<" + name + a + ">");
     }
     if (!selfClose) stack.push({ name, kept });
@@ -97,7 +99,7 @@ export function cleanHtml(html) {
     // Same characters whichever way the feed was read (Substack sends &#8217;, rss2json sends ’), so posts don't flip-flop between runs.
     .replace(/&#(x[0-9a-f]+|\d+);/gi, (m, n) => { const c = n[0].toLowerCase() === "x" ? parseInt(n.slice(1), 16) : +n; return [38, 60, 62, 34].includes(c) ? m : String.fromCodePoint(c); })
     .replace(/&nbsp;/g, "\u00a0")
-    .replace(/<span>([\s\S]*?)<\/span>/g, "$1")
+    .replace(/<a>([\s\S]*?)<\/a>/g, "$1")   // links that lost their address (footnote numbers, unsafe links) become plain text
     .replace(/<(p|h\d|figure|li|a|strong|em|b|i)(\s[^>]*)?>\s*<\/\1>/g, m => /<img/.test(m) ? m : "")
     .replace(/<a\b[^>]*>\s*(<img[^>]*>)\s*<\/a>/g, "$1")   // Substack wraps photos in links to the full-size image
     .replace(/\n{2,}/g, "\n").trim();

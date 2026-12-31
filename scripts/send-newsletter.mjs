@@ -95,7 +95,7 @@ for (const p of fresh) {
   const campaign = {
     name: "Izzy in Motion: " + p.title,
     subject: p.title,
-    previewText: p.subtitle || "",
+    ...(p.subtitle ? { previewText: p.subtitle } : {}),
     sender: { name: "Izzy Bisceglia", email: FROM },
     replyTo: FROM,
     recipients: { listIds: [LIST] },
@@ -106,11 +106,11 @@ for (const p of fresh) {
     const { id } = await brevo("/emailCampaigns", campaign);
     await brevo("/emailCampaigns/" + id + "/sendNow", {});
     sent.sent.push(p.slug);
+    await writeFile(SENT, JSON.stringify(sent, null, 2) + "\n");  // saved after each letter, so a later failure can't cause a resend
     console.log("Emailed: " + p.title);
   } catch (e) {
     failed = true;
     console.error("Could not email " + p.title + ": " + e.message);
   }
 }
-if (!DRY) await writeFile(SENT, JSON.stringify(sent, null, 2) + "\n");
 if (failed) process.exit(1);

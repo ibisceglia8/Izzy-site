@@ -31,7 +31,7 @@ export function toClasses(events) {
   return events
     .filter(e => INSTRUCTOR.test(e.instructor_name || ""))
     .map(e => {
-      const book = ((e.btndata || "").match(/href='([^']+)'/) || [])[1];
+      const book = ((e.btndata || "").match(/href='([^']+)'/) || [])[1]?.replace(/&amp;/g, "&");
       return { title: e.title, start: e.start.slice(0, 16).replace(" ", "T"), end: e.end.slice(0, 16).replace(" ", "T"), ...(book ? { book } : {}) };
     })
     .sort((a, b) => a.start.localeCompare(b.start));
