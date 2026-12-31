@@ -525,8 +525,15 @@ footer.site a:hover{text-decoration:underline}
 footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
 @media (max-width:700px){footer.site .wrap{grid-template-columns:1fr}}
 .preview-note{font-size:.78rem;color:var(--muted)}
+/* page fixes: error text readable in dark mode, round footer sketch, menus */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .form-error{color:#EBA899!important}}
+:root[data-theme="dark"] .form-error{color:#EBA899!important}
+.doodle.foot{width:84px;aspect-ratio:1;display:grid;place-items:center}
+.doodle.foot img{width:100%;height:100%;min-height:0;object-fit:contain}
+@media (max-width:1180px){nav.main{max-height:calc(100vh - 6rem - env(safe-area-inset-top,0px));max-height:calc(100dvh - 6rem - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}}
+@media (min-width:1181px){.dd.shut:not(.open) .dd-menu{display:none}}
 </style>
-
+<noscript><style>[data-view="home"]{display:block}</style></noscript>
 
 <header class="site">
   <div class="wrap">
@@ -956,11 +963,11 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   <div class="wrap"><div class="gallery team">
     <figure class="ph photo g-a"><img src="img/team-beach.webp" alt="Izzy with the Tamarac girls soccer team on the beach after a restorative yoga session" loading="lazy" style="object-position:50% 40%"><span class="cap">Tamarac beach yoga</span></figure>
     <figure class="ph photo g-b"><img src="img/team-beach-yoga2.webp" alt="Tamarac players seated on yoga mats on the beach" loading="lazy" style="object-position:50% 60%"></figure>
-    <figure class="ph photo g-u tall"><video src="img/team-ualbany.mp4" poster="img/team-ualbany.webp" autoplay muted loop playsinline preload="metadata" aria-label="UAlbany women's soccer arriving for hot yoga recovery at Best Fitness" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%"></video><span class="cap">UAlbany soccer hot yoga</span></figure><figure class="ph photo g-k"><img src="img/team-ualbany-yoga.webp" alt="Izzy leading UAlbany women's soccer through a hot yoga class at Best Fitness" loading="lazy" style="object-position:50% 70%"></figure>
+    <figure class="ph photo g-u tall"><video src="img/team-ualbany.mp4" poster="img/team-ualbany.webp" muted loop playsinline preload="none" aria-label="UAlbany women's soccer arriving for hot yoga recovery at Best Fitness" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%"></video><span class="cap">UAlbany soccer hot yoga</span></figure><figure class="ph photo g-k"><img src="img/team-ualbany-yoga.webp" alt="Izzy leading UAlbany women's soccer through a hot yoga class at Best Fitness" loading="lazy" style="object-position:50% 70%"></figure>
     <figure class="ph photo g-c wide"><img src="img/team-beach-yoga.webp" alt="Izzy leading the Tamarac girls soccer team through restorative yoga on the beach" loading="lazy" style="object-position:50% 52%"></figure>
-    <figure class="ph photo g-d"><video src="img/team-drill1.mp4" poster="img/team-drill1.webp" autoplay muted loop playsinline preload="metadata" aria-label="Tamarac players working through a medicine ball drill in the gym" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%"></video><span class="cap">Tamarac strength &amp; conditioning</span></figure>
-    <figure class="ph photo g-e"><video src="img/team-drill2.mp4" poster="img/team-drill2.webp" autoplay muted loop playsinline preload="metadata" aria-label="Izzy leading Tamarac players through a squat and band drill" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%"></video></figure>
-    <figure class="ph photo g-f"><video src="img/team-stations.mp4" poster="img/team-stations.webp" autoplay muted loop playsinline preload="metadata" aria-label="Izzy leading Tamarac players through conditioning drills in the gym" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%"></video></figure>
+    <figure class="ph photo g-d"><video src="img/team-drill1.mp4" poster="img/team-drill1.webp" muted loop playsinline preload="none" aria-label="Tamarac players working through a medicine ball drill in the gym" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%"></video><span class="cap">Tamarac strength &amp; conditioning</span></figure>
+    <figure class="ph photo g-e"><video src="img/team-drill2.mp4" poster="img/team-drill2.webp" muted loop playsinline preload="none" aria-label="Izzy leading Tamarac players through a squat and band drill" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%"></video></figure>
+    <figure class="ph photo g-f"><video src="img/team-stations.mp4" poster="img/team-stations.webp" muted loop playsinline preload="none" aria-label="Izzy leading Tamarac players through conditioning drills in the gym" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%"></video></figure>
     <figure class="ph photo g-g"><img src="img/team-group.webp" alt="Izzy with the Tamarac Girls Varsity Soccer team in the gym" loading="lazy" style="object-position:50% 75%"></figure>
     <figure class="ph photo g-h"><img src="img/team-fueling.webp" alt="Tamarac players in the library for a talk on fueling as athletes" loading="lazy" style="object-position:50% 50%"><span class="cap">Fueling talk</span></figure>
     <figure class="ph photo g-i"><img src="img/team-fueling2.webp" alt="Izzy talking with Tamarac players in the library about fueling" loading="lazy" style="object-position:50% 50%"></figure>
@@ -1086,7 +1093,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       <p style="margin-top:1rem"><a href="#contact">Contact me →</a></p>
       <p style="margin-top:1rem"><button type="button" class="btn small ghost share-site">Share this site ↗</button></p></div>
   </div>
-  <div class="wrap" style="margin-top:2rem"><p style="font-size:.8rem">© 2026 Izzy Bisceglia · Studio photos by <a href="https://www.instagram.com/meganelizabethphotos/" target="_blank" rel="noopener">Megan Elizabeth Photos</a></p></div>
+  <div class="wrap" style="margin-top:2rem"><p style="font-size:.8rem">© <span id="year">2026</span> Izzy Bisceglia · Studio photos by <a href="https://www.instagram.com/meganelizabethphotos/" target="_blank" rel="noopener">Megan Elizabeth Photos</a></p></div>
 </footer>
 
 <script>
@@ -1104,6 +1111,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   let SCHED = {"updated":"2026-11-22T17:30:00-05:00","source":"https://bestfitnessgyms.com/albany-ny-central/group-fitness/class-schedule/","instructor":"Isabella Bisceglia","location":"Best Fitness Albany, 911 Central Ave","classes":[{"title":"BFITT Burn","start":"2026-11-21T07:00","end":"2026-11-21T08:00"},{"title":"BFITT Burn","start":"2026-11-21T08:00","end":"2026-11-21T09:00"},{"title":"Pilates","start":"2026-11-21T09:00","end":"2026-11-21T10:00"},{"title":"YOGA.","start":"2026-11-21T10:00","end":"2026-11-21T11:00"},{"title":"Yoga90","start":"2026-11-21T11:00","end":"2026-11-21T12:00"},{"title":"Yoga90","start":"2026-11-23T09:00","end":"2026-11-23T10:00"},{"title":"BFITT Strength","start":"2026-11-23T16:30","end":"2026-11-23T17:30"},{"title":"BFITT Strength","start":"2026-11-23T17:30","end":"2026-11-23T18:30"},{"title":"BodyTone","start":"2026-11-24T09:30","end":"2026-11-24T10:30"},{"title":"BFITT Burn","start":"2026-11-24T16:30","end":"2026-11-24T17:30"},{"title":"BFITT Burn","start":"2026-11-24T17:30","end":"2026-11-24T18:30"},{"title":"BFITT Strength","start":"2026-11-25T09:30","end":"2026-11-25T10:30"},{"title":"Yoga90","start":"2026-11-25T17:00","end":"2026-11-25T18:00"},{"title":"Pilates","start":"2026-11-26T09:00","end":"2026-11-26T10:00"},{"title":"BodyTone","start":"2026-11-26T10:00","end":"2026-11-26T11:00"},{"title":"BFITT Burn","start":"2026-11-28T07:00","end":"2026-11-28T08:00"},{"title":"BFITT Burn","start":"2026-11-28T08:00","end":"2026-11-28T09:00"},{"title":"Pilates","start":"2026-11-28T09:00","end":"2026-11-28T10:00"},{"title":"YOGA.","start":"2026-11-28T10:00","end":"2026-11-28T11:00"},{"title":"Yoga90","start":"2026-11-28T11:00","end":"2026-11-28T12:00"},{"title":"Yoga90","start":"2026-11-30T09:00","end":"2026-11-30T10:00"},{"title":"BFITT Strength","start":"2026-11-30T17:00","end":"2026-11-30T18:00"},{"title":"BFITT Strength","start":"2026-11-30T18:00","end":"2026-11-30T19:00"},{"title":"BodyTone","start":"2026-12-01T09:30","end":"2026-12-01T10:30"},{"title":"BFITT Burn","start":"2026-12-01T17:00","end":"2026-12-01T18:00"},{"title":"BFITT Burn","start":"2026-12-01T18:00","end":"2026-12-01T19:00"},{"title":"Yoga90","start":"2026-12-02T17:00","end":"2026-12-02T18:00"},{"title":"Pilates","start":"2026-12-03T09:00","end":"2026-12-03T10:00"},{"title":"BFITT Burn","start":"2026-12-05T07:00","end":"2026-12-05T08:00"},{"title":"BFITT Burn","start":"2026-12-05T08:00","end":"2026-12-05T09:00"},{"title":"Pilates","start":"2026-12-05T09:00","end":"2026-12-05T10:00"},{"title":"BFITT Strength","start":"2026-12-07T17:00","end":"2026-12-07T18:00"},{"title":"BFITT Strength","start":"2026-12-07T18:00","end":"2026-12-07T19:00"},{"title":"BodyTone","start":"2026-12-08T09:30","end":"2026-12-08T10:30"},{"title":"BFITT Burn","start":"2026-12-08T17:00","end":"2026-12-08T18:00"},{"title":"BFITT Burn","start":"2026-12-08T18:00","end":"2026-12-08T19:00"},{"title":"Yoga90","start":"2026-12-09T17:00","end":"2026-12-09T18:00"},{"title":"Pilates","start":"2026-12-10T09:00","end":"2026-12-10T10:00"},{"title":"Pilates","start":"2026-12-12T09:00","end":"2026-12-12T10:00"},{"title":"YOGA.","start":"2026-12-12T10:00","end":"2026-12-12T11:00"},{"title":"Yoga90","start":"2026-12-12T11:00","end":"2026-12-12T12:00"},{"title":"Yoga90","start":"2026-12-14T09:00","end":"2026-12-14T10:00"},{"title":"BFITT Strength","start":"2026-12-14T16:30","end":"2026-12-14T17:30"},{"title":"BodyTone","start":"2026-12-15T09:30","end":"2026-12-15T10:30"},{"title":"Yoga90","start":"2026-12-16T17:00","end":"2026-12-16T18:00"},{"title":"Pilates","start":"2026-12-17T09:00","end":"2026-12-17T10:00"},{"title":"Pilates","start":"2026-12-19T09:00","end":"2026-12-19T10:00"},{"title":"YOGA.","start":"2026-12-19T10:00","end":"2026-12-19T11:00"},{"title":"Yoga90","start":"2026-12-19T11:00","end":"2026-12-19T12:00"}]};
   const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 
+  // day is YYYY-MM-DD; the weekday is worked out from it, and runs drop off the list once they have passed.
   const JOURNAL = [
     {title:"Welcome to Izzy in Motion", tag:"Live", href:"#welcome", cap:"Morning class", img:"img/deadlift.webp", alt:"Izzy laughing mid-deadlift in the squat rack at Best Fitness", text:"Why I started writing, and the community I hope we build together."}
   ];
@@ -1160,6 +1168,9 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   const PRETTY={"YOGA.":"Gentle Yoga","Yoga90":"Hot Yoga (90°)","BodyTone":"Body Tone","BFITT Burn":"BFitt Burn","BFITT Strength":"BFitt Strength"};
   const nice=t=>PRETTY[t]||t;
   const parse=x=>{const [d,t]=x.split("T");const [Y,M,D]=d.split("-").map(Number);const [h,m]=t.split(":").map(Number);return new Date(Y,M-1,D,h,m);};
+  // Class times are Albany times, so "now" is Albany's clock too, wherever the visitor is.
+  const albanyNow=()=>{ try{ const d=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})); return isNaN(d)?new Date():d; }catch(e){ return new Date(); } };
+  $("#year").textContent=albanyNow().getFullYear();
   const fmtTime=dt=>dt.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   const fmtDay=dt=>dt.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
   // Calendar: a month view (Sunday to Saturday) with arrows to page through the months in the schedule.
@@ -1170,12 +1181,14 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   const evHtml=(c,full)=>{ const tag=c.book?'a':'div', attrs=c.book?' href="'+esc(c.book)+'" target="_blank" rel="noopener" title="Reserve"':'';
     return '<'+tag+attrs+' class="cal-ev '+kind(c.title)+'"><b>'+esc(full?fmtTime(c.dt):shortTime(c.dt))+'</b>'+esc(nice(c.title))+'</'+tag+'>'; };
   function calClasses(){ return SCHED.classes.map(c=>({...c,dt:parse(c.start),en:parse(c.end)})).sort((a,b)=>a.dt-b.dt); }
+  const noClass=d=>{ const n=albanyNow(); return d<new Date(n.getFullYear(),n.getMonth(),n.getDate())?"This day has passed.":"No classes this day."; };
+  const calPhone=matchMedia("(max-width:760px)");
   function renderDay(all,d){
     const box=$("#calDay"), evs=all.filter(c=>c.dt.toDateString()===d.toDateString());
-    box.innerHTML='<h4>'+esc(d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}))+'</h4>'+(evs.length?evs.map(c=>evHtml(c,true)).join(""):'<p style="margin:0;color:var(--muted)">No classes this day.</p>');
+    box.innerHTML='<h4>'+esc(d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}))+'</h4>'+(evs.length?evs.map(c=>evHtml(c,true)).join(""):'<p style="margin:0;color:var(--muted)">'+noClass(d)+'</p>');
   }
   function renderCal(){
-    const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const now=albanyNow(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
     const all=calClasses();
     const lastDt=all.length?all[all.length-1].dt:now;
     const maxM=Math.max(0,(lastDt.getFullYear()-now.getFullYear())*12+lastDt.getMonth()-now.getMonth());
@@ -1194,22 +1207,27 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       const evs=all.filter(c=>c.dt.toDateString()===d.toDateString());
       const cls=["cal-cell"]; if(d.getMonth()!==first.getMonth()) cls.push("out"); if(d<today) cls.push("past"); if(d.getTime()===today.getTime()) cls.push("today"); if(d.getTime()===calSel.getTime()) cls.push("sel");
       const cell=el("div",cls.join(" "),'<span class="cal-num">'+d.getDate()+'</span>'+evs.map(c=>evHtml(c,false)).join("")+'<span class="cal-dots">'+evs.map(c=>'<i class="'+kind(c.title)+'"></i>').join("")+'</span>');
-      cell.setAttribute("aria-label",d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+": "+(evs.length?evs.map(c=>fmtTime(c.dt)+" "+nice(c.title)).join(", "):"no classes"));
+      cell.setAttribute("aria-label",d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+": "+(evs.length?evs.map(c=>fmtTime(c.dt)+" "+nice(c.title)).join(", "):noClass(d)));
+      // Phone layout: each day is a button that lists its classes below. Wider screens show the classes in the cell.
+      cell.setAttribute("role",calPhone.matches?"button":"group"); if(calPhone.matches) cell.tabIndex=0;
+      cell.addEventListener("keydown",e=>{ if(e.target===cell&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); cell.click(); } });
       cell.addEventListener("click",e=>{ if(e.target.closest("a")) return; calSel=d; g.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); cell.classList.add("sel"); renderDay(all,d); });
       g.appendChild(cell);
     }
     renderDay(all,calSel);
   }
+  if(calPhone.addEventListener) calPhone.addEventListener("change",renderCal);
   $("#calPrev").addEventListener("click",()=>{ calMonth--; calSel=null; renderCal(); });
   $("#calNext").addEventListener("click",()=>{ calMonth++; calSel=null; renderCal(); });
   function renderSchedule(){
-    const now=new Date(); const soon=new Date(now.getTime()+14*864e5);
+    const now=albanyNow();
     const list=SCHED.classes.map(c=>({...c,dt:parse(c.start),en:parse(c.end)})).filter(c=>c.en>now).sort((a,b)=>a.dt-b.dt);
     renderCal();
     const up=new Date(SCHED.updated);
     $("#schedUpdated").textContent="Pulled from the Best Fitness Albany schedule, last updated "+up.toLocaleDateString("en-US",{month:"long",day:"numeric"})+". Subs and holiday changes can still happen, so check the app before you head over.";
     const nc=$("#nextClasses"); nc.innerHTML="";
-    const today=now.toDateString(); const tmw=new Date(now.getTime()+864e5).toDateString();
+    const today=now.toDateString(); const tmw=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).toDateString();
+    if(!list.length) nc.innerHTML='<p style="margin:0;font-weight:300">New class times are on the way. The <a href="https://bestfitnessgyms.com/albany-ny-central/group-fitness/class-schedule/" target="_blank" rel="noopener">official Best Fitness schedule</a> always has the latest.</p>';
     list.slice(0,3).forEach(c=>{ const ds=c.dt.toDateString(); const when=ds===today?"Today":ds===tmw?"Tomorrow":fmtDay(c.dt); nc.insertAdjacentHTML("beforeend",'<div class="next-class"><small>'+esc(when)+' · '+esc(fmtTime(c.dt))+'</small><b>'+esc(nice(c.title))+'</b><small>Best Fitness · Central Ave</small></div>'); });
   }
   renderSchedule();
@@ -1260,11 +1278,18 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     e.preventDefault();
     const inp=f.querySelector('input[type="email"]'), btn=f.querySelector("button"), done=f.querySelector(".nl-done");
     const old=f.querySelector(".form-error"); if(old) old.remove();
+    if(!done.dataset.ok) done.dataset.ok=done.textContent; done.textContent=done.dataset.ok; done.hidden=true;
     btn.disabled=true; btn.textContent="Signing up…";
     inp.value=inp.value.trim();
     let r=null;
     try{ r=await fetch(f.action,{method:"POST",body:new FormData(f)}); }
-    catch(err){ f.dataset.plain="1"; btn.disabled=false; btn.textContent="Email me each letter"; f.requestSubmit(); delete f.dataset.plain; inp.hidden=true; btn.hidden=true; done.hidden=false; return; }
+    catch(err){
+      btn.disabled=false; btn.textContent="Email me each letter";
+      if(navigator.onLine!==false){ f.dataset.plain="1"; f.requestSubmit(); delete f.dataset.plain; }
+      // Nothing confirmed the sign-up here, so don't say it worked.
+      done.textContent=navigator.onLine===false?"You seem to be offline. Try again once you're connected.":"One more step: check the new tab to see that your sign-up went through. If no tab opened, use the Substack link below.";
+      done.hidden=false; return;
+    }
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.success){ inp.hidden=true; btn.hidden=true; done.hidden=false; return; }
     btn.disabled=false; btn.textContent="Email me each letter";
@@ -1343,7 +1368,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   function renderGallery(){
     const g=$("#galleryGrid"); g.innerHTML="";
     GALLERY.photos.forEach((ph,i)=>{ const b=el("button"); b.type="button"; b.id="gal-"+i; b.setAttribute("aria-label","Open photo: "+(ph.alt||"photo "+(i+1)));
-      const im=new Image(); im.src=ph.thumb||ph.src; im.alt=ph.alt||""; im.loading="lazy"; if(ph.w&&ph.h){im.width=ph.w;im.height=ph.h;}
+      const im=new Image(); im.loading="lazy"; im.src=ph.thumb||ph.src; im.alt=ph.alt||""; if(ph.w&&ph.h){im.width=ph.w;im.height=ph.h;}
       b.appendChild(im); b.addEventListener("click",()=>openLb(i)); g.appendChild(b); });
     $("#galleryNote").textContent=GALLERY.photos.length+" photos";
     const st=$("#galStrip"); if(st){ st.innerHTML="";
@@ -1353,15 +1378,21 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       const STRIP_SWAP={"7F5040FC-A7B1-4C53-8827-86CBB0A63FB5":"81D15CB5-650B-4970-80D8-0EC244C2C45C"};
       const byGuid=g=>GALLERY.photos.findIndex(p=>p.guid===g);
       GALLERY.photos.map((ph,i)=>{ const j=STRIP_SWAP[ph.guid]?byGuid(STRIP_SWAP[ph.guid]):-1; return j>=0?[GALLERY.photos[j],j]:[ph,i]; }).filter(([ph])=>!STRIP_SKIP.includes(ph.guid)).slice(0,6).forEach(([ph,i])=>{ const b=el("button"); b.type="button"; b.setAttribute("aria-label","Open photo: "+(ph.alt||"photo "+(i+1)));
-        const im=new Image(); im.src=ph.thumb||ph.src; im.alt=ph.alt||""; im.loading="lazy"; b.appendChild(im); b.addEventListener("click",()=>openLb(i)); st.appendChild(b); }); }
+        const im=new Image(); im.loading="lazy"; im.src=ph.thumb||ph.src; im.alt=ph.alt||""; b.appendChild(im); b.addEventListener("click",()=>openLb(i,b)); st.appendChild(b); }); }
   }
   const lb=$("#lightbox"), lbImg=$("#lbImg");
   let lbOpener=null;
   function lbSingle(on){ lb.dataset.single=on?"1":""; $("#lbPrev").hidden=on; $("#lbNext").hidden=on; }
-  function openLb(i){ lbSingle(false); lbOpener=null; lbIndex=(i+GALLERY.photos.length)%GALLERY.photos.length; const ph=GALLERY.photos[lbIndex]; lbImg.src=ph.src; lbImg.alt=ph.alt||""; lb.hidden=false; $("#lbClose").focus(); }
-  function closeLb(){ lb.hidden=true; const b=lbOpener||$("#gal-"+lbIndex); lbOpener=null; if(b) b.focus(); }
+  // Keeps Tab inside an open photo viewer.
+  function trapTab(box,e){ if(e.key!=="Tab") return; const f=[...box.querySelectorAll("button,a[href],video[controls]")].filter(x=>x.offsetParent!==null||x.getClientRects().length); if(!f.length) return;
+    const a=document.activeElement, first=f[0], last=f[f.length-1];
+    if(!box.contains(a)||(!e.shiftKey&&a===last)){ e.preventDefault(); first.focus(); } else if(e.shiftKey&&a===first){ e.preventDefault(); last.focus(); } }
+  function lbShow(){ if(!lb.hidden) return; lb.hidden=false; document.documentElement.style.overflow="hidden"; $("#lbClose").focus(); }
+  function lbHide(){ if(lb.hidden) return; lb.hidden=true; document.documentElement.style.overflow=""; }
+  function openLb(i,opener){ if(lb.hidden) lbOpener=opener||null; lbSingle(false); lbIndex=(i+GALLERY.photos.length)%GALLERY.photos.length; const ph=GALLERY.photos[lbIndex]; lbImg.src=ph.src; lbImg.alt=ph.alt||""; lbShow(); }
+  function closeLb(){ lbHide(); const b=lbOpener||$("#gal-"+lbIndex); lbOpener=null; if(b) b.focus(); }
   // Class photos: click (or Enter) to see the whole photo, one at a time
-  function openOne(fig){ const img=fig.querySelector("img"); lbSingle(true); lbOpener=fig; lbImg.src=img.currentSrc||img.src; lbImg.alt=img.alt; lb.hidden=false; $("#lbClose").focus(); }
+  function openOne(fig){ const img=fig.querySelector("img"); lbSingle(true); lbOpener=fig; lbImg.src=img.currentSrc||img.src; lbImg.alt=img.alt; lbShow(); }
   document.querySelectorAll('section[data-view="classes"] .card figure').forEach(fig=>{
     fig.classList.add("zoomable"); fig.tabIndex=0; fig.setAttribute("role","button"); fig.setAttribute("aria-label","View larger: "+(fig.querySelector("img").alt||"photo"));
     fig.addEventListener("click",()=>openOne(fig));
@@ -1371,8 +1402,8 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
   $("#lbPrev").addEventListener("click",()=>openLb(lbIndex-1));
   $("#lbNext").addEventListener("click",()=>openLb(lbIndex+1));
   lb.addEventListener("click",e=>{ if(e.target===lb) closeLb(); });
-  window.addEventListener("hashchange",()=>{ if(!lb.hidden) lb.hidden=true; });
-  document.addEventListener("keydown",e=>{ if(lb.hidden) return; if(e.key==="Escape") closeLb(); if(lb.dataset.single) return; if(e.key==="ArrowLeft") openLb(lbIndex-1); if(e.key==="ArrowRight") openLb(lbIndex+1); });
+  window.addEventListener("hashchange",lbHide);
+  document.addEventListener("keydown",e=>{ if(lb.hidden) return; trapTab(lb,e); if(e.key==="Escape") return closeLb(); if(lb.dataset.single) return; if(e.key==="ArrowLeft") openLb(lbIndex-1); if(e.key==="ArrowRight") openLb(lbIndex+1); });
   renderGallery();
   // ---------- Teams collage: tap to view full screen ----------
   (function(){
@@ -1388,7 +1419,7 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
       if(v){ bImg.hidden=true; bVid.hidden=false; bVid.src=v.getAttribute("src"); bVid.poster=v.getAttribute("poster")||""; bVid.setAttribute("aria-label",v.getAttribute("aria-label")||""); bVid.muted=true; bVid.play().catch(()=>{}); }
       else { bVid.hidden=true; bVid.removeAttribute("src"); bVid.load(); bImg.hidden=false; bImg.src=im.getAttribute("src"); bImg.alt=im.alt||""; }
       const P=POSTS[postFor(t)]; bSide.innerHTML=""; bSide.append(el("p","who",P.who), el("p","when","Instagram · "+P.date)); const pt=el("p","cap-text"); pt.textContent=P.text; bSide.append(pt); const ln=el("a"); ln.href=P.url; ln.target="_blank"; ln.rel="noopener"; ln.textContent="View on Instagram →"; bSide.append(ln); bSide.scrollTop=0;
-      box.hidden=false; document.documentElement.style.overflow="hidden"; bClose.focus(); }
+      if(box.hidden){ box.hidden=false; document.documentElement.style.overflow="hidden"; bClose.focus(); } }
     function close(){ if(box.hidden) return; bVid.pause(); box.hidden=true; document.documentElement.style.overflow=""; tiles[at].focus(); }
     tiles.forEach((t,i)=>{ t.tabIndex=0; t.setAttribute("role","button"); const m=t.querySelector("img,video"); t.setAttribute("aria-label","View full screen: "+((m&&(m.alt||m.getAttribute("aria-label")))||"photo"));
       t.addEventListener("click",()=>open(i)); t.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(i); } }); });
@@ -1396,32 +1427,42 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     box.querySelector(".lb-prev").addEventListener("click",()=>open(at-1));
     box.querySelector(".lb-next").addEventListener("click",()=>open(at+1));
     box.addEventListener("click",e=>{ if(e.target===box) close(); });
-    document.addEventListener("keydown",e=>{ if(box.hidden) return; if(e.key==="Escape") close(); if(e.key==="ArrowLeft") open(at-1); if(e.key==="ArrowRight") open(at+1); });
+    document.addEventListener("keydown",e=>{ if(box.hidden) return; trapTab(box,e); if(e.key==="Escape") return close(); if(e.key==="ArrowLeft") open(at-1); if(e.key==="ArrowRight") open(at+1); });
     window.addEventListener("hashchange",close);
   })();
+  // Team clips load and play only while they are on screen, so other pages don't download them.
+  if("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion:reduce)").matches){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) e.target.play().catch(()=>{}); else e.target.pause(); }),{rootMargin:"100px"});
+    document.querySelectorAll(".gallery.team video").forEach(v=>io.observe(v));
+  }
   fetch("gallery.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{ if(d&&d.photos&&d.photos.length){ GALLERY=d; renderGallery(); } }).catch(()=>{});
 
   // ---------- Router ----------
   const views=[...document.querySelectorAll("[data-view]")];
   const names=views.map(v=>v.dataset.view);
   const nav=$("#mainNav"), menuBtn=$("#menuBtn");
+  const scrollAt={}; let shownHash="", byLink=false;
+  window.addEventListener("scroll",()=>{ if(shownHash===(location.hash||"#home")) scrollAt[shownHash]=window.scrollY; },{passive:true});
+  document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest('a[href^="#"]')) byLink=true; setTimeout(()=>{ byLink=false; },300); },true);
   function show(){
     let n=(location.hash||"#home").slice(1);
     if(n==="journal") n="newsletter";
     let post=null;
     if(n==="welcome" && FEED.posts.some(p=>p.slug===WELCOME_SLUG)) n="post/"+WELCOME_SLUG;
-    if(n.startsWith("post/")){ post=renderPost(decodeURIComponent(n.slice(5))); n=post?"post":"newsletter"; }
+    if(n.startsWith("post/")){ let slug=n.slice(5); try{ slug=decodeURIComponent(slug); }catch(e){} post=renderPost(slug); n=post?"post":"newsletter"; }
     if(!names.includes(n)) n="home";
     views.forEach(v=>v.classList.toggle("active",v.dataset.view===n));
     const FOOT_ART={home:"rose",welcome:"hydrangea",post:"hydrangea",story:"leafman",newsletter:"seated",classes:"warrior",coaching:"branch",training:"pothos",blean:"rose",nutrition:"hydrangea",teams:"leafman",faq:"pothos",gallery:"rose",contact:"hydrangea"};
     const ART_ALT={rose:"A rose dancing",hydrangea:"A hydrangea in tree pose",leafman:"A leafy figure mid-stride",seated:"A seated figure made of leaves",warrior:"A lavender plant in warrior pose",branch:"A vine figure stretching",pothos:"A pothos vine"};
     const fd=document.querySelector(".doodle.foot");
     if(fd){const k=FOOT_ART[n]||"rose";fd.querySelector("img").src="img/doodle-"+k+".webp";fd.setAttribute("aria-label",ART_ALT[k]+", from Izzy's artwork");}
-    nav.querySelectorAll("a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+n) || a.removeAttribute("aria-current"));
     nav.querySelectorAll("a").forEach(a=>{ if(a.getAttribute("href")==="#"+n) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
     nav.querySelectorAll(".dd").forEach(d=>{ d.classList.remove("open"); d.querySelector(".dd-btn").setAttribute("aria-expanded","false"); d.querySelector(".dd-btn").classList.toggle("here",!!d.querySelector('a[aria-current="page"]')); });
-    nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded","false"); if(!lb.hidden) lb.hidden=true;
-    window.scrollTo(0,0);
+    nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded","false"); lbHide();
+    // A link opens a page at the top; the Back and Forward buttons return to where you were on it.
+    shownHash=location.hash||"#home";
+    const y=byLink?0:(scrollAt[shownHash]||0); byLink=false;
+    window.scrollTo({top:y,behavior:"instant"});
     const titles={home:"Izzy Bisceglia · Performance & Wellness",story:"My Story · Izzy Bisceglia",classes:"Classes · Izzy Bisceglia",coaching:"Coaching · Izzy Bisceglia",nutrition:"Nutrition Coaching · Izzy Bisceglia",training:"How Personal Training Works · Izzy Bisceglia",blean:"The BLean Challenge · Izzy Bisceglia",teams:"Team Sessions · Izzy Bisceglia",gallery:"Gallery · Izzy Bisceglia",newsletter:"Newsletter · Izzy Bisceglia",contact:"Contact · Izzy Bisceglia",faq:"FAQ · Izzy Bisceglia",welcome:"Welcome to Izzy in Motion · Izzy Bisceglia"};
     document.title=post?post.title+" · Izzy Bisceglia":(titles[n]||"Izzy Bisceglia");
     if(post) nav.querySelectorAll('a[href="#newsletter"]').forEach(a=>a.setAttribute("aria-current","page"));
@@ -1443,6 +1484,10 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
     catch(e){ window.prompt("Copy this link to share the site:",SITE_URL); }
   }));
   window.addEventListener("hashchange",show);
+  // A link to the page you're already on: close the menu and go to the top (the address doesn't change, so the router isn't told).
+  document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest('a[href^="#"]'); if(a&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&a.getAttribute("href")===(location.hash||"#home")){ byLink=true; show(); } });
+  // Desktop drop-downs close after a choice instead of staying open under the pointer.
+  nav.querySelectorAll(".dd").forEach(d=>{ d.querySelectorAll(".dd-menu a").forEach(a=>a.addEventListener("click",()=>{ d.classList.add("shut"); a.blur(); })); d.addEventListener("mouseleave",()=>d.classList.remove("shut")); });
   // Phones: sticky "Book a consult" button, shown once the hero is scrolled past and hidden on the consult page itself
   (()=>{ const c=document.getElementById("stickyCta"); if(!c) return;
     const upd=()=>{ const v=(location.hash||"#home").slice(1); c.classList.toggle("off", v==="coaching" || window.scrollY<400); };
