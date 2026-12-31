@@ -1644,7 +1644,8 @@ footer.site ul{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
         const j=await r.json().catch(()=>({}));
         if(!r.ok||String(j.success)!=="true") throw new Error(j.message||"Send failed");
         const [h,p]=THANKS[f.dataset.form];
-        f.replaceWith(el("div","thanks",'<h3>'+h+'</h3><p>'+p+'</p>'));
+        const t=el("div","thanks",'<h3>'+h+'</h3><p>'+p+'</p>'); t.setAttribute("role","status"); t.tabIndex=-1; t.style.outline="none";
+        f.replaceWith(t); t.scrollIntoView({block:"center",behavior:"instant"}); t.focus({preventScroll:true}); // the box is much shorter than the form, so bring it into view
       }catch(err){
         btn.disabled=false; btn.textContent=label;
         const text=Object.entries(fields).map(([k,v])=>k+": "+v).join("\n");
