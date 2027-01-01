@@ -1,99 +1,9 @@
 {
- "updated": "2026-12-25T10:49:41.570Z",
+ "updated": "2027-01-01T18:09:51.577Z",
  "source": "https://bestfitnessgyms.com/albany-ny-central/group-fitness/class-schedule/",
  "instructor": "Isabella Bisceglia",
  "location": "Best Fitness Albany, 911 Central Ave",
  "classes": [
-  {
-   "title": "Yoga90",
-   "start": "2026-12-23T17:00",
-   "end": "2026-12-23T18:00",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9NGYxYTliMjE1YTYxNDM0NGI0Y2RhNzMyZTIxNzJhYTMsY2x1Yj04MDg1LHN0YXJ0PTEyLzIzLzIwMjYsZW5kPTEyLzIzLzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTIz"
-  },
-  {
-   "title": "Pilates",
-   "start": "2026-12-24T09:00",
-   "end": "2026-12-24T10:00",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9ZTNhNzVjZTZlN2FiNGRkM2JlYTM4YzBhOWE5YTRiYWEsY2x1Yj04MDg1LHN0YXJ0PTEyLzI0LzIwMjYsZW5kPTEyLzI0LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI0"
-  },
-  {
-   "title": "BodyTone",
-   "start": "2026-12-24T10:00",
-   "end": "2026-12-24T11:00",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MDAzM2EyZjcwOTIyNDA5Y2I3Y2I0NjJhZGM2ZWYzYjgsY2x1Yj04MDg1LHN0YXJ0PTEyLzI0LzIwMjYsZW5kPTEyLzI0LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI0"
-  },
-  {
-   "title": "BFITT Burn",
-   "start": "2026-12-26T07:00",
-   "end": "2026-12-26T08:00",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YjBiYjI1NzRiNzU0NDIxM2E1Y2FhYmE4MTJiNjU4ODIsY2x1Yj04MDg1LHN0YXJ0PTEyLzI2LzIwMjYsZW5kPTEyLzI2LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI2"
-  },
-  {
-   "title": "BFITT Burn",
-   "start": "2026-12-26T08:00",
-   "end": "2026-12-26T09:00",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9NGJmZDA3MjRiYzRlNDJkODlkYzZhOWQ0OGZlY2FkODksY2x1Yj04MDg1LHN0YXJ0PTEyLzI2LzIwMjYsZW5kPTEyLzI2LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI2"
-  },
-  {
-   "title": "Pilates",
-   "start": "2026-12-26T09:00",
-   "end": "2026-12-26T10:00",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MTBkMzUzYTYzMjQ0NGM5MWI5NDhkOTZmODhmYTU0YmEsY2x1Yj04MDg1LHN0YXJ0PTEyLzI2LzIwMjYsZW5kPTEyLzI2LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI2"
-  },
-  {
-   "title": "YOGA.",
-   "start": "2026-12-26T10:00",
-   "end": "2026-12-26T11:00",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MGMxMDBlNmYzZjRiNGM0OGI2NjQyZDM5Y2U4MjRkYzEsY2x1Yj04MDg1LHN0YXJ0PTEyLzI2LzIwMjYsZW5kPTEyLzI2LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI2"
-  },
-  {
-   "title": "Yoga90",
-   "start": "2026-12-26T11:00",
-   "end": "2026-12-26T12:00",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YmMzNTgzMDMzOWVjNGUzYThjYTAyNzg3OWQ5MGYwM2EsY2x1Yj04MDg1LHN0YXJ0PTEyLzI2LzIwMjYsZW5kPTEyLzI2LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI2"
-  },
-  {
-   "title": "Yoga90",
-   "start": "2026-12-28T09:00",
-   "end": "2026-12-28T10:00",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MTZjYmFkNTM5YTVhNGUxMmI3Y2VjNzk0ZDJiZWZiNTksY2x1Yj04MDg1LHN0YXJ0PTEyLzI4LzIwMjYsZW5kPTEyLzI4LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI4"
-  },
-  {
-   "title": "BFITT Strength",
-   "start": "2026-12-28T16:30",
-   "end": "2026-12-28T17:30",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9NGIwZjllMzIxMGM4NGVmN2E3NTlkOWYyYWUzZmQyZjIsY2x1Yj04MDg1LHN0YXJ0PTEyLzI4LzIwMjYsZW5kPTEyLzI4LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI4"
-  },
-  {
-   "title": "BFITT Strength",
-   "start": "2026-12-28T17:30",
-   "end": "2026-12-28T18:30",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MjU4Y2UyOWE5NTczNDk3NWFkMTRiMjZkNDdjZThlYjQsY2x1Yj04MDg1LHN0YXJ0PTEyLzI4LzIwMjYsZW5kPTEyLzI4LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI4"
-  },
-  {
-   "title": "BodyTone",
-   "start": "2026-12-29T09:30",
-   "end": "2026-12-29T10:30",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9Njc2OTI3NWUzZGU2NDgxMTk4MTFkN2Y2ZjAwYmUyYjksY2x1Yj04MDg1LHN0YXJ0PTEyLzI5LzIwMjYsZW5kPTEyLzI5LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI5"
-  },
-  {
-   "title": "BFITT Burn",
-   "start": "2026-12-29T16:30",
-   "end": "2026-12-29T17:30",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MTQyYWM2ZDVkNWY2NDQ0Nzg1MWY1NjIyMTE5ODA0NDcsY2x1Yj04MDg1LHN0YXJ0PTEyLzI5LzIwMjYsZW5kPTEyLzI5LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI5"
-  },
-  {
-   "title": "BFITT Burn",
-   "start": "2026-12-29T17:30",
-   "end": "2026-12-29T18:30",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YjhlMGNiMjQ0Y2M2NDRmYTg4NWRmYjc1Nzc3YWRjMzYsY2x1Yj04MDg1LHN0YXJ0PTEyLzI5LzIwMjYsZW5kPTEyLzI5LzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTI5"
-  },
-  {
-   "title": "BFITT Strength",
-   "start": "2026-12-30T09:30",
-   "end": "2026-12-30T10:30",
-   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YmUyMTA0ZWJlNWM4NDM3Mjg0MWM1YTdmZGZkZGNiOTcsY2x1Yj04MDg1LHN0YXJ0PTEyLzMwLzIwMjYsZW5kPTEyLzMwLzIwMjYsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI2LTEyLTMw"
-  },
   {
    "title": "Yoga90",
    "start": "2026-12-30T17:00",
@@ -228,9 +138,33 @@
   },
   {
    "title": "BFITT Strength",
+   "start": "2027-01-11T16:30",
+   "end": "2027-01-11T17:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9Nzg5N2FkOTRjZGUxNDk1ZTlmN2YwNzRjMWVjY2ExZjEsY2x1Yj04MDg1LHN0YXJ0PTAxLzExLzIwMjcsZW5kPTAxLzExLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTEx"
+  },
+  {
+   "title": "BFITT Strength",
+   "start": "2027-01-11T17:30",
+   "end": "2027-01-11T18:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9NmUxODIyYzA3ZDA5NDViNjlhNDNkNmM1OWU0ZTg1YjUsY2x1Yj04MDg1LHN0YXJ0PTAxLzExLzIwMjcsZW5kPTAxLzExLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTEx"
+  },
+  {
+   "title": "BFITT Strength",
+   "start": "2027-01-12T16:30",
+   "end": "2027-01-12T17:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9N2EzMTAxOTNhNTdmNGYzMGFkZjBiYjI4ZjhiNjk1MTIsY2x1Yj04MDg1LHN0YXJ0PTAxLzEyLzIwMjcsZW5kPTAxLzEyLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTEy"
+  },
+  {
+   "title": "BFITT Strength",
    "start": "2027-01-12T17:30",
    "end": "2027-01-12T18:30",
    "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YjQ2MWJiNTNmZDFiNDg5Njk5ZTlkODdlYTMwNTI1NmQsY2x1Yj04MDg1LHN0YXJ0PTAxLzEyLzIwMjcsZW5kPTAxLzEyLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTEy"
+  },
+  {
+   "title": "BFITT Burn",
+   "start": "2027-01-13T09:30",
+   "end": "2027-01-13T10:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9NmEyNTcwMWYwMDQ1NDU5MWE5NmQ4NDg2YzM2NjQ4YTgsY2x1Yj04MDg1LHN0YXJ0PTAxLzEzLzIwMjcsZW5kPTAxLzEzLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTEz"
   },
   {
    "title": "Yoga90",
@@ -243,6 +177,18 @@
    "start": "2027-01-14T09:00",
    "end": "2027-01-14T10:00",
    "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YmFjM2MzMmJhM2YwNDczNzgzODkyZjkzYzVmOGYzZTYsY2x1Yj04MDg1LHN0YXJ0PTAxLzE0LzIwMjcsZW5kPTAxLzE0LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTE0"
+  },
+  {
+   "title": "BFITT Burn",
+   "start": "2027-01-16T07:00",
+   "end": "2027-01-16T08:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MmZmYmQ4M2I3ZjE1NDNjM2FiNDcyMmU3NWEzNTY1N2UsY2x1Yj04MDg1LHN0YXJ0PTAxLzE2LzIwMjcsZW5kPTAxLzE2LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTE2"
+  },
+  {
+   "title": "BFITT Burn",
+   "start": "2027-01-16T08:00",
+   "end": "2027-01-16T09:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YWE0NjRlNDY1YWE3NGEzYjkyODg5YWFmZTA5MWJkNWMsY2x1Yj04MDg1LHN0YXJ0PTAxLzE2LzIwMjcsZW5kPTAxLzE2LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTE2"
   },
   {
    "title": "Pilates",
@@ -270,9 +216,33 @@
   },
   {
    "title": "BFITT Strength",
+   "start": "2027-01-18T16:30",
+   "end": "2027-01-18T17:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9ODBhOTE2NTQwOGIyNDQzZDkwNGJjNDdmZjM0NGVhMWYsY2x1Yj04MDg1LHN0YXJ0PTAxLzE4LzIwMjcsZW5kPTAxLzE4LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTE4"
+  },
+  {
+   "title": "BFITT Strength",
+   "start": "2027-01-18T17:30",
+   "end": "2027-01-18T18:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9ZjkwMmQxYzgyNDhjNDNiMWE5NDdlYWE0MjZmZjM5OGIsY2x1Yj04MDg1LHN0YXJ0PTAxLzE4LzIwMjcsZW5kPTAxLzE4LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTE4"
+  },
+  {
+   "title": "BFITT Strength",
+   "start": "2027-01-19T16:30",
+   "end": "2027-01-19T17:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9ZGQ4NjA5ZmFkYzhjNGZmYzhmNmYyMjBlYjIzNjFhYWUsY2x1Yj04MDg1LHN0YXJ0PTAxLzE5LzIwMjcsZW5kPTAxLzE5LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTE5"
+  },
+  {
+   "title": "BFITT Strength",
    "start": "2027-01-19T17:30",
    "end": "2027-01-19T18:30",
    "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9OWFjN2I0NmUzNzRlNDZiMjkwYTJjZWNiOTcxYzAyMGEsY2x1Yj04MDg1LHN0YXJ0PTAxLzE5LzIwMjcsZW5kPTAxLzE5LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTE5"
+  },
+  {
+   "title": "BFITT Burn",
+   "start": "2027-01-20T09:30",
+   "end": "2027-01-20T10:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9OTBjZTg1MjljZGY1NDUwMmE5ZmNjNzg3MjdiZjM3ZmYsY2x1Yj04MDg1LHN0YXJ0PTAxLzIwLzIwMjcsZW5kPTAxLzIwLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTIw"
   },
   {
    "title": "Yoga90",
@@ -285,6 +255,18 @@
    "start": "2027-01-21T09:00",
    "end": "2027-01-21T10:00",
    "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9NjBhM2Q0M2Q2MzYxNDNiMWFjYjlmMThjZjYxNzM1MWUsY2x1Yj04MDg1LHN0YXJ0PTAxLzIxLzIwMjcsZW5kPTAxLzIxLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTIx"
+  },
+  {
+   "title": "BFITT Burn",
+   "start": "2027-01-23T07:00",
+   "end": "2027-01-23T08:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YzViMWUyN2FlYzAyNDkzOWFjMDhlNmYzYjk4MmY1YzQsY2x1Yj04MDg1LHN0YXJ0PTAxLzIzLzIwMjcsZW5kPTAxLzIzLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTIz"
+  },
+  {
+   "title": "BFITT Burn",
+   "start": "2027-01-23T08:00",
+   "end": "2027-01-23T09:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MzRjNDg5NTE3OTNmNDE1NWEyODUzN2JiNDNkZmQ5MzksY2x1Yj04MDg1LHN0YXJ0PTAxLzIzLzIwMjcsZW5kPTAxLzIzLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTIz"
   },
   {
    "title": "Pilates",
@@ -303,6 +285,84 @@
    "start": "2027-01-23T11:00",
    "end": "2027-01-23T12:00",
    "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9NWJkYjhkYjliMmE2NDU5NGE3YTZiYzYxZWU4MWNhNWYsY2x1Yj04MDg1LHN0YXJ0PTAxLzIzLzIwMjcsZW5kPTAxLzIzLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTIz"
+  },
+  {
+   "title": "Yoga90",
+   "start": "2027-01-25T09:00",
+   "end": "2027-01-25T10:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YzE2YWViNzZmZmRiNGVkZmE1ZTljZDNjOTZhODQyNDMsY2x1Yj04MDg1LHN0YXJ0PTAxLzI1LzIwMjcsZW5kPTAxLzI1LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTI1"
+  },
+  {
+   "title": "BFITT Strength",
+   "start": "2027-01-25T16:30",
+   "end": "2027-01-25T17:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MDRhYzMzMmM2YWY0NDQ4Y2E4ZDc1MTJkYTIzMjMwZGYsY2x1Yj04MDg1LHN0YXJ0PTAxLzI1LzIwMjcsZW5kPTAxLzI1LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTI1"
+  },
+  {
+   "title": "BFITT Strength",
+   "start": "2027-01-25T17:30",
+   "end": "2027-01-25T18:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YmE5MGUwODMzNWQ0NDFlOTg5MmUzNzkxN2VmMzY1Y2IsY2x1Yj04MDg1LHN0YXJ0PTAxLzI1LzIwMjcsZW5kPTAxLzI1LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTI1"
+  },
+  {
+   "title": "BFITT Strength",
+   "start": "2027-01-26T16:30",
+   "end": "2027-01-26T17:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9OTllMmJkOGYxOGVhNGJmMzg2NTFjZjkxMWJiNDI1YmUsY2x1Yj04MDg1LHN0YXJ0PTAxLzI2LzIwMjcsZW5kPTAxLzI2LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTI2"
+  },
+  {
+   "title": "BFITT Strength",
+   "start": "2027-01-26T17:30",
+   "end": "2027-01-26T18:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9ZDQ2MDlkM2YwZDE3NDUzM2E2ZmZmNGE1MWFmNTNkYjYsY2x1Yj04MDg1LHN0YXJ0PTAxLzI2LzIwMjcsZW5kPTAxLzI2LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTI2"
+  },
+  {
+   "title": "BFITT Burn",
+   "start": "2027-01-27T09:30",
+   "end": "2027-01-27T10:30",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9OGJlMWI0NmQ4OWZkNDA4ODkxZDFmYmM5MTcwOGE2ZDIsY2x1Yj04MDg1LHN0YXJ0PTAxLzI3LzIwMjcsZW5kPTAxLzI3LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTI3"
+  },
+  {
+   "title": "Yoga90",
+   "start": "2027-01-27T17:00",
+   "end": "2027-01-27T18:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9YTU0OTg4YWMyNWIxNGI3NTgzZGI1ZTJiNDAyMDVjZDMsY2x1Yj04MDg1LHN0YXJ0PTAxLzI3LzIwMjcsZW5kPTAxLzI3LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTI3"
+  },
+  {
+   "title": "Pilates",
+   "start": "2027-01-28T09:00",
+   "end": "2027-01-28T10:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MDdmN2E0YTAxYWYxNGJmMGIyMTBkYmNhZDNlYzk5MjQsY2x1Yj04MDg1LHN0YXJ0PTAxLzI4LzIwMjcsZW5kPTAxLzI4LzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTI4"
+  },
+  {
+   "title": "BFITT Burn",
+   "start": "2027-01-30T07:00",
+   "end": "2027-01-30T08:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MGMzNmMyMTdlMGIxNGQ5Mjg4YjA2MTc1NzgzNGU1NzYsY2x1Yj04MDg1LHN0YXJ0PTAxLzMwLzIwMjcsZW5kPTAxLzMwLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTMw"
+  },
+  {
+   "title": "BFITT Burn",
+   "start": "2027-01-30T08:00",
+   "end": "2027-01-30T09:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9MDYwNTQyZjhkZDU5NDY4OThhMjg3Yjc3NjQzZjA0ZGYsY2x1Yj04MDg1LHN0YXJ0PTAxLzMwLzIwMjcsZW5kPTAxLzMwLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTMw"
+  },
+  {
+   "title": "Pilates",
+   "start": "2027-01-30T09:00",
+   "end": "2027-01-30T10:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9ZTUyNDVlNjg5OTExNDljYjhkOTdmZDJjODkxYjAyODAsY2x1Yj04MDg1LHN0YXJ0PTAxLzMwLzIwMjcsZW5kPTAxLzMwLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTMw"
+  },
+  {
+   "title": "YOGA.",
+   "start": "2027-01-30T10:00",
+   "end": "2027-01-30T11:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9OGI1MjA2NDUyYmJmNDc1OWE0ZDBiZjU5MTIzMjBlMDksY2x1Yj04MDg1LHN0YXJ0PTAxLzMwLzIwMjcsZW5kPTAxLzMwLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTMw"
+  },
+  {
+   "title": "Yoga90",
+   "start": "2027-01-30T11:00",
+   "end": "2027-01-30T12:00",
+   "book": "https://www.myiclubonline.com/iclub/members/signin#activities/classes?classdata=ZXZlbnRJdGVtSWQ9NDVjZGEzYzliZWM1NDJjNDhmZWEyZWY3NzQ5MzcwODgsY2x1Yj04MDg1LHN0YXJ0PTAxLzMwLzIwMjcsZW5kPTAxLzMwLzIwMjcsbW9kZT1tb250aCxzZWxlY3RlZERheT0yMDI3LTAxLTMw"
   }
  ]
 }
